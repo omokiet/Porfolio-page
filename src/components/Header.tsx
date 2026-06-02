@@ -1,36 +1,17 @@
 import { Terminal } from 'lucide-react';
-import { NAV_LINKS, CONTACT_DATA } from '../constants';
-import { useState, useEffect, useRef } from 'react';
+import { getTranslations } from '../constants';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Header() {
-  const [isVisible, setIsVisible] = useState(true);
-  const [activeSection, setActiveSection] = useState('');
-  const lastScrollY = useRef(0);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { lang, setLang } = useLanguage();
+  const { NAV_LINKS } = getTranslations(lang);
 
   useEffect(() => {
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      // Ẩn thanh nav khi lướt xuống, hiện lại khi lướt lên
-      if (currentScrollY > lastScrollY.current && currentScrollY > 50) {
-        setIsVisible(false);
-      } else {
-        setIsVisible(true);
-      }
-      lastScrollY.current = currentScrollY;
-
-      // Update active section based on scroll position
-      const sections = NAV_LINKS.map(link => link.href.replace('#', ''));
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 100 && rect.bottom >= 100) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
+      setIsScrolled(window.scrollY > 50);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -38,51 +19,50 @@ export default function Header() {
   }, []);
 
   return (
-    <header 
-      className={`fixed left-1/2 -translate-x-1/2 z-[100] transition-all duration-500 ease-in-out ${
-        isVisible ? 'top-6 opacity-100' : '-top-20 opacity-0 pointer-events-none'
-      }`}
+    <motion.header 
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] w-[90%] md:w-auto"
     >
-      <nav className="flex items-center gap-4 md:gap-6 px-5 md:px-6 py-3 rounded-full bg-[#050f05]/95 backdrop-blur-2xl border border-emerald-900/50 shadow-[0_10px_40px_rgba(0,0,0,0.8)] text-sm font-medium tech-font pointer-events-auto">
-        <div className="flex items-center justify-center text-emerald-400 mr-2">
+      <nav className={`flex items-center justify-between md:justify-center gap-6 py-2.5 px-6 transition-all duration-500 ease-out rounded-full border ${
+        isScrolled 
+          ? 'bg-[#050505]/80 backdrop-blur-2xl border-sky-500/20 shadow-[0_8px_32px_rgba(14,165,233,0.1)]'
+          : 'bg-[#050505]/40 backdrop-blur-md border-white/5'
+      }`}>
+        <div className="flex items-center text-sky-400 mr-2">
           <Terminal size={18} strokeWidth={2.5} />
         </div>
         
-        <div className="flex items-center gap-4 md:gap-6">
-          {NAV_LINKS.map((link) => {
-            const sectionId = link.href.replace('#', '');
-            return (
-              <a
-                key={link.label}
-                href={link.href}
-                aria-current={activeSection === sectionId ? 'page' : undefined}
-                className="text-zinc-300 transition-all duration-300 hover:text-emerald-400 hover:-translate-y-0.5 whitespace-nowrap"
-              >
-                {link.label}
-              </a>
-            );
-          })}
-        </div>
-
-        {/* Social Icons Divider */}
-        <div className="w-px h-4 bg-emerald-900/50 mx-1 hidden sm:block" />
-
-        {/* Social Icons */}
-        <div className="flex items-center gap-3 md:gap-4 ml-1">
-          {CONTACT_DATA.links.map((social) => (
+        <div className="hidden md:flex items-center gap-1">
+          {NAV_LINKS.map((link) => (
             <a
-              key={social.label}
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={social.label}
-              className="text-zinc-400 hover:text-emerald-400 transition-all duration-300 hover:-translate-y-0.5 p-1"
+              key={link.label}
+              href={link.href}
+              className="px-4 py-2 rounded-full text-[11px] font-mono text-zinc-400 hover:text-sky-400 hover:bg-sky-500/10 transition-all duration-300 uppercase tracking-widest"
             >
-              <social.icon size={18} strokeWidth={2} />
+              {link.label}
             </a>
           ))}
         </div>
+
+        <div className="flex items-center gap-1 ml-4 pl-4 border-l border-white/10">
+          <button 
+            onClick={() => setLang('vi')}
+            className={`w-7 h-7 flex items-center justify-center rounded-full text-sm transition-all duration-300 ${lang === 'vi' ? 'bg-sky-500/20 grayscale-0 ring-1 ring-sky-500/50' : 'grayscale opacity-50 hover:opacity-100 hover:bg-white/5'}`}
+            title="Tiếng Việt"
+          >
+            🇻🇳
+          </button>
+          <button 
+            onClick={() => setLang('en')}
+            className={`w-7 h-7 flex items-center justify-center rounded-full text-sm transition-all duration-300 ${lang === 'en' ? 'bg-sky-500/20 grayscale-0 ring-1 ring-sky-500/50' : 'grayscale opacity-50 hover:opacity-100 hover:bg-white/5'}`}
+            title="English"
+          >
+            🇺🇸
+          </button>
+        </div>
       </nav>
-    </header>
+    </motion.header>
   );
 }

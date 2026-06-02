@@ -5,30 +5,33 @@ import Skills from './components/Skills';
 import Technologies from './components/Technologies';
 import Projects from './components/Projects';
 import Certificates from './components/Certificates';
+import { LanguageProvider } from './context/LanguageContext';
 
 function App() {
   return (
-    <div className="min-h-screen w-full bg-[#0a0a0b] text-zinc-400 selection:bg-emerald-500/20 selection:text-emerald-400 relative overflow-x-hidden flex flex-col items-center font-sans">
-      {/* Tech Grid Background */}
-      <div className="pointer-events-none fixed inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#2ea8700d_1px,transparent_1px),linear-gradient(to_bottom,#2ea8700d_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_0%,#000_60%,transparent_100%)]"></div>
+    <LanguageProvider>
+      <div className="w-full min-h-screen bg-[#050505] text-[#f4f4f5] selection:bg-white selection:text-black antialiased overflow-x-hidden relative font-sans">
+        {/* Premium Noise Overlay */}
+        <div 
+          className="fixed inset-0 pointer-events-none z-50 opacity-[0.04]" 
+          style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }} 
+        />
+        
+        {/* Subtle Ethereal Gradients */}
+        <div className="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] bg-zinc-500/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-zinc-600/10 rounded-full blur-[120px] pointer-events-none" />
 
-      {/* Subtle Background Glows */}
-      <div className="pointer-events-none fixed top-[-20%] left-[-10%] w-[50vw] h-[50vh] rounded-full bg-emerald-900/15 blur-[150px] animate-float opacity-70" />
-      <div className="pointer-events-none fixed bottom-[-20%] right-[-10%] w-[50vw] h-[50vh] rounded-full bg-emerald-900/15 blur-[120px] animate-float delay-1000 opacity-60" />
-      <div className="pointer-events-none fixed top-[40%] left-[20%] w-[30vw] h-[30vh] rounded-full bg-emerald-800/10 blur-[150px] animate-float delay-700 opacity-50" />
-      
-      <Header />
-      
-      {/* Spacious Main Container for Grid Layouts */}
-      <main className="w-full max-w-6xl px-6 sm:px-12 pt-32 pb-40 flex flex-col gap-24 md:gap-32 z-10 animate-fade-in-up">
-        <Hero />
-        <About />
-        <Skills />
-        <Technologies />
-        <Projects />
-        <Certificates />
-      </main>
-    </div>
+        <Header />
+        <main className="flex flex-col relative z-10 w-full">
+          <Hero />
+          <About />
+          <Skills />
+          <Technologies />
+          <Projects />
+          <Certificates />
+        </main>
+      </div>
+    </LanguageProvider>
   );
 }
 

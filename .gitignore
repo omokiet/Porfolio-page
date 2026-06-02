@@ -23,5 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .agents/
-# .windsurf/
-#  skills-lock.json
+.windsurf/
+ skills-lock.json
+\
