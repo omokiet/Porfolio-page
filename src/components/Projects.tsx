@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { GithubLogo } from 'phosphor-react';
 import { getTranslations } from '../constants';
 import { useLanguage } from '../context/LanguageContext';
+import TerminalBadge from './TerminalBadge';
 
 export default function Projects() {
   const { lang } = useLanguage();
@@ -19,9 +20,7 @@ export default function Projects() {
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col gap-6"
         >
-          <span className="inline-block px-4 py-1.5 rounded-full border border-sky-500/20 bg-sky-500/10 backdrop-blur-md text-[10px] font-mono tracking-[0.2em] text-sky-400 uppercase w-fit">
-            {STATIC.projectsLabel}
-          </span>
+          <TerminalBadge text={STATIC.projectsLabel} className="w-fit" />
           <h2 className="text-5xl md:text-6xl font-medium tracking-tighter text-white display-font leading-[1.1]">
             {STATIC.projectsTitle1} <br />
             <span className="text-sky-500 italic">{STATIC.projectsTitle2}</span>
@@ -52,16 +51,27 @@ export default function Projects() {
               </div>
               
               <div className="w-full lg:w-2/5 flex flex-col gap-8">
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="text-[10px] font-mono text-sky-500 uppercase tracking-[0.2em]">{project.category}</span>
-                    {project.status === 'in-progress' && (
-                      <span className="px-2.5 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-[9px] font-mono text-amber-400 uppercase tracking-widest whitespace-nowrap">
+                    <span className="text-xs font-mono text-sky-400/80 uppercase tracking-widest flex items-center gap-1.5">
+                      <span className="text-sky-500 font-bold">&gt;_</span>
+                      {project.category}
+                    </span>
+                    {project.status === 'in-progress' ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-sky-500/30 bg-sky-500/10 backdrop-blur-md text-[10px] font-mono text-sky-300 uppercase tracking-wider font-medium shadow-[0_0_12px_rgba(14,165,233,0.15)]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
                         {STATIC.inProgress}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 backdrop-blur-md text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        {lang === 'vi' ? 'Đã hoàn thành' : 'Completed'}
                       </span>
                     )}
                   </div>
-                  <h3 className="text-3xl md:text-4xl font-medium text-white group-hover:text-sky-400 transition-colors duration-500 display-font">{project.title}</h3>
+                  <h3 className="text-3xl md:text-4xl font-semibold tracking-tight text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-sky-400 group-hover:to-blue-500 transition-all duration-300 display-font leading-tight">
+                    {project.title}
+                  </h3>
                 </div>
                 
                 <p className="text-zinc-400 font-light leading-relaxed text-lg group-hover:text-zinc-300 transition-colors duration-500">

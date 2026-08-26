@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import { getTranslations, CONTACT_DATA } from '../constants';
 import { Terminal, Database, Server } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import DecryptedText from './DecryptedText';
+import TextType from './TextType';
 
 export default function Hero() {
   const { lang } = useLanguage();
@@ -20,17 +22,46 @@ export default function Hero() {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="flex flex-col gap-6"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 w-fit">
-            <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
-            <span className="text-xs font-mono tracking-wide text-sky-400 uppercase">{STATIC.systemOnline}</span>
-          </div>
+
           
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-white leading-[1.1] display-font">
-            {STATIC.building} <br />
+            <DecryptedText
+              text={STATIC.building}
+              animateOn="view"
+              speed={75}
+              maxIterations={18}
+              sequential
+              revealDirection="start"
+              characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ01"
+              className=""
+              encryptedClassName="text-sky-400/40"
+            />
+            <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-600">
-              {STATIC.scalable}
-            </span> <br />
-            {STATIC.systems}
+              <DecryptedText
+                text={STATIC.scalable}
+                animateOn="view"
+                speed={75}
+                maxIterations={22}
+                sequential
+                revealDirection="start"
+                characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ01"
+                className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-600"
+                encryptedClassName="text-sky-400/30"
+              />
+            </span>
+            <br />
+            <DecryptedText
+              text={STATIC.systems}
+              animateOn="view"
+              speed={75}
+              maxIterations={25}
+              sequential
+              revealDirection="start"
+              characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ01"
+              className=""
+              encryptedClassName="text-sky-400/40"
+            />
           </h1>
           
           <p className="text-lg text-slate-400 font-light max-w-lg mt-2 leading-relaxed">
@@ -94,7 +125,23 @@ export default function Hero() {
               </div>
               <div className="mt-4 flex items-center">
                 <span className="text-sky-400 mr-2">$</span>
-                <span className="w-2 h-5 bg-slate-400 animate-pulse" />
+                <TextType
+                  texts={[
+                    'docker compose up -d',
+                    'kubectl get pods --all-namespaces',
+                    'ansible-playbook deploy.yml',
+                    'terraform apply -auto-approve',
+                    'git push origin main',
+                  ]}
+                  typingSpeed={60}
+                  deletingSpeed={35}
+                  pauseDuration={2000}
+                  showCursor
+                  cursorCharacter="▌"
+                  cursorBlinkDuration={0.6}
+                  className="text-slate-300"
+                  cursorClassName="text-slate-400"
+                />
               </div>
             </div>
           </div>

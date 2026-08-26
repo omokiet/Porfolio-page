@@ -4,10 +4,10 @@
 @theme {
   --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
   --font-display: "Space Grotesk", sans-serif;
-  --font-mono: "Fira Code", monospace;
-  --color-bg: #050505; /* Deepest OLED black */
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-bg: #050505;
   --color-fg: #ffffff;
-  --color-muted: #a1a1aa; /* Zinc 400 */
+  --color-muted: #a1a1aa;
   --color-border: rgba(255, 255, 255, 0.08);
 }
 

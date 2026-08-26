@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { getTranslations } from '../constants';
 import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import TerminalBadge from './TerminalBadge';
 
 export default function About() {
   const { lang } = useLanguage();
@@ -19,9 +20,9 @@ export default function About() {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           >
-            <span className="inline-block px-4 py-1.5 rounded-full border border-sky-500/20 bg-sky-500/10 backdrop-blur-md text-[10px] font-mono tracking-[0.2em] text-sky-400 uppercase mb-6">
-              {STATIC.aboutLabel}
-            </span>
+            <div className="mb-6">
+              <TerminalBadge text={STATIC.aboutLabel} />
+            </div>
             <h2 className="text-5xl md:text-6xl font-medium tracking-tighter text-white display-font leading-[1.1]">
               {STATIC.aboutTitle1} <br />
               {STATIC.aboutWith} <span className="text-sky-500 italic">{STATIC.aboutTitle2}</span>

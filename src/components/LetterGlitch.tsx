@@ -1,0 +1,131 @@
+import { useRef, useEffect } from 'react';
+
+interface LetterGlitchProps {
+  glitchColors?: string[];
+  glitchSpeed?: number;
+  centerVignette?: boolean;
+  outerVignette?: boolean;
+  smooth?: boolean;
+  className?: string;
+}
+
+export default function LetterGlitch({
+  glitchColors = ['#0ea5e9', '#0284c7', '#38bdf8', '#1e293b'],
+  glitchSpeed = 50,
+  outerVignette = true,
+  className = '',
+}: LetterGlitchProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const chars = '0123456789ABCDEFHIJKLMNOPQRSTUVWXYZ<>/{}[]#$@!%&*';
+    const fontSize = 16;
+    let columns = 0;
+    let rows = 0;
+    let grid: Array<{ char: string; color: string; opacity: number }> = [];
+    let mouse = { x: -1000, y: -1000 };
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      rows = Math.floor(canvas.height / fontSize);
+      grid = [];
+
+      for (let i = 0; i < columns * rows; i++) {
+        grid.push({
+          char: chars[Math.floor(Math.random() * chars.length)],
+          color: glitchColors[Math.floor(Math.random() * glitchColors.length)],
+          opacity: Math.random() * 0.12 + 0.03,
+        });
+      }
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const handleMouseMove = (e: MouseEvent) => {
+      mouse = { x: e.clientX, y: e.clientY };
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+
+    let lastGlitchTime = 0;
+    let animId: number;
+
+    const render = (time: number) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = `${fontSize}px "Fira Code", monospace`;
+
+      if (time - lastGlitchTime > glitchSpeed) {
+        lastGlitchTime = time;
+        // Glitch a random subset of cells
+        const count = Math.floor(grid.length * 0.05);
+        for (let i = 0; i < count; i++) {
+          const idx = Math.floor(Math.random() * grid.length);
+          if (grid[idx]) {
+            grid[idx].char = chars[Math.floor(Math.random() * chars.length)];
+            grid[idx].color = glitchColors[Math.floor(Math.random() * glitchColors.length)];
+          }
+        }
+      }
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < columns; c++) {
+          const idx = r * columns + c;
+          const item = grid[idx];
+          if (!item) continue;
+
+          const x = c * fontSize;
+          const y = r * fontSize;
+
+          // Calculate distance to mouse
+          const dx = x - mouse.x;
+          const dy = y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const mouseRadius = 150;
+
+          let opacity = item.opacity;
+          let color = item.color;
+
+          if (dist < mouseRadius) {
+            const factor = 1 - dist / mouseRadius;
+            opacity = Math.min(0.8, opacity + factor * 0.6);
+            color = '#38bdf8';
+            if (Math.random() < 0.2) {
+              item.char = chars[Math.floor(Math.random() * chars.length)];
+            }
+          }
+
+          ctx.fillStyle = color;
+          ctx.globalAlpha = opacity;
+          ctx.fillText(item.char, x, y + fontSize);
+        }
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    animId = requestAnimationFrame(render);
+
+    return () => {
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('mousemove', handleMouseMove);
+      cancelAnimationFrame(animId);
+    };
+  }, [glitchColors, glitchSpeed]);
+
+  return (
+    <div className={`fixed inset-0 pointer-events-none z-0 ${className}`}>
+      <canvas ref={canvasRef} className="w-full h-full block" />
+      {outerVignette && (
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,#050505_95%)]" />
+      )}
+    </div>
+  );
+}

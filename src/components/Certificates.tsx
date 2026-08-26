@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { getTranslations } from '../constants';
 import { useLanguage } from '../context/LanguageContext';
+import TerminalBadge from './TerminalBadge';
 
 export default function Certificates() {
   const { lang } = useLanguage();
@@ -18,9 +19,7 @@ export default function Certificates() {
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col gap-6"
           >
-            <span className="inline-block px-4 py-1.5 rounded-full border border-sky-500/20 bg-sky-500/10 backdrop-blur-md text-[10px] font-mono tracking-[0.2em] text-sky-400 uppercase w-fit">
-              {STATIC.certLabel}
-            </span>
+            <TerminalBadge text={STATIC.certLabel} className="w-fit" />
             <h2 className="text-5xl md:text-6xl font-medium tracking-tighter text-white display-font leading-[1.1]">
               {STATIC.certTitle1} <br />
               <span className="text-sky-500 italic">{STATIC.certTitle2}</span>
