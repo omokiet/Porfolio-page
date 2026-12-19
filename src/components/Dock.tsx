@@ -14,19 +14,19 @@ export default function Dock() {
     <motion.header
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
       className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] w-[95%] md:w-auto"
     >
-      <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#050505]/90 backdrop-blur-2xl border border-sky-500/20 shadow-[0_8px_32px_rgba(0,0,0,0.8),0_0_20px_rgba(14,165,233,0.15)]">
+      <div className="flex items-center gap-2 px-3 py-2 bg-[#1E1E1E]/95 backdrop-blur-md border border-[#2A2A2A]">
         {/* Terminal Core Icon */}
         <a
           href="#hero"
-          className="w-9 h-9 flex items-center justify-center rounded-full bg-white/5 hover:bg-sky-500/20 text-sky-400 border border-white/5 hover:border-sky-500/40 transition-all duration-300 group shrink-0"
+          className="w-9 h-9 flex items-center justify-center bg-[#0A0A0A] text-[#4AF626] border border-[#2A2A2A] hover:border-[#EAEAEA] transition-colors duration-150 group shrink-0"
         >
-          <Terminal size={16} className="group-hover:scale-110 transition-transform duration-300" />
+          <Terminal size={16} />
         </a>
 
-        <div className="h-4 w-[1px] bg-white/10 mx-1 shrink-0" />
+        <div className="h-4 w-[1px] bg-[#2A2A2A] mx-1 shrink-0" />
 
         {/* Sliding Pill Navigation Links */}
         <nav
@@ -43,16 +43,16 @@ export default function Dock() {
                 href={link.href}
                 onClick={() => setActiveIndex(idx)}
                 onMouseEnter={() => setHoveredIndex(idx)}
-                className={`relative px-4 py-2 text-xs font-mono font-medium tracking-wider uppercase transition-colors duration-300 select-none no-underline ${
-                  isHovered || isActive ? 'text-sky-400' : 'text-zinc-400 hover:text-zinc-200'
+                className={`relative px-4 py-2 text-xs tech-font font-bold tracking-wider uppercase transition-colors duration-150 select-none no-underline ${
+                  isHovered || isActive ? 'text-[#EAEAEA]' : 'text-[#8E8E8E] hover:text-[#EAEAEA]'
                 }`}
               >
-                {/* Sliding background pill indicator */}
+                {/* Sliding background indicator */}
                 {(isHovered || isActive) && (
                   <motion.div
                     layoutId="activePill"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-sky-500/15 border border-sky-500/30 shadow-[0_0_12px_rgba(14,165,233,0.25)]"
+                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                    className="absolute inset-0 bg-[#303030] border border-[#7B95B5]"
                   />
                 )}
                 <span className="relative z-10">{link.label}</span>
@@ -61,26 +61,26 @@ export default function Dock() {
           })}
         </nav>
 
-        <div className="h-4 w-[1px] bg-white/10 mx-1 shrink-0" />
+        <div className="h-4 w-[1px] bg-[#2A2A2A] mx-1 shrink-0" />
 
         {/* Language Switcher */}
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setLang('vi')}
-            className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-mono transition-all duration-300 ${
+            className={`w-7 h-7 flex items-center justify-center text-xs tech-font transition-colors duration-150 cursor-pointer ${
               lang === 'vi'
-                ? 'bg-sky-500/20 text-sky-400 border border-sky-500/40 shadow-[0_0_8px_rgba(14,165,233,0.3)]'
-                : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'
+                ? 'bg-[#303030] text-[#4AF626] border border-[#4AF626]'
+                : 'text-[#8E8E8E] border border-transparent hover:text-[#EAEAEA] hover:border-[#2A2A2A]'
             }`}
           >
             VN
           </button>
           <button
             onClick={() => setLang('en')}
-            className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-mono transition-all duration-300 ${
+            className={`w-7 h-7 flex items-center justify-center text-xs tech-font transition-colors duration-150 cursor-pointer ${
               lang === 'en'
-                ? 'bg-sky-500/20 text-sky-400 border border-sky-500/40 shadow-[0_0_8px_rgba(14,165,233,0.3)]'
-                : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'
+                ? 'bg-[#303030] text-[#4AF626] border border-[#4AF626]'
+                : 'text-[#8E8E8E] border border-transparent hover:text-[#EAEAEA] hover:border-[#2A2A2A]'
             }`}
           >
             US

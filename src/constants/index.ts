@@ -6,28 +6,36 @@ const TECH_STACK_CORE = [
   { name: 'JavaScript', slug: 'javascript' },
   { name: 'TypeScript', slug: 'typescript' },
   { name: 'Python', slug: 'python' },
+  { name: 'Go', slug: 'go' },
+  { name: 'Rust', slug: 'rust' },
   { name: 'C++', slug: 'cplusplus' },
   { name: 'C#', slug: 'dotnet' },
   { name: 'React', slug: 'react' },
   { name: 'Next.js', slug: 'nextdotjs' },
+  { name: 'Tauri', slug: 'tauri' },
+  { name: 'FastAPI', slug: 'fastapi' },
   { name: 'PHP', slug: 'php' },
   { name: 'Laravel', slug: 'laravel' },
   { name: 'MongoDB', slug: 'mongodb' },
   { name: 'PostgreSQL', slug: 'postgresql' },
+  { name: 'SQLite', slug: 'sqlite' },
   { name: 'Redis', slug: 'redis' },
   { name: 'Docker', slug: 'docker' },
   { name: 'Kubernetes', slug: 'kubernetes' },
   { name: 'Jenkins', slug: 'jenkins' },
+  { name: 'GitHub Actions', slug: 'githubactions' },
   { name: 'Prometheus', slug: 'prometheus' },
   { name: 'Grafana', slug: 'grafana' },
   { name: 'Loki', slug: 'grafanaloki' },
   { name: 'Nginx', slug: 'nginx' },
+  { name: 'Caddy', slug: 'caddy' },
+  { name: 'Linux', slug: 'linux' },
   { name: 'Git', slug: 'git' }
 ];
 
 const CERTIFICATES_SHARED = [
   { id: 1, title: 'Basic of Cloud Compute', organization: 'Google', year: '2025' },
-  { id: 2, title: 'Cloud Computing Fundemental', organization: 'Google', year: '2025' },
+  { id: 2, title: 'Cloud Computing Fundamental', organization: 'Google', year: '2025' },
   { id: 3, title: 'Getting Started with DevOps on AWS', organization: 'AWS', year: '2025' },
   { id: 4, title: 'AI Boost Bite: Your Personal AI Study Partner', organization: 'Google', year: '2025' },
   { id: 5, title: 'AI Boost Bite: Presentation Script with Gemini', organization: 'Google', year: '2025' },
@@ -57,6 +65,7 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       iam: isVi ? 'Tôi là' : 'I am',
       deploymentsBtn: isVi ? 'Dự án' : 'Deployments',
       contactBtn: isVi ? 'Liên hệ' : 'Initialize Contact',
+      downloadCvBtn: isVi ? 'Tải CV (PDF)' : 'Download CV (PDF)',
       loadingInfra: 'Loading infrastructure...',
       protocolsOk: 'Core protocols established',
       dbOk: 'Database clusters connected',
@@ -97,22 +106,23 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       avatar: kietImg,
       status: isVi ? 'Đang học hỏi...' : 'Learning...',
       headline: isVi ? 'Xin chào, tôi là' : 'Hello, I am',
-      gpa: '3.11',
-      year: '3',
+      gpa: '3.17',
+      year: '4',
       passions: 'DevOps | Cloud | Security | Database',
       full_name: 'Cao Võ Tuấn Kiệt',
-      role_desc: isVi 
-        ? 'Sinh viên năm 3 | Công nghệ Thông tin' 
-        : 'Junior Student | Information Technology',
-      about_text: isVi 
-        ? 'Hiện tại, tôi đang là sinh viên năm 3 chuyên ngành Công nghệ thông tin tại Trường Đại học Sư phạm TP.HCM. Với niềm đam mê mãnh liệt dành cho thiết kế hạ tầng và bảo mật.'
-        : 'I am currently a junior majoring in Information Technology at Ho Chi Minh City University of Education. With a strong passion for infrastructure design and security.',
+      role_desc: isVi
+        ? 'Sinh viên năm 4 | Kỹ sư DevOps & Backend'
+        : 'Senior Student | DevOps & Backend Engineer',
+      about_text: isVi
+        ? 'Hiện là sinh viên năm 4 chuyên ngành Công nghệ thông tin tại Trường Đại học Sư phạm TP.HCM (2023–2027) và Kỹ sư phần mềm tại Tổ Hệ thống Thông tin & Văn phòng Đoàn – Hội HCMUE (10/2024 – Hiện tại). Trực tiếp triển khai và vận hành HCMUE Youth Portal (99.8% uptime) cùng các hệ thống phân tán và bảo mật.'
+        : 'Currently a senior majoring in Information Technology at Ho Chi Minh City University of Education (2023–2027) and Software Engineer at Information Systems & Youth Union Office – HCMUE (10/2024 – Present). Deployed and operate the HCMUE Youth Portal (99.8% uptime) alongside distributed and security-focused systems.',
       about_strengths: isVi
         ? 'Có khả năng tự học tốt, tư duy logic nhạy bén và sự tỉ mỉ trong việc thiết kế hạ tầng. Tôi yêu thích Công nghệ, đặc biệt là về bảo mật và tự động hóa, tôi luôn tìm cách để có thể đảm bảo được 2 vấn đề này trong các dự án của mình.'
         : 'Strong self-learning ability, sharp logical thinking, and meticulousness in infrastructure design. I love Technology, especially security and automation, and always strive to ensure these two aspects in my projects.',
       education: isVi ? 'Đại học Sư phạm TP.HCM 2023-2027' : 'Ho Chi Minh City University of Education 2023-2027',
-      major: 'Fullstack Development / Database Designer/ DevOps Engineer',
-      languages: 'C++, C#, Python, JS, TS',
+      major: 'DevOps / Cloud & Backend Engineering',
+      languages: 'Python, Go, Rust, TypeScript, C/C++, SQL',
+      cvUrl: '/Porfolio-page/cv-devops.pdf',
     },
     NAV_LINKS: [
       { label: isVi ? 'Giới thiệu' : 'About', href: '#about' },
@@ -171,6 +181,34 @@ export const getTranslations = (lang: 'vi' | 'en') => {
     PROJECTS_DATA: [
       {
         id: 1,
+        title: 'Uptime Guardian',
+        category: 'DevOps / SRE',
+        subtitle: 'DISTRIBUTED SYNTHETIC MONITORING',
+        description: isVi
+          ? 'Nền tảng giám sát phân tán đa vùng với FastAPI, Go probes, Redis Sorted Sets + Lua, RabbitMQ, PostgreSQL phân vùng bảng & BRIN index, Caddy auto-TLS, Prometheus RED metrics và Grafana dashboards, đạt 2.510 RPS và độ phủ kiểm thử 99%.'
+          : 'Distributed multi-region synthetic monitoring platform built with FastAPI, Go probes, Redis Sorted Sets + Lua, RabbitMQ, PostgreSQL table partitioning & BRIN index, Caddy auto-TLS, Prometheus RED metrics, and Grafana dashboards, achieving 2,510 RPS and 99% test coverage.',
+        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop',
+        tags: ['Go', 'FastAPI', 'Redis', 'PostgreSQL', 'Docker', 'Prometheus'],
+        link: '',
+        github: 'https://github.com/omokiet/UptimeGuardian',
+        status: 'completed'
+      },
+      {
+        id: 2,
+        title: 'Zero-Knowledge Password Manager',
+        category: 'Security / Desktop',
+        subtitle: 'OFFLINE ENCRYPTED VAULT',
+        description: isVi
+          ? 'Két sắt mật khẩu ngoại tuyến đa nền tảng xây dựng bằng Tauri v2 và lõi Rust, dẫn xuất khóa Argon2id (64 MB RAM), mã hóa cấp trang SQLCipher AES-256-CBC, xóa bộ nhớ RAM tức thời với Zeroize, tích hợp CI/CD matrix trên GitHub Actions cho Windows/macOS/Linux và kiểm thử E2E WebdriverIO.'
+          : 'Offline cross-platform desktop vault built with Tauri v2 and a Rust core, featuring Argon2id key derivation (64 MB RAM), SQLCipher AES-256-CBC page-level encryption, Zeroize volatile RAM wiping, automated GitHub Actions CI/CD matrix for Windows/macOS/Linux, and WebdriverIO E2E tests.',
+        image: '/Porfolio-page/pm_main_unlocked.png',
+        tags: ['Rust', 'Tauri v2', 'React', 'TypeScript', 'SQLCipher'],
+        link: 'https://github.com/omokiet/password-manager/releases',
+        github: 'https://github.com/omokiet/password-manager',
+        status: 'completed'
+      },
+      {
+        id: 3,
         title: 'Vul-Scanner',
         category: 'Security',
         subtitle: 'VULNERABILITY SCANNER',
@@ -178,37 +216,9 @@ export const getTranslations = (lang: 'vi' | 'en') => {
           ? 'Hệ thống quét lỗ hổng bảo mật toàn diện: rà soát cổng mạng (port scanning), kiểm tra chứng chỉ SSL/TLS, đánh giá cấu hình header bảo mật, quét thư mục ẩn và tự động tìm kiếm tên miền phụ (subdomain) cho website.'
           : 'Comprehensive security vulnerability scanning system: port scanning, SSL/TLS certificate checking, security header configuration assessment, hidden directory scanning, and automated subdomain discovery for websites.',
         image: '/Porfolio-page/Vul-scanner.png',
-        tags: ['Python', 'Nmap', 'Docker'],
+        tags: ['Python', 'Nmap', 'Docker', 'GitHub Actions'],
         link: 'https://vul-scanner.onrender.com',
         github: 'https://github.com/omokiet/Vul-scanner.git',
-        status: 'completed'
-      },
-      {
-        id: 2,
-        title: 'TodoApp',
-        category: 'Web',
-        subtitle: 'TASK MANAGER',
-        description: isVi
-          ? 'Ứng dụng quản lý công việc và thời gian cá nhân với giao diện trực quan, hỗ trợ phân loại mức độ ưu tiên, theo dõi tiến độ và tối ưu hóa hiệu suất làm việc hàng ngày.'
-          : 'Personal time and task management application with an intuitive interface, supporting priority classification, progress tracking, and daily workflow optimization.',
-        image: 'https://images.unsplash.com/photo-1540350394557-8d14678e7f91?q=80&w=2064&auto=format&fit=crop',
-        tags: ['React', 'Node.js', 'MongoDB'],
-        link: '#',
-        github: '#',
-        status: 'completed'
-      },
-      {
-        id: 3,
-        title: 'Coffee Manager',
-        category: 'Web',
-        subtitle: 'COFFEE SHOP MANAGEMENT',
-        description: isVi
-          ? 'Giải pháp quản lý quán cà phê hiện đại: điều hành nhân sự, kiểm soát kho hàng và sản phẩm, xử lý đơn hàng thời gian thực, tích hợp hệ thống báo cáo doanh thu và chăm sóc khách hàng.'
-          : 'Modern coffee shop management solution: human resources operation, inventory and product control, real-time order processing, integrated revenue reporting, and customer care system.',
-        image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070&auto=format&fit=crop',
-        tags: ['FastAPI', 'React', 'PostgreSQL'],
-        link: '',
-        github: 'https://github.com/MrT223/Coffee-Manager.git',
         status: 'completed'
       },
       {
@@ -217,10 +227,10 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         category: 'Web',
         subtitle: 'HCMUE YOUTH PORTAL',
         description: isVi
-          ? 'Giải pháp quản lý hoạt động Đoàn trường Đại học Sư phạm TP.HCM dành riêng cho văn phòng Đoàn/Hội. Hệ thống hỗ trợ Văn phòng Đoàn/Hội quản lý các nghiệp vụ tình nguyện, mượn phòng, báo cáo tổng quan và phân quyền.'
-          : 'Youth Union activity management solution specifically for the Youth Union/Association Office. The system supports managing volunteer days, room borrowing, integrated overview reporting, and role-based access control.',
+          ? 'Giải pháp quản lý hoạt động Đoàn trường Đại học Sư phạm TP.HCM dành riêng cho văn phòng Đoàn/Hội. Hệ thống hỗ trợ quản lý các nghiệp vụ tình nguyện, mượn phòng, báo cáo tổng quan và phân quyền RBAC.'
+          : 'Youth Union activity management solution specifically for the Youth Union/Association Office. Supports managing volunteer days, room borrowing, integrated overview reporting, and RBAC.',
         image: '/Porfolio-page/UI Web Portal.png',
-        tags: ['FastAPI', 'React', 'PostgreSQL'],
+        tags: ['FastAPI', 'React', 'PostgreSQL', 'Docker', 'Nginx'],
         link: 'https://youth.hcmue.edu.vn',
         github: '',
         status: 'completed'
@@ -231,16 +241,30 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         category: 'Web System',
         subtitle: 'UNIVERSITY HEMIS',
         description: isVi
-          ? 'Hệ thống Cơ sở dữ liệu Giáo dục đại học (HEMIS) cho Đại học Sư phạm Thành phố Hồ Chí Minh. Hỗ trợ lưu trữ, quản lý và báo cáo dữ liệu hoạt động toàn trường.'
-          : 'Higher Education Management Information System (HEMIS) for Ho Chi Minh City University of Education. Supports storing, managing, and reporting university-wide operational data.',
+          ? 'Đồng kiến trúc Hệ thống Cơ sở dữ liệu Giáo dục đại học (HEMIS) cho Đại học Sư phạm TP.HCM gồm 13 phân hệ và 253 bảng PostgreSQL với pipeline ETL mô-đun hóa, giúp giảm 35% độ trễ truy vấn báo cáo.'
+          : 'Co-architected the Higher Education Management Information System (HEMIS) for HCMUE spanning 13 modules and 253 PostgreSQL tables with a modular ETL pipeline, cutting report query latency by 35%.',
         image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2070&auto=format&fit=crop',
-        tags: ['PostgreSQL', 'FastAPI', 'React'],
+        tags: ['PostgreSQL', 'FastAPI', 'React', 'ETL'],
         link: '',
         github: '',
         status: 'in-progress'
       },
       {
         id: 6,
+        title: 'An Giang Youth Volunteer Management',
+        category: 'Web System',
+        subtitle: 'VOLUNTEER PORTAL',
+        description: isVi
+          ? 'Hệ thống Quản lý tình nguyện cho Tỉnh đoàn An Giang gồm 11 phân hệ, phát triển bằng FastAPI, MongoDB (Motor), Celery xử lý tác vụ nền, MinIO (S3 API) lưu trữ media và Redis caching.'
+          : 'Volunteer Management System for An Giang Provincial Youth Union spanning 11 modules, built with FastAPI, MongoDB (Motor), Celery background workers, MinIO (S3 API) media storage, and Redis caching.',
+        image: '/Porfolio-page/angiang.jpg',
+        tags: ['FastAPI', 'MongoDB', 'Celery', 'MinIO', 'Redis'],
+        link: '',
+        github: '',
+        status: 'in-progress'
+      },
+      {
+        id: 7,
         title: 'Legal Chatbot (Nghị định 116)',
         category: 'AI / Chatbot',
         subtitle: 'LEGAL ASSISTANT',
@@ -252,20 +276,6 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         link: '',
         github: '',
         status: 'completed'
-      },
-      {
-        id: 7,
-        title: 'An Giang Youth Volunteer Management',
-        category: 'Web System',
-        subtitle: 'VOLUNTEER PORTAL',
-        description: isVi
-          ? 'Hệ thống Quản lý tình nguyện cho Tỉnh đoàn An Giang. Hỗ trợ tổ chức chiến dịch, quản lý hồ sơ tình nguyện viên, đánh giá và ghi nhận thành tích hoạt động số hóa.'
-          : 'Volunteer Management System for An Giang Provincial Youth Union. Supports organizing campaigns, managing volunteer profiles, and digitizing performance evaluations.',
-        image: '/Porfolio-page/angiang.jpg',
-        tags: ['MongoDB', 'FastAPI', 'MinIO', 'React', 'Docker'],
-        link: '',
-        github: '',
-        status: 'in-progress'
       },
       {
         id: 8,
@@ -280,6 +290,20 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         link: '',
         github: '',
         status: 'in-progress'
+      },
+      {
+        id: 9,
+        title: 'Coffee Manager',
+        category: 'Web',
+        subtitle: 'COFFEE SHOP MANAGEMENT',
+        description: isVi
+          ? 'Giải pháp quản lý quán cà phê hiện đại: điều hành nhân sự, kiểm soát kho hàng và sản phẩm, xử lý đơn hàng thời gian thực, tích hợp hệ thống báo cáo doanh thu và chăm sóc khách hàng.'
+          : 'Modern coffee shop management solution: human resources operation, inventory and product control, real-time order processing, integrated revenue reporting, and customer care system.',
+        image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070&auto=format&fit=crop',
+        tags: ['FastAPI', 'React', 'PostgreSQL'],
+        link: '',
+        github: 'https://github.com/MrT223/Coffee-Manager.git',
+        status: 'completed'
       }
     ],
     CERTIFICATES_DATA: CERTIFICATES_SHARED

@@ -37,18 +37,18 @@ function MarqueeRow({ items, direction = 'left', speed = 0.003 }: MarqueeRowProp
         {repeatedItems.map((tech, idx) => (
           <div
             key={`${tech.name}-${idx}`}
-            className="flex items-center gap-3 px-5 py-3 rounded-xl bg-white/5 border border-white/5 hover:border-sky-500/30 hover:bg-sky-500/10 transition-all duration-300 group/card cursor-pointer shrink-0"
+            className="flex items-center gap-3 px-5 py-3 bg-[#1E1E1E] border border-[#2A2A2A] hover:border-[#7B95B5] hover:bg-[#303030] transition-colors duration-150 group/card cursor-pointer shrink-0"
           >
             <img
-              src={`https://cdn.simpleicons.org/${tech.slug}/0ea5e9`}
+              src={`https://cdn.simpleicons.org/${tech.slug}/7B95B5`}
               alt={tech.name}
-              className="w-5 h-5 object-contain group-hover/card:scale-110 transition-transform duration-300"
+              className="w-5 h-5 object-contain transition-transform duration-150"
               loading="lazy"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
             />
-            <span className="text-sm font-mono text-zinc-300 group-hover/card:text-sky-400 transition-colors duration-300">
+            <span className="text-sm tech-font text-[#EAEAEA] group-hover/card:text-[#7B95B5] transition-colors duration-150">
               {tech.name}
             </span>
           </div>
@@ -66,20 +66,20 @@ export default function Technologies() {
   const row2 = TECH_STACK.slice(10);
 
   return (
-    <section className="w-full py-28 px-6 border-t border-white/5 bg-[#050505] relative overflow-hidden">
+    <section className="w-full py-28 px-6 border-t border-[#2A2A2A] bg-[#0A0A0A] relative overflow-hidden">
       <div className="w-full max-w-[1400px] mx-auto flex flex-col items-center gap-16 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.4, ease: 'easeOut' }}
           className="flex flex-col items-center gap-6"
         >
           <TerminalBadge text={STATIC.techLabel} />
-          <h2 className="text-4xl md:text-6xl font-medium tracking-tighter text-white display-font text-center">
-            {STATIC.techTitle1} <span className="text-sky-500 italic">{STATIC.techTitle2}</span>
+          <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font text-center">
+            {STATIC.techTitle1} <span className="text-[#7B95B5]">{STATIC.techTitle2}</span>
           </h2>
-          <p className="text-zinc-500 max-w-lg font-light text-lg text-center">
+          <p className="text-[#8E8E8E] max-w-lg text-sm md:text-base tech-font text-center">
             {STATIC.techDesc}
           </p>
         </motion.div>
@@ -87,8 +87,8 @@ export default function Technologies() {
         {/* LogoWall Marquee Stage */}
         <div className="w-full flex flex-col gap-6 relative py-4">
           {/* Fade edges vignettes */}
-          <div className="absolute left-0 top-0 bottom-0 w-28 bg-gradient-to-r from-[#050505] to-transparent z-20 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-28 bg-gradient-to-l from-[#050505] to-transparent z-20 pointer-events-none" />
+          <div className="absolute left-0 top-0 bottom-0 w-28 bg-gradient-to-r from-[#0A0A0A] to-transparent z-20 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-28 bg-gradient-to-l from-[#0A0A0A] to-transparent z-20 pointer-events-none" />
 
           {/* Row 1: Left */}
           <MarqueeRow items={row1} direction="left" speed={0.003} />

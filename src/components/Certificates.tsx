@@ -8,45 +8,45 @@ export default function Certificates() {
   const { STATIC, CERTIFICATES_DATA } = getTranslations(lang);
 
   return (
-    <section id="certificates" className="w-full py-32 px-6 flex flex-col items-center relative z-10 border-t border-white/5">
+    <section id="certificates" className="w-full py-32 px-6 flex flex-col items-center relative z-10 border-t border-[#2A2A2A]">
       <div className="w-full max-w-[1000px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-16 items-start">
         
         <div className="lg:sticky lg:top-32 flex flex-col gap-6">
           <motion.div 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
             className="flex flex-col gap-6"
           >
             <TerminalBadge text={STATIC.certLabel} className="w-fit" />
-            <h2 className="text-5xl md:text-6xl font-medium tracking-tighter text-white display-font leading-[1.1]">
+            <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font leading-[1.05]">
               {STATIC.certTitle1} <br />
-              <span className="text-sky-500 italic">{STATIC.certTitle2}</span>
+              <span className="text-[#7B95B5]">{STATIC.certTitle2}</span>
             </h2>
           </motion.div>
         </div>
 
-        <div className="flex flex-col border-t border-sky-500/10">
+        <div className="flex flex-col border-t border-[#2A2A2A]">
           {CERTIFICATES_DATA.map((cert, index) => (
             <motion.div
               key={cert.id}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col md:flex-row md:items-center justify-between py-8 border-b border-white/5 group hover:px-6 hover:bg-sky-500/5 hover:border-sky-500/20 transition-all duration-500 -mx-6 px-6"
+              transition={{ duration: 0.35, delay: index * 0.03, ease: "easeOut" }}
+              className="flex flex-col md:flex-row md:items-center justify-between py-6 border-b border-[#2A2A2A] group hover:bg-[#1E1E1E] hover:border-[#7B95B5] transition-colors duration-150 px-4"
             >
               <div className="flex flex-col gap-2">
-                <h3 className="text-xl md:text-2xl font-medium text-zinc-300 group-hover:text-sky-400 transition-colors duration-500 display-font">
+                <h3 className="text-lg md:text-xl text-[#EAEAEA] group-hover:text-[#7B95B5] transition-colors duration-150 display-font">
                   {cert.title}
                 </h3>
-                <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest group-hover:text-sky-500/70 transition-colors duration-500">
+                <span className="ctfd-eyebrow !m-0 group-hover:text-[#EAEAEA] transition-colors duration-150">
                   {cert.organization}
                 </span>
               </div>
-              <div className="mt-4 md:mt-0">
-                <span className="text-sm font-mono text-zinc-600 group-hover:text-sky-400 transition-colors duration-500">
+              <div className="mt-3 md:mt-0">
+                <span className="ctfd-badge">
                   {cert.year}
                 </span>
               </div>

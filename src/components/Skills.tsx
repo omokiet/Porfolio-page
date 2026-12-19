@@ -8,20 +8,20 @@ export default function Skills() {
   const { STATIC, SKILLS_DATA } = getTranslations(lang);
 
   return (
-    <section id="skills" className="w-full py-32 px-6 flex flex-col items-center relative z-10 border-t border-white/5">
+    <section id="skills" className="w-full py-32 px-6 flex flex-col items-center relative z-10 border-t border-[#2A2A2A]">
       <div className="w-full max-w-[1400px] mx-auto flex flex-col gap-16">
         
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
           className="flex flex-col gap-6"
         >
           <TerminalBadge text={STATIC.skillsLabel} className="w-fit" />
-          <h2 className="text-5xl md:text-6xl font-medium tracking-tighter text-white display-font leading-[1.1]">
+          <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font leading-[1.05]">
             {STATIC.skillsTitle1} <br />
-            <span className="text-sky-500 italic">{STATIC.skillsTitle2}</span>
+            <span className="text-[#7B95B5]">{STATIC.skillsTitle2}</span>
           </h2>
         </motion.div>
 
@@ -31,35 +31,33 @@ export default function Skills() {
             return (
               <motion.div
                 key={skill.id}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 1, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className="double-bezel group h-full hover:border-sky-500/30 transition-colors duration-500"
+                transition={{ duration: 0.35, delay: index * 0.05, ease: "easeOut" }}
+                className="border border-[#2A2A2A] bg-[#1E1E1E] hover:border-[#7B95B5] transition-colors duration-150 group flex flex-col h-full p-8"
               >
-                <div className="double-bezel-inner flex flex-col h-full p-8 md:p-10 relative overflow-hidden group-hover:bg-[#070b14] transition-colors duration-500">
-                  <div className="text-white group-hover:text-sky-400 mb-12 relative z-10 group-hover:scale-110 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]">
-                    <Icon size={28} strokeWidth={1} />
-                  </div>
-                  
-                  <h3 className="text-xl font-medium text-white group-hover:text-sky-400 transition-colors duration-500 mb-4 relative z-10">
-                    {skill.title}
-                  </h3>
-                  
-                  <p className="text-zinc-400 text-sm leading-relaxed mb-8 font-light flex-grow relative z-10">
-                    {skill.description}
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-3 mt-auto relative z-10 pb-2">
-                    {skill.tags.map(tag => (
-                      <span 
-                        key={tag} 
-                        className="px-3.5 py-1.5 rounded-full border border-sky-500/20 bg-sky-500/10 text-[10px] uppercase font-mono tracking-wider text-sky-400 font-medium whitespace-nowrap"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                <div className="text-[#7B95B5] group-hover:text-[#4AF626] mb-8 transition-colors duration-150">
+                  <Icon size={26} strokeWidth={1.25} />
+                </div>
+                
+                <h3 className="text-xl text-[#EAEAEA] group-hover:text-[#7B95B5] transition-colors duration-150 mb-4 display-font">
+                  {skill.title}
+                </h3>
+                
+                <p className="text-[#8E8E8E] text-sm leading-relaxed mb-8 flex-grow tech-font">
+                  {skill.description}
+                </p>
+                
+                <div className="flex flex-wrap gap-2 mt-auto">
+                  {skill.tags.map(tag => (
+                    <span 
+                      key={tag} 
+                      className="ctfd-badge badge-steel whitespace-nowrap"
+                    >
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </motion.div>
             );
