@@ -55,48 +55,35 @@ export default function LetterGlitch({
 
     window.addEventListener('mousemove', handleMouseMove);
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mouseRadius = 150;
+    const mouseRadiusSq = mouseRadius * mouseRadius;
+
     let lastGlitchTime = 0;
-    let animId: number;
+    let animId = 0;
 
-    const render = (time: number) => {
+    const drawFrame = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.font = `${fontSize}px "Fira Code", monospace`;
-
-      if (time - lastGlitchTime > glitchSpeed) {
-        lastGlitchTime = time;
-        // Glitch a random subset of cells
-        const count = Math.floor(grid.length * 0.05);
-        for (let i = 0; i < count; i++) {
-          const idx = Math.floor(Math.random() * grid.length);
-          if (grid[idx]) {
-            grid[idx].char = chars[Math.floor(Math.random() * chars.length)];
-            grid[idx].color = glitchColors[Math.floor(Math.random() * glitchColors.length)];
-          }
-        }
-      }
+      ctx.font = `${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < columns; c++) {
-          const idx = r * columns + c;
-          const item = grid[idx];
+          const item = grid[r * columns + c];
           if (!item) continue;
 
           const x = c * fontSize;
           const y = r * fontSize;
-
-          // Calculate distance to mouse
           const dx = x - mouse.x;
           const dy = y - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          const mouseRadius = 150;
+          const distSq = dx * dx + dy * dy;
 
           let opacity = item.opacity;
           let color = item.color;
 
-          if (dist < mouseRadius) {
-            const factor = 1 - dist / mouseRadius;
-            opacity = Math.min(0.8, opacity + factor * 0.6);
-            color = '#38bdf8';
+          if (!reducedMotion && distSq < mouseRadiusSq) {
+            const factor = 1 - Math.sqrt(distSq) / mouseRadius;
+            opacity = Math.min(0.7, opacity + factor * 0.5);
+            color = '#4AF626';
             if (Math.random() < 0.2) {
               item.char = chars[Math.floor(Math.random() * chars.length)];
             }
@@ -107,16 +94,35 @@ export default function LetterGlitch({
           ctx.fillText(item.char, x, y + fontSize);
         }
       }
+    };
 
+    const render = (time: number) => {
+      if (time - lastGlitchTime > glitchSpeed) {
+        lastGlitchTime = time;
+        const count = Math.floor(grid.length * 0.05);
+        for (let i = 0; i < count; i++) {
+          const idx = Math.floor(Math.random() * grid.length);
+          if (grid[idx]) {
+            grid[idx].char = chars[Math.floor(Math.random() * chars.length)];
+            grid[idx].color = glitchColors[Math.floor(Math.random() * glitchColors.length)];
+          }
+        }
+      }
+
+      drawFrame();
       animId = requestAnimationFrame(render);
     };
 
-    animId = requestAnimationFrame(render);
+    if (reducedMotion) {
+      drawFrame();
+    } else {
+      animId = requestAnimationFrame(render);
+    }
 
     return () => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(animId);
+      if (animId) cancelAnimationFrame(animId);
     };
   }, [glitchColors, glitchSpeed]);
 

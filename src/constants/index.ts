@@ -1,6 +1,5 @@
 import { Settings, Palette, Database, Lock, Rocket, Mail } from 'lucide-react';
 import { GithubLogo, LinkedinLogo } from 'phosphor-react';
-import kietImg from '../assets/kiet.jpg';
 
 const TECH_STACK_CORE = [
   { name: 'JavaScript', slug: 'javascript' },
@@ -53,6 +52,24 @@ export const CONTACT_DATA = {
   ],
 };
 
+export interface ProjectItem {
+  id: number;
+  title: string;
+  category: string;
+  subtitle: string;
+  description: string;
+  image: string;
+  tags: string[];
+  link: string;
+  github: string;
+  status: 'completed' | 'in-progress';
+  placeholderMeta?: {
+    label: string;
+    tone: 'steel' | 'amber';
+    lines: string[];
+  };
+}
+
 export const getTranslations = (lang: 'vi' | 'en') => {
   const isVi = lang === 'vi';
   
@@ -65,7 +82,8 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       iam: isVi ? 'Tôi là' : 'I am',
       deploymentsBtn: isVi ? 'Dự án' : 'Deployments',
       contactBtn: isVi ? 'Liên hệ' : 'Initialize Contact',
-      downloadCvBtn: isVi ? 'Tải CV (PDF)' : 'Download CV (PDF)',
+      downloadCvDevops: isVi ? 'CV DevOps' : 'DevOps CV',
+      downloadCvBackend: isVi ? 'CV Backend' : 'Backend CV',
       loadingInfra: 'Loading infrastructure...',
       protocolsOk: 'Core protocols established',
       dbOk: 'Database clusters connected',
@@ -95,15 +113,25 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       projectsTitle2: isVi ? 'Thực tế.' : 'Projects.',
       visitSite: isVi ? 'Truy cập Website' : 'Visit Site',
       inProgress: isVi ? 'Đang phát triển' : 'In Progress',
+      completed: isVi ? 'Đã hoàn thành' : 'Completed',
+      filterAll: isVi ? 'Tất cả' : 'All',
+      filterInfraSec: isVi ? 'DevOps & Bảo mật' : 'DevOps & Security',
+      filterWebAi: isVi ? 'Web & Hệ thống' : 'Web & Systems',
       
       certLabel: isVi ? '05 // CHỨNG CHỈ' : '05 // ACCOLADES',
       certTitle1: isVi ? 'Chứng chỉ &' : 'Continuous',
       certTitle2: isVi ? 'Thành tựu.' : 'Validation.',
+
+      contactLabel: isVi ? '06 // LIÊN HỆ' : '06 // CONTACT',
+      contactTitle1: isVi ? 'Kết nối &' : 'Get In',
+      contactTitle2: isVi ? 'Hợp tác.' : 'Touch.',
+      contactDesc: isVi
+        ? 'Sẵn sàng trao đổi về cơ hội thực tập, fresher hoặc dự án liên quan đến DevOps, Cloud và Backend.'
+        : 'Open to internship, fresher roles, and collaborations in DevOps, Cloud, and Backend engineering.',
     },
     USER_INFO: {
       name: 'Cao Võ Tuấn Kiệt',
       nickname: 'kietcvt',
-      avatar: kietImg,
       status: isVi ? 'Đang học hỏi...' : 'Learning...',
       headline: isVi ? 'Xin chào, tôi là' : 'Hello, I am',
       gpa: '3.17',
@@ -123,6 +151,7 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       major: 'DevOps / Cloud & Backend Engineering',
       languages: 'Python, Go, Rust, TypeScript, C/C++, SQL',
       cvUrl: '/Porfolio-page/cv-devops.pdf',
+      cvBackendUrl: '/Porfolio-page/cv-backend.pdf',
     },
     NAV_LINKS: [
       { label: isVi ? 'Giới thiệu' : 'About', href: '#about' },
@@ -187,7 +216,7 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         description: isVi
           ? 'Nền tảng giám sát phân tán đa vùng với FastAPI, Go probes, Redis Sorted Sets + Lua, RabbitMQ, PostgreSQL phân vùng bảng & BRIN index, Caddy auto-TLS, Prometheus RED metrics và Grafana dashboards, đạt 2.510 RPS và độ phủ kiểm thử 99%.'
           : 'Distributed multi-region synthetic monitoring platform built with FastAPI, Go probes, Redis Sorted Sets + Lua, RabbitMQ, PostgreSQL table partitioning & BRIN index, Caddy auto-TLS, Prometheus RED metrics, and Grafana dashboards, achieving 2,510 RPS and 99% test coverage.',
-        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop',
+        image: '/Porfolio-page/ug_dashboard.png',
         tags: ['Go', 'FastAPI', 'Redis', 'PostgreSQL', 'Docker', 'Prometheus'],
         link: '',
         github: 'https://github.com/omokiet/UptimeGuardian',
@@ -243,7 +272,26 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         description: isVi
           ? 'Đồng kiến trúc Hệ thống Cơ sở dữ liệu Giáo dục đại học (HEMIS) cho Đại học Sư phạm TP.HCM gồm 13 phân hệ và 253 bảng PostgreSQL với pipeline ETL mô-đun hóa, giúp giảm 35% độ trễ truy vấn báo cáo.'
           : 'Co-architected the Higher Education Management Information System (HEMIS) for HCMUE spanning 13 modules and 253 PostgreSQL tables with a modular ETL pipeline, cutting report query latency by 35%.',
-        image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2070&auto=format&fit=crop',
+        image: '',
+        placeholderMeta: {
+          label: 'INTERNAL // NO PREVIEW',
+          tone: 'steel',
+          lines: isVi
+            ? [
+                'modules       : 13 phân hệ',
+                'tables        : 253 bảng PostgreSQL',
+                'etl_pipeline  : mô-đun hóa',
+                'report_query  : -35% độ trễ',
+                'preview       : hệ thống nội bộ, không khả dụng để preview',
+              ]
+            : [
+                'modules       : 13 modules',
+                'tables        : 253 PostgreSQL tables',
+                'etl_pipeline  : modularized',
+                'report_query  : -35% latency',
+                'preview       : internal system, unavailable for preview',
+              ],
+        },
         tags: ['PostgreSQL', 'FastAPI', 'React', 'ETL'],
         link: '',
         github: '',
@@ -285,7 +333,22 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         description: isVi
           ? 'Website Đăng ký tuyển sinh Sau đại học cho Đại học Sư phạm Thành phố Hồ Chí Minh. Hệ thống xử lý hồ sơ đăng ký dự thi, thanh toán lệ phí trực tuyến và quản lý quy trình tuyển sinh.'
           : 'Postgraduate Admission Registration Portal for Ho Chi Minh City University of Education. Processes applications, online fee payments, and manages the entire admission workflow.',
-        image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=2070&auto=format&fit=crop',
+        image: '',
+        placeholderMeta: {
+          label: 'INTERNAL // NO PREVIEW',
+          tone: 'steel',
+          lines: isVi
+            ? [
+                'stack         : FastAPI · PostgreSQL · React',
+                'workflow      : đăng ký hồ sơ & thanh toán online',
+                'preview       : hệ thống nội bộ, không khả dụng để preview',
+              ]
+            : [
+                'stack         : FastAPI · PostgreSQL · React',
+                'workflow      : registration & online fee payment',
+                'preview       : internal system, unavailable for preview',
+              ],
+        },
         tags: ['FastAPI', 'PostgreSQL', 'React', 'Docker'],
         link: '',
         github: '',
@@ -305,7 +368,7 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         github: 'https://github.com/MrT223/Coffee-Manager.git',
         status: 'completed'
       }
-    ],
+    ] as ProjectItem[],
     CERTIFICATES_DATA: CERTIFICATES_SHARED
   };
 };

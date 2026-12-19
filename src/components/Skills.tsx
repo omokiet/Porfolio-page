@@ -19,7 +19,7 @@ export default function Skills() {
           className="flex flex-col gap-6"
         >
           <TerminalBadge text={STATIC.skillsLabel} className="w-fit" />
-          <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font leading-[1.05]">
+          <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font leading-[1.15]">
             {STATIC.skillsTitle1} <br />
             <span className="text-[#7B95B5]">{STATIC.skillsTitle2}</span>
           </h2>
@@ -35,7 +35,9 @@ export default function Skills() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.35, delay: index * 0.05, ease: "easeOut" }}
-                className="border border-[#2A2A2A] bg-[#1E1E1E] hover:border-[#7B95B5] transition-colors duration-150 group flex flex-col h-full p-8"
+                className={`border border-[#2A2A2A] bg-[#1E1E1E] hover:border-[#7B95B5] transition-colors duration-150 group flex flex-col h-full p-8 ${
+                  skill.id === 5 ? 'md:col-span-2 lg:col-span-2' : ''
+                }`}
               >
                 <div className="text-[#7B95B5] group-hover:text-[#4AF626] mb-8 transition-colors duration-150">
                   <Icon size={26} strokeWidth={1.25} />

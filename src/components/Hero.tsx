@@ -27,7 +27,7 @@ export default function Hero() {
             <span className="ctfd-eyebrow !m-0">{STATIC.systemOnline}</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl tracking-tight text-[#EAEAEA] leading-[1.05] display-font">
+          <h1 className="text-5xl md:text-7xl tracking-tight text-[#EAEAEA] leading-[1.15] display-font">
             <DecryptedText
               text={STATIC.building}
               animateOn="view"
@@ -92,7 +92,16 @@ export default function Hero() {
               className="btn-tactical !inline-flex items-center gap-2"
             >
               <FileDown size={14} />
-              {STATIC.downloadCvBtn}
+              {STATIC.downloadCvDevops}
+            </a>
+            <a
+              href={USER_INFO.cvBackendUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-tactical !inline-flex items-center gap-2"
+            >
+              <FileDown size={14} />
+              {STATIC.downloadCvBackend}
             </a>
           </div>
         </motion.div>

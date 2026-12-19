@@ -20,7 +20,7 @@ export default function Certificates() {
             className="flex flex-col gap-6"
           >
             <TerminalBadge text={STATIC.certLabel} className="w-fit" />
-            <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font leading-[1.05]">
+            <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font leading-[1.15]">
               {STATIC.certTitle1} <br />
               <span className="text-[#7B95B5]">{STATIC.certTitle2}</span>
             </h2>

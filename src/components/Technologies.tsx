@@ -62,8 +62,8 @@ export default function Technologies() {
   const { lang } = useLanguage();
   const { STATIC, TECH_STACK } = getTranslations(lang);
 
-  const row1 = TECH_STACK.slice(0, 10);
-  const row2 = TECH_STACK.slice(10);
+  const row1 = TECH_STACK.slice(0, 14);
+  const row2 = TECH_STACK.slice(14);
 
   return (
     <section className="w-full py-28 px-6 border-t border-[#2A2A2A] bg-[#0A0A0A] relative overflow-hidden">

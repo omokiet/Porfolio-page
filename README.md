@@ -2,21 +2,21 @@
 
 🔗 **Live Demo:** [https://omokiet.github.io/Porfolio-page/](https://omokiet.github.io/Porfolio-page/)
 
-Trang web hồ sơ cá nhân hiệu năng cao, dựa trên kiến trúc Single Page Application. Được thiết kế với giao diện cao cấp, phong cách glassmorphism và tối ưu hóa hiển thị trên mọi thiết bị.
+Trang web hồ sơ cá nhân theo phong cách terminal/tactical (CTFd dark theme), xây dựng dạng Single Page Application tập trung vào tốc độ tải, bằng chứng dự án thực tế và hỗ trợ song ngữ Việt / Anh.
 
 ## Công Nghệ
 - **Frontend:** React 19, TypeScript
-- **Build Tool:** Vite
+- **Build Tool:** Vite 8
 - **Styling:** Tailwind CSS 4.0
-- **Icons:** Lucide React & Phosphor Icons
+- **Motion & Icons:** Framer Motion, Lucide React, Phosphor React
 - **State Management:** React Context / Hooks
 
 ## Tính Năng Nổi Bật
-- Bố cục lưới động (Bento Grid) hiện đại.
-- Thiết kế theo phong cách kính mờ (Glassmorphism).
-- Tối ưu hóa UI/UX trên đa thiết bị (Responsive).
-- Hỗ trợ đa ngôn ngữ (Tiếng Việt / English).
-- Hiệu ứng chuyển động mượt mà & ánh sáng phát quang tinh tế.
+- Giao diện dark terminal sắc nét (`JetBrains Mono` + `Archivo Black`), tôn trọng `prefers-reduced-motion`.
+- Bộ lọc dự án theo nhóm (`DevOps & Bảo mật`, `Web & Hệ thống`) kèm ảnh chụp thực tế và card terminal/schema cho các hệ thống chưa có UI công khai.
+- Thanh điều hướng `Dock` thích ứng mobile, tích hợp ScrollSpy và nhãn trợ năng (`aria-*`).
+- Hỗ trợ song ngữ (Tiếng Việt / English), tải trực tiếp 2 bản CV (`DevOps` & `Backend`), và footer liên hệ đầy đủ (GitHub, LinkedIn, Email).
+- Đầy đủ metadata SEO (`meta description`, OpenGraph, Twitter Card).
 
 ## Cài Đặt & Khởi Chạy
 

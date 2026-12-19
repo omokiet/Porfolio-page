@@ -5,6 +5,7 @@ import Skills from './components/Skills';
 import Technologies from './components/Technologies';
 import Projects from './components/Projects';
 import Certificates from './components/Certificates';
+import Contact from './components/Contact';
 import LetterGlitch from './components/LetterGlitch';
 import ClickSpark from './components/ClickSpark';
 import { LanguageProvider } from './context/LanguageContext';
@@ -29,6 +30,7 @@ function App() {
             <Projects />
             <Certificates />
           </main>
+          <Contact />
         </div>
       </ClickSpark>
     </LanguageProvider>

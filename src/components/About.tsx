@@ -23,7 +23,7 @@ export default function About() {
             <div className="mb-6">
               <TerminalBadge text={STATIC.aboutLabel} />
             </div>
-            <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font leading-[1.05]">
+            <h2 className="text-4xl md:text-6xl tracking-tight text-[#EAEAEA] display-font leading-[1.15]">
               {STATIC.aboutTitle1} <br />
               {STATIC.aboutWith} <span className="text-[#7B95B5]">{STATIC.aboutTitle2}</span>
             </h2>
