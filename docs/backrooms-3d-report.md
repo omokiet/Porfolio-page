@@ -52,5 +52,5 @@
 
 ## 4. Files Inventory
 
-- **Added:** `docs/backrooms-3d-plan.md`, `docs/backrooms-3d-report.md`, `src/components/NoclipTrigger.tsx`, `src/components/NoclipTransition.tsx`, `src/backrooms/{types.ts,levels.ts,map.ts,textures.ts,audio.ts,storage.ts,BackroomsScene.ts,BackroomsHUD.tsx,InspectModal.tsx,TerminalGame.tsx,ArcadeGames.tsx,BreakerPuzzle.tsx,TapeDrawer.tsx,BackroomsExperience.tsx}`
-- **Modified:** `package.json`, `package-lock.json`, `src/App.tsx`, `src/components/Hero.tsx`, `src/components/Contact.tsx`, `src/constants/index.ts`
+- **Added:** `HANDOFF.md`, `docs/backrooms-3d-plan.md`, `docs/backrooms-3d-report.md`, `src/components/NoclipTrigger.tsx`, `src/components/NoclipTransition.tsx`, `src/backrooms/{types.ts,levels.ts,map.ts,textures.ts,audio.ts,storage.ts,BackroomsScene.ts,BackroomsHUD.tsx,InspectModal.tsx,TerminalGame.tsx,ArcadeGames.tsx,BreakerPuzzle.tsx,TapeDrawer.tsx,BackroomsExperience.tsx}`
+- **Modified:** `README.md`, `package.json`, `package-lock.json`, `src/App.tsx`, `src/components/Hero.tsx`, `src/components/Contact.tsx`, `src/constants/index.ts`

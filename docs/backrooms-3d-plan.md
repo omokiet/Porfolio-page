@@ -1,7 +1,7 @@
 # Backrooms Level 0 — 3D Sandbox (`NOCLIP` Mode)
 
 - **Branch:** `feat/backrooms-3d`
-- **Status:** Phase 1 + 100x Polish + Phase 2 Expansion (CRT Terminal/Snake, Breaker Puzzle, 4 VHS Tapes, Level 0 / Level 2 / Level 37) implemented and verified via ESLint, TypeScript/Vite build, and 3-level collision assertions. Pending live browser QA & commit.
+- **Status:** Phase 1 + 100x Polish + Phase 2 Expansion (A-Sync rebrand, CRT Terminal/Arcade Cabinets in Level 0/2/37, Breaker Puzzle, 4 VHS Tapes, HUD Volume Slider) implemented, committed (`4008133`, `22a9c99`), and pushed to `origin/feat/backrooms-3d`. Phase 3 (external CC0 textures/models/audio) and live browser QA tracked in [HANDOFF.md](../HANDOFF.md).
 - **Signature Moment (60s Morning Test):** Scrolling past the floor of the serious portfolio triggers a VHS glitch fall (`NOCLIP`) straight into a damp, humming fluorescent Level 0 corridor — where your flashlight sweeps bump-mapped yellow wallpaper and reveals a 1996 A-Sync workstation holding your live CVs, projects, and tech stack.
 
 ---
