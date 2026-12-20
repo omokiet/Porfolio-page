@@ -12,7 +12,7 @@ Trang web hồ sơ cá nhân theo phong cách terminal/tactical (CTFd dark theme
 - **State Management:** React Context / Hooks
 
 ## Tính Năng Nổi Bật
-- Giao diện dark terminal sắc nét (`JetBrains Mono` + `Archivo Black`), tôn trọng `prefers-reduced-motion`.
+- Giao diện dark terminal sắc nét (`JetBrains Mono` + `Archivo`), tôn trọng `prefers-reduced-motion`.
 - Bộ lọc dự án theo nhóm (`DevOps & Bảo mật`, `Web & Hệ thống`) kèm ảnh chụp thực tế và card terminal/schema cho các hệ thống chưa có UI công khai.
 - Thanh điều hướng `Dock` thích ứng mobile, tích hợp ScrollSpy và nhãn trợ năng (`aria-*`).
 - Hỗ trợ song ngữ (Tiếng Việt / English), tải trực tiếp 2 bản CV (`DevOps` & `Backend`), và footer liên hệ đầy đủ (GitHub, LinkedIn, Email).

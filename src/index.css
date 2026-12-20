@@ -10,7 +10,7 @@
   --ctfd-fg: #EAEAEA;
   --ctfd-fg-muted: #8E8E8E;
   --ctfd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ctfd-font-display: "Archivo Black", "Arial Black", sans-serif;
+  --ctfd-font-display: "Archivo", "Arial Black", sans-serif;
   --ctfd-red: #FF2A2A;
   --ctfd-green: #4AF626;
   --ctfd-amber: #FFB000;
@@ -67,7 +67,12 @@
     text-transform: uppercase;
     letter-spacing: -0.02em;
     line-height: 1.15;
-    font-weight: 400;
+    font-weight: 900;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ctfd-green);
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -82,6 +87,7 @@
 
 .display-font {
   font-family: var(--ctfd-font-display);
+  font-weight: 900;
 }
 
 .ctfd-card {
@@ -209,6 +215,10 @@
   background: var(--ctfd-fg);
   color: var(--ctfd-bg);
   border-color: var(--ctfd-fg);
+}
+
+.btn-tactical:active {
+  transform: translateY(1px);
 }
 
 .btn-primary {

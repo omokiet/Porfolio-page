@@ -150,8 +150,8 @@ export default function Hero() {
                   texts={[
                     'docker compose up -d',
                     'kubectl get pods --all-namespaces',
-                    'ansible-playbook deploy.yml',
-                    'terraform apply -auto-approve',
+                    'go test ./...',
+                    'terraform plan',
                     'git push origin main',
                   ]}
                   typingSpeed={60}

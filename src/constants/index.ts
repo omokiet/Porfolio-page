@@ -21,6 +21,7 @@ const TECH_STACK_CORE = [
   { name: 'Redis', slug: 'redis' },
   { name: 'Docker', slug: 'docker' },
   { name: 'Kubernetes', slug: 'kubernetes' },
+  { name: 'Terraform', slug: 'terraform' },
   { name: 'Jenkins', slug: 'jenkins' },
   { name: 'GitHub Actions', slug: 'githubactions' },
   { name: 'Prometheus', slug: 'prometheus' },
@@ -84,32 +85,34 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       contactBtn: isVi ? 'Liên hệ' : 'Initialize Contact',
       downloadCvDevops: isVi ? 'CV DevOps' : 'DevOps CV',
       downloadCvBackend: isVi ? 'CV Backend' : 'Backend CV',
-      loadingInfra: 'Loading infrastructure...',
-      protocolsOk: 'Core protocols established',
-      dbOk: 'Database clusters connected',
-      securityOk: 'Security layers active',
+      loadingInfra: 'Profile loaded:',
+      protocolsOk: 'Stack: Go · Python · TypeScript',
+      dbOk: 'Focus: DevOps · Backend · Cloud',
+      securityOk: 'Status: Open to Intern / Fresher',
       year: isVi ? 'Năm' : 'Year',
       gpaPrefix: isVi ? 'Điểm trung bình' : 'GPA',
       
-      aboutLabel: isVi ? '01 // GIỚI THIỆU' : '01 // THE ARCHITECT',
-      aboutTitle1: isVi ? 'Tư duy Kỹ thuật' : 'Engineering',
-      aboutTitle2: isVi ? 'chuẩn xác.' : 'precision.',
-      aboutWith: isVi ? 'với' : 'with',
-      coreStrengths: isVi ? 'Điểm mạnh cốt lõi' : 'Core Strengths',
+      aboutLabel: isVi ? '01 // GIỚI THIỆU' : '01 // ABOUT',
+      aboutTitle1: isVi ? 'Đôi nét' : 'A bit',
+      aboutTitle2: isVi ? 'tôi.' : 'me.',
+      aboutWith: isVi ? 'về' : 'about',
+      coreStrengths: isVi ? 'Điểm mạnh' : 'Strengths',
       educationLbl: isVi ? 'Học vấn' : 'Education',
       majorLbl: isVi ? 'Chuyên ngành' : 'Major',
       
-      skillsLabel: isVi ? '02 // KỸ NĂNG' : '02 // COMPETENCIES',
-      skillsTitle1: isVi ? 'Năng lực' : 'Technical',
-      skillsTitle2: isVi ? 'Chuyên môn.' : 'Capabilities.',
+      skillsLabel: isVi ? '02 // KỸ NĂNG' : '02 // SKILLS',
+      skillsTitle1: isVi ? 'Kỹ năng' : 'Technical',
+      skillsTitle2: isVi ? 'Chính.' : 'Skills.',
       
-      techLabel: isVi ? '03 // CÔNG NGHỆ' : '03 // ECOSYSTEM',
-      techTitle1: isVi ? 'Công nghệ' : 'The',
-      techTitle2: isVi ? 'Cốt lõi.' : 'Stack.',
-      techDesc: isVi ? 'Hệ sinh thái công cụ & framework hiện đại được thiết kế cho quy mô và hiệu suất cao.' : 'An ecosystem of modern tools and frameworks engineered for scale and performance.',
+      techLabel: isVi ? '03 // CÔNG NGHỆ' : '03 // TECH STACK',
+      techTitle1: isVi ? 'Công nghệ' : 'Tech',
+      techTitle2: isVi ? 'Đã dùng.' : 'Stack.',
+      techDesc: isVi
+        ? 'Các ngôn ngữ, framework và công cụ tôi đã dùng trong dự án cá nhân và trường học.'
+        : 'Languages, frameworks, and tools used across personal and university projects.',
       
       projectsLabel: isVi ? '04 // DỰ ÁN' : '04 // PROJECTS',
-      projectsTitle1: isVi ? 'Sản phẩm' : 'Participated',
+      projectsTitle1: isVi ? 'Dự án' : 'Selected',
       projectsTitle2: isVi ? 'Thực tế.' : 'Projects.',
       visitSite: isVi ? 'Truy cập Website' : 'Visit Site',
       inProgress: isVi ? 'Đang phát triển' : 'In Progress',
@@ -118,9 +121,9 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       filterInfraSec: isVi ? 'DevOps & Bảo mật' : 'DevOps & Security',
       filterWebAi: isVi ? 'Web & Hệ thống' : 'Web & Systems',
       
-      certLabel: isVi ? '05 // CHỨNG CHỈ' : '05 // ACCOLADES',
-      certTitle1: isVi ? 'Chứng chỉ &' : 'Continuous',
-      certTitle2: isVi ? 'Thành tựu.' : 'Validation.',
+      certLabel: isVi ? '05 // CHỨNG CHỈ' : '05 // CERTIFICATES',
+      certTitle1: isVi ? 'Chứng chỉ &' : 'Certificates &',
+      certTitle2: isVi ? 'Thành tựu.' : 'Awards.',
 
       contactLabel: isVi ? '06 // LIÊN HỆ' : '06 // CONTACT',
       contactTitle1: isVi ? 'Kết nối &' : 'Get In',
@@ -136,17 +139,17 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       headline: isVi ? 'Xin chào, tôi là' : 'Hello, I am',
       gpa: '3.17',
       year: '4',
-      passions: 'DevOps | Cloud | Security | Database',
+      passions: 'DevOps | Backend | Cloud | Database',
       full_name: 'Cao Võ Tuấn Kiệt',
       role_desc: isVi
-        ? 'Sinh viên năm 4 | Kỹ sư DevOps & Backend'
-        : 'Senior Student | DevOps & Backend Engineer',
+        ? 'Sinh viên năm 4 CNTT | Định hướng DevOps & Backend'
+        : 'Final-year IT Student | DevOps & Backend Focus',
       about_text: isVi
-        ? 'Hiện là sinh viên năm 4 chuyên ngành Công nghệ thông tin tại Trường Đại học Sư phạm TP.HCM (2023–2027) và Kỹ sư phần mềm tại Tổ Hệ thống Thông tin & Văn phòng Đoàn – Hội HCMUE (10/2024 – Hiện tại). Trực tiếp triển khai và vận hành HCMUE Youth Portal (99.8% uptime) cùng các hệ thống phân tán và bảo mật.'
-        : 'Currently a senior majoring in Information Technology at Ho Chi Minh City University of Education (2023–2027) and Software Engineer at Information Systems & Youth Union Office – HCMUE (10/2024 – Present). Deployed and operate the HCMUE Youth Portal (99.8% uptime) alongside distributed and security-focused systems.',
+        ? 'Sinh viên năm 4 ngành Công nghệ thông tin tại Trường Đại học Sư phạm TP.HCM (2023–2027). Đang học và thực hành xây dựng, triển khai hệ thống thực tế qua các dự án cá nhân và trường học, trọng tâm vào DevOps và Backend.'
+        : 'Final-year IT student at Ho Chi Minh City University of Education (2023–2027). Learning and practicing building and deploying real-world services through university and personal projects, focused on DevOps and Backend.',
       about_strengths: isVi
-        ? 'Có khả năng tự học tốt, tư duy logic nhạy bén và sự tỉ mỉ trong việc thiết kế hạ tầng. Tôi yêu thích Công nghệ, đặc biệt là về bảo mật và tự động hóa, tôi luôn tìm cách để có thể đảm bảo được 2 vấn đề này trong các dự án của mình.'
-        : 'Strong self-learning ability, sharp logical thinking, and meticulousness in infrastructure design. I love Technology, especially security and automation, and always strive to ensure these two aspects in my projects.',
+        ? 'Quen tự đọc tài liệu và dựng dịch vụ từ code đến deploy. Quan tâm đến tự động hóa CI/CD, vận hành ổn định và thiết kế cơ sở dữ liệu rõ ràng để giảm lỗi vặt.'
+        : 'Comfortable reading docs and taking services from code to deployment. Focused on CI/CD automation, reliable operations, and clean database design to minimize manual errors.',
       education: isVi ? 'Đại học Sư phạm TP.HCM 2023-2027' : 'Ho Chi Minh City University of Education 2023-2027',
       major: 'DevOps / Cloud & Backend Engineering',
       languages: 'Python, Go, Rust, TypeScript, C/C++, SQL',
@@ -162,19 +165,19 @@ export const getTranslations = (lang: 'vi' | 'en') => {
     SKILLS_DATA: [
       {
         id: 1,
-        title: 'Backend Engineering',
+        title: 'Backend Development',
         description: isVi 
-          ? 'Xây dựng hệ thống RESTful API hiệu năng cao với xác thực JWT, tích hợp cổng thanh toán trực tuyến, quản lý bộ nhớ đệm (caching) và tối ưu hóa hiệu suất truy vấn dữ liệu phức tạp.'
-          : 'Build high-performance RESTful APIs with JWT authentication, integrate online payment gateways, manage caching, and optimize complex data query performance.',
+          ? 'Xây dựng RESTful API với xác thực JWT, tích hợp thanh toán trực tuyến, dùng Redis để caching và tối ưu các truy vấn dữ liệu thường gặp.'
+          : 'Build RESTful APIs with JWT authentication, integrate online payments, use Redis for caching, and optimize common database queries.',
         icon: Settings,
-        tags: ['NextJS', 'FastAPI', 'Node.js', 'PostgreSQL', 'Python'],
+        tags: ['FastAPI', 'Go', 'Python', 'PostgreSQL', 'Redis'],
       },
       {
         id: 2,
         title: 'Frontend Development',
         description: isVi
-          ? 'Phát triển giao diện người dùng (UI/UX) hiện đại, tương thích hoàn hảo trên đa thiết bị, quản lý trạng thái ứng dụng đồng bộ và tối ưu hóa tốc độ tải trang phía Client-side.'
-          : 'Develop modern user interfaces (UI/UX), perfectly compatible across devices, manage synchronized application state, and optimize client-side page load speed.',
+          ? 'Xây dựng giao diện responsive bằng React/Next.js và TypeScript, quản lý trạng thái cơ bản và giữ trải nghiệm tải trang gọn nhẹ.'
+          : 'Build responsive interfaces with React/Next.js and TypeScript, manage client state, and keep page loads lightweight.',
         icon: Palette,
         tags: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Material-UI'],
       },
@@ -182,28 +185,28 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         id: 3,
         title: 'Database & ORM',
         description: isVi
-          ? 'Thiết kế và chuẩn hóa mô hình dữ liệu quan hệ và phi quan hệ, viết các truy vấn SQL tối ưu và quản lý cấu trúc schema linh hoạt thông qua các thư viện ORM mạnh mẽ.'
-          : 'Design and normalize relational and non-relational data models, write optimized SQL queries, and manage flexible schema structures through powerful ORM libraries.',
+          ? 'Thiết kế mô hình dữ liệu quan hệ và phi quan hệ, viết truy vấn SQL và quản lý schema/migration thông qua ORM.'
+          : 'Design relational and non-relational data models, write SQL queries, and manage schemas/migrations through ORMs.',
         icon: Database,
-        tags: ['PostgreSQL', 'MongoDB', 'Redis', 'SQL Server', 'MySQL','Neo4J','SQLAlchemy'],
+        tags: ['PostgreSQL', 'MongoDB', 'Redis', 'SQL Server', 'MySQL', 'Neo4J', 'SQLAlchemy'],
       },
       {
         id: 4,
-        title: 'Auth & Security',
+        title: 'Auth & Security Basics',
         description: isVi
-          ? 'Triển khai hệ thống xác thực bảo mật đa tầng, quản lý phân quyền người dùng chi tiết (RBAC), bảo vệ định tuyến API và áp dụng các tiêu chuẩn bảo mật Web OWASP.'
-          : 'Implement multi-layer secure authentication systems, manage detailed role-based access control (RBAC), protect API routing, and apply OWASP Web security standards.',
+          ? 'Áp dụng xác thực JWT/OAuth2, phân quyền theo vai trò (RBAC), bảo vệ endpoint API và kiểm tra các lỗi bảo mật web cơ bản theo OWASP.'
+          : 'Apply JWT/OAuth2 authentication, role-based access control (RBAC), API route protection, and basic OWASP web security checks.',
         icon: Lock,
         tags: ['JWT', 'RBAC', 'OAuth2', 'Security'],
       },
       {
         id: 5,
-        title: 'DevOps & Tools',
+        title: 'DevOps & Infrastructure',
         description: isVi
-          ? 'Đóng gói ứng dụng bằng Docker, thiết lập quy trình tự động hóa triển khai, quản lý hạ tầng mã nguồn chuyên nghiệp và tối ưu hóa quy trình release sản phẩm.'
-          : 'Containerize applications with Docker, set up automated deployment pipelines, professionally manage source code infrastructure, and optimize the product release process.',
+          ? 'Đóng gói ứng dụng bằng Docker, thiết lập CI/CD cơ bản trên GitHub Actions, cấu hình reverse proxy và theo dõi dịch vụ với Prometheus/Grafana.'
+          : 'Containerize apps with Docker, set up CI/CD workflows with GitHub Actions, configure reverse proxies, and monitor services with Prometheus/Grafana.',
         icon: Rocket,
-        tags: ['Docker', 'Kubernetes', 'Jenkins', 'Prometheus', 'Grafana', 'Loki', 'Nginx', 'Git', 'GitHub Actions', 'CI/CD'],
+        tags: ['Docker', 'Kubernetes', 'Terraform', 'Jenkins', 'Prometheus', 'Grafana', 'Loki', 'Nginx', 'Git', 'GitHub Actions', 'CI/CD'],
       },
     ],
     TECH_STACK: TECH_STACK_CORE,
@@ -242,8 +245,8 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         category: 'Security',
         subtitle: 'VULNERABILITY SCANNER',
         description: isVi
-          ? 'Hệ thống quét lỗ hổng bảo mật toàn diện: rà soát cổng mạng (port scanning), kiểm tra chứng chỉ SSL/TLS, đánh giá cấu hình header bảo mật, quét thư mục ẩn và tự động tìm kiếm tên miền phụ (subdomain) cho website.'
-          : 'Comprehensive security vulnerability scanning system: port scanning, SSL/TLS certificate checking, security header configuration assessment, hidden directory scanning, and automated subdomain discovery for websites.',
+          ? 'Công cụ quét bảo mật web: rà soát cổng mạng (port scanning), kiểm tra chứng chỉ SSL/TLS, đánh giá cấu hình header bảo mật, quét thư mục ẩn và tự động tìm kiếm tên miền phụ (subdomain).'
+          : 'Web security scanning tool: port scanning, SSL/TLS certificate checking, security header checks, hidden directory scanning, and automated subdomain discovery.',
         image: '/Porfolio-page/Vul-scanner.png',
         tags: ['Python', 'Nmap', 'Docker', 'GitHub Actions'],
         link: 'https://vul-scanner.onrender.com',
@@ -256,8 +259,8 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         category: 'Web',
         subtitle: 'HCMUE YOUTH PORTAL',
         description: isVi
-          ? 'Giải pháp quản lý hoạt động Đoàn trường Đại học Sư phạm TP.HCM dành riêng cho văn phòng Đoàn/Hội. Hệ thống hỗ trợ quản lý các nghiệp vụ tình nguyện, mượn phòng, báo cáo tổng quan và phân quyền RBAC.'
-          : 'Youth Union activity management solution specifically for the Youth Union/Association Office. Supports managing volunteer days, room borrowing, integrated overview reporting, and RBAC.',
+          ? 'Hệ thống quản lý hoạt động Đoàn trường Đại học Sư phạm TP.HCM dành riêng cho văn phòng Đoàn/Hội. Hỗ trợ quản lý nghiệp vụ tình nguyện, mượn phòng, báo cáo tổng quan và phân quyền RBAC.'
+          : 'Youth Union activity management system for the HCMUE Youth Union/Association Office. Supports managing volunteer days, room borrowing, overview reporting, and RBAC.',
         image: '/Porfolio-page/UI Web Portal.png',
         tags: ['FastAPI', 'React', 'PostgreSQL', 'Docker', 'Nginx'],
         link: 'https://youth.hcmue.edu.vn',
@@ -270,8 +273,8 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         category: 'Web System',
         subtitle: 'UNIVERSITY HEMIS',
         description: isVi
-          ? 'Đồng kiến trúc Hệ thống Cơ sở dữ liệu Giáo dục đại học (HEMIS) cho Đại học Sư phạm TP.HCM gồm 13 phân hệ và 253 bảng PostgreSQL với pipeline ETL mô-đun hóa, giúp giảm 35% độ trễ truy vấn báo cáo.'
-          : 'Co-architected the Higher Education Management Information System (HEMIS) for HCMUE spanning 13 modules and 253 PostgreSQL tables with a modular ETL pipeline, cutting report query latency by 35%.',
+          ? 'Tham gia thiết kế Hệ thống Cơ sở dữ liệu Giáo dục đại học (HEMIS) cho Đại học Sư phạm TP.HCM gồm 13 phân hệ và 253 bảng PostgreSQL với pipeline ETL mô-đun hóa, giúp giảm 35% độ trễ truy vấn báo cáo.'
+          : 'Contributed to designing the Higher Education Management Information System (HEMIS) for HCMUE spanning 13 modules and 253 PostgreSQL tables with a modular ETL pipeline, cutting report query latency by 35%.',
         image: '',
         placeholderMeta: {
           label: 'INTERNAL // NO PREVIEW',
@@ -360,9 +363,24 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         category: 'Web',
         subtitle: 'COFFEE SHOP MANAGEMENT',
         description: isVi
-          ? 'Giải pháp quản lý quán cà phê hiện đại: điều hành nhân sự, kiểm soát kho hàng và sản phẩm, xử lý đơn hàng thời gian thực, tích hợp hệ thống báo cáo doanh thu và chăm sóc khách hàng.'
-          : 'Modern coffee shop management solution: human resources operation, inventory and product control, real-time order processing, integrated revenue reporting, and customer care system.',
-        image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070&auto=format&fit=crop',
+          ? 'Ứng dụng quản lý quán cà phê: quản lý nhân sự, kho hàng và sản phẩm, xử lý đơn hàng, báo cáo doanh thu và chăm sóc khách hàng.'
+          : 'Coffee shop management app: staff management, inventory and product tracking, order processing, revenue reporting, and customer care.',
+        image: '',
+        placeholderMeta: {
+          label: 'SOURCE // GITHUB',
+          tone: 'steel',
+          lines: isVi
+            ? [
+                'stack         : FastAPI · React · PostgreSQL',
+                'scope         : nhân sự, kho hàng, đơn hàng, báo cáo',
+                'preview       : xem mã nguồn tại GitHub bên dưới',
+              ]
+            : [
+                'stack         : FastAPI · React · PostgreSQL',
+                'scope         : staff, inventory, orders, reporting',
+                'preview       : view source code on GitHub below',
+              ],
+        },
         tags: ['FastAPI', 'React', 'PostgreSQL'],
         link: '',
         github: 'https://github.com/MrT223/Coffee-Manager.git',
