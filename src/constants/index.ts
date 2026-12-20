@@ -387,6 +387,110 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         status: 'completed'
       }
     ] as ProjectItem[],
-    CERTIFICATES_DATA: CERTIFICATES_SHARED
+    CERTIFICATES_DATA: CERTIFICATES_SHARED,
+    BACKROOMS: {
+      anomalyTag: 'COLLISION // BOUNDARY_WARN',
+      heroHint: isVi
+        ? 'Cuộn quá đáy trang để xem thử bí mật nhé'
+        : 'Scroll past the bottom floor for a surprise',
+      anomalyMsg: isVi
+        ? 'Phát hiện lỗi va chạm sàn — cuộn xuống thêm ở đáy trang hoặc bấm [NOCLIP]'
+        : 'Floor collision unstable — keep scrolling down at bottom or click [NOCLIP]',
+      noclipBtn: 'NOCLIP',
+      chargeLabel: isVi ? 'ĐỘ LỆCH THỰC TẠI' : 'REALITY DRIFT',
+      fallingText: isVi ? 'ĐANG NOCLIP KHỎI THỰC TẠI...' : 'NOCLIPPING OUT OF REALITY...',
+      sectorLabel: 'LEVEL 0 // SECTOR DEVOPS',
+      recLabel: 'REC',
+      controlsHint: isVi
+        ? 'WASD di chuyển · Shift chạy · Chuột nhìn · E / Click xem · M âm thanh · ESC tạm dừng'
+        : 'WASD move · Shift sprint · Mouse look · E / Click inspect · M mute · ESC pause',
+      mobileHint: isVi
+        ? 'D-pad di chuyển · Vuốt phải để nhìn · Chạm để xem'
+        : 'D-pad move · Drag right to look · Tap to inspect',
+      clickToLock: isVi
+        ? 'Click vào màn hình để khóa chuột và khám phá Level 0'
+        : 'Click anywhere in view to lock cursor and explore Level 0',
+      inspectPrefix: isVi ? '[E / CLICK] XEM' : '[E / CLICK] INSPECT',
+      pausedTitle: isVi ? 'TẠM DỪNG TÍN HIỆU' : 'SIGNAL PAUSED',
+      resumeBtn: isVi ? 'TIẾP TỤC KHÁM PHÁ' : 'RESUME EXPLORATION',
+      exitBtn: isVi ? 'QUAY VỀ THỰC TẠI' : 'RETURN TO PORTFOLIO',
+      muteLabel: isVi ? 'ÂM THANH' : 'AUDIO',
+      unmuteOn: isVi ? 'BẬT' : 'ON',
+      muteOff: isVi ? 'TẮT' : 'MUTED',
+      closeModal: isVi ? 'ĐÓNG [ESC]' : 'CLOSE [ESC]',
+      webglErrorTitle: isVi ? 'MẤT TÍN HIỆU WEBGL' : 'WEBGL SIGNAL LOST',
+      webglErrorDesc: isVi
+        ? 'Trình duyệt không hỗ trợ hoặc đã mất ngữ cảnh WebGL.'
+        : 'WebGL context is unavailable or was lost on this device.',
+      zones: {
+        about: isVi ? 'HỒ SƠ NHÂN SỰ & CV' : 'PERSONNEL FILE & CV',
+        skills: isVi ? 'TỦ HỆ THỐNG & KỸ NĂNG' : 'SYSTEMS & TECH RACK',
+        certificates: isVi ? 'BẢNG LƯU TRỮ CHỨNG CHỈ' : 'CERTIFICATES ARCHIVE',
+        exit: isVi ? 'CỬA THOÁT HIỂM // LIÊN HỆ' : 'EXIT DOOR // CONTACT',
+      },
+      deadEndMsg: isVi
+        ? 'Tín hiệu nhiễu... Không có lối ra ở đây.'
+        : 'Signal interference... Nothing here.',
+      flashlightOn: isVi ? 'ĐÈN [F]: BẬT' : 'LIGHT [F]: ON',
+      flashlightOff: isVi ? 'ĐÈN [F]: TẮT' : 'LIGHT [F]: OFF',
+      radarLabel: isVi ? 'BẢN ĐỒ [TAB]' : 'MAP [TAB]',
+      camVhs: 'VHS 1996',
+      camAsync: 'ASYNC NIGHT',
+      discoveredLabel: isVi ? 'ĐÃ KHÁM PHÁ' : 'DISCOVERED',
+      minimapLegend: isVi ? 'A: Hồ sơ · K: Kỹ năng · P: Dự án · C: Chứng chỉ · X: Thoát' : 'A: About · K: Skills · P: Projects · C: Certs · X: Exit',
+      tapesBtn: isVi ? 'BĂNG VHS' : 'TAPES',
+      tabDossier: isVi ? 'HỒ SƠ & CV' : 'DOSSIER & CV',
+      tabTerminal: 'CRT TERMINAL // SNAKE',
+      tabSkills: isVi ? 'KỸ NĂNG & STACK' : 'SKILLS & STACK',
+      tabBreaker: isVi ? 'CẦU DAO ĐIỆN' : 'BREAKER PUZZLE',
+      breakerTitle: isVi ? 'ĐỒNG BỘ NGUỒN LEVEL 0' : 'LEVEL 0 POWER SYNC',
+      breakerDesc: isVi
+        ? 'Bật cả 3 công tắc về ONLINE để ổn định đèn nhấp nháy trong hành lang.'
+        : 'Align all 3 phase switches to ONLINE to stabilize flickering corridor lights.',
+      breakerSolved: isVi
+        ? 'NGUỒN ĐIỆN ĐÃ ỔN ĐỊNH — Đèn Level 0 hết nhấp nháy.'
+        : 'POWER STABILIZED — Level 0 fluorescent lights are now steady.',
+      levels: {
+        level0: isVi ? 'LEVEL 0 · ĐẠI SẢNH' : 'LEVEL 0 · THE LOBBY',
+        level2: isVi ? 'LEVEL 2 · ĐƯỜNG ỐNG' : 'LEVEL 2 · PIPE DREAMS',
+        level37: isVi ? 'LEVEL 37 · HỒ BƠI' : 'LEVEL 37 · POOLROOMS',
+      },
+      portalPrefix: isVi ? 'CỔNG DỊCH CHUYỂN →' : 'THRESHOLD PORTAL →',
+      tapePickupPrefix: isVi ? 'NHẶT BĂNG' : 'PICK UP TAPE',
+      sreZoneTitle: isVi ? 'TRẠM GIÁM SÁT SRE (LEVEL 2)' : 'SRE TELEMETRY CONSOLE (LEVEL 2)',
+      poolZoneTitle: isVi ? 'ĐÀI LƯU TRỮ POOLROOMS (LEVEL 37)' : 'POOLROOMS ARCHIVE PEDESTAL (LEVEL 37)',
+      arcadeZones: {
+        snake: 'A-SYNC ARCADE // SNAKE.EXE',
+        pong: 'A-SYNC ARCADE // KV31 PONG',
+        breakout: 'POOLROOMS ARCADE // BREAKOUT',
+      },
+      breakerZoneTitle: isVi ? 'TỦ CẦU DAO ĐIỆN A-SYNC' : 'A-SYNC BREAKER PANEL',
+      tapeLogs: {
+        'tape-01': {
+          title: 'TAPE-01 // LOBBY INIT',
+          body: isVi
+            ? 'Nhật ký ASYNC: Toàn bộ hành lang Level 0 được vẽ bằng HTML5 Canvas + Bump Map, không tải ảnh tường từ ngoài.'
+            : 'ASYNC Log: All Level 0 wallpaper, carpet, and acoustic ceilings are generated procedurally on canvas with bump maps.',
+        },
+        'tape-02': {
+          title: 'TAPE-02 // COLLISION MATH',
+          body: isVi
+            ? 'Ghi chú kỹ thuật: Va chạm dùng lưới 2D Circle-vs-AABB (~70 dòng TS) thay cho physics engine WASM nặng hàng MB.'
+            : 'Tech Note: Collision runs on a 70-line 2D Circle-vs-AABB tile solver instead of a multi-megabyte WASM physics engine.',
+        },
+        'tape-03': {
+          title: 'TAPE-03 // PIPE DREAMS',
+          body: isVi
+            ? 'Nhật ký DevOps: Level 2 lấy cảm hứng từ hệ thống giám sát phân tán Uptime Guardian và hạ tầng container.'
+            : 'DevOps Log: Level 2 maintenance tunnels mirror distributed monitoring pipelines and containerized service meshes.',
+        },
+        'tape-04': {
+          title: 'TAPE-04 // SUBLIMITY',
+          body: isVi
+            ? 'Cảm ơn đã khám phá hết Backrooms! Bạn vừa đi qua cả 3 tầng của portfolio sandbox này.'
+            : 'Thanks for exploring every floor! You reached the end of the multi-level Backrooms portfolio sandbox.',
+        },
+      },
+    },
   };
 };

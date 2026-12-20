@@ -3,8 +3,15 @@ import { ArrowUpRight } from 'lucide-react';
 import { CONTACT_DATA, getTranslations } from '../constants';
 import { useLanguage } from '../context/LanguageContext';
 import TerminalBadge from './TerminalBadge';
+import NoclipTrigger from './NoclipTrigger';
 
-export default function Contact() {
+interface ContactProps {
+  onNoclip?: () => void;
+  onPreloadBackrooms?: () => void;
+  noclipDisabled?: boolean;
+}
+
+export default function Contact({ onNoclip, onPreloadBackrooms, noclipDisabled }: ContactProps) {
   const { lang } = useLanguage();
   const { STATIC, USER_INFO } = getTranslations(lang);
   const year = new Date().getFullYear();
@@ -65,6 +72,14 @@ export default function Contact() {
             © {year} {USER_INFO.name}
           </span>
         </div>
+
+        {onNoclip && (
+          <NoclipTrigger
+            onTrigger={onNoclip}
+            onPreload={onPreloadBackrooms}
+            disabled={noclipDisabled}
+          />
+        )}
       </div>
     </footer>
   );
