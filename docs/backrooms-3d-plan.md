@@ -229,3 +229,4 @@ Refactor `map.ts` into a data-driven `LevelDefinition` registry (`src/backrooms/
   - Standing arcade cabinets (Level 0 / Level 2 / Level 37)
   - Heavy steel bulkhead exit door (Level 0 / Level 37)
 - **Zero-Refactor Guarantee:** Collision boxes (`levels.ts`), raycast `userData.interactTarget`, audio, HUD, and modals remain 100% unchanged when swapping meshes inside landmark `THREE.Group` wrappers.
+- **External CC0 Audio Pack (`public/backrooms/audio/`):** Source looping CC0 fluorescent hum (`.ogg`/`.mp3`), damp carpet / wet concrete / poolroom water-wading footsteps, electrical breaker switch clunk, and VHS static samples inside `audio.ts` (keeping Web Audio synthesis as instant zero-download fallback). Live HUD volume slider (`0%–100%`, persisted in `localStorage`) + `[M]` mute are already wired in `audio.ts` & `BackroomsHUD.tsx`.

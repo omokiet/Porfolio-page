@@ -9,9 +9,15 @@ export class BackroomsAudio {
   private humOscB: OscillatorNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private envMode: EnvironmentAudioMode = 'lobby';
+  private volume: number = 0.5;
   private muted: boolean = false;
   private started: boolean = false;
   private disposed: boolean = false;
+
+  constructor(initialVolume: number = 0.5) {
+    this.volume = Math.max(0, Math.min(1, initialVolume));
+    this.muted = this.volume <= 0.001;
+  }
 
   start(): void {
     if (this.started || this.disposed) return;
@@ -26,7 +32,7 @@ export class BackroomsAudio {
       this.ctx = ctx;
 
       const master = ctx.createGain();
-      master.gain.value = this.muted ? 0 : 0.14;
+      master.gain.value = this.muted ? 0 : this.volume * 0.28;
       master.connect(ctx.destination);
       this.masterGain = master;
 
@@ -107,9 +113,32 @@ export class BackroomsAudio {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.14, this.ctx.currentTime, 0.04);
+    if (!muted && this.volume <= 0.001) {
+      this.volume = 0.5;
     }
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(
+        muted ? 0 : this.volume * 0.28,
+        this.ctx.currentTime,
+        0.04
+      );
+    }
+  }
+
+  setVolume(vol: number): void {
+    this.volume = Math.max(0, Math.min(1, vol));
+    this.muted = this.volume <= 0.001;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(
+        this.muted ? 0 : this.volume * 0.28,
+        this.ctx.currentTime,
+        0.04
+      );
+    }
+  }
+
+  getVolume(): number {
+    return this.volume;
   }
 
   isMuted(): boolean {

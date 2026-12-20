@@ -9,7 +9,7 @@ import { BackroomsScene } from './BackroomsScene';
 import InspectModal from './InspectModal';
 import TapeDrawer from './TapeDrawer';
 import { LEVELS, PROJECT_ANCHORS } from './levels';
-import { readCollectedTapes, writeCollectedTapes } from './storage';
+import { readAudioVolume, readCollectedTapes, writeAudioVolume, writeCollectedTapes } from './storage';
 import type { CamcorderMode, InteractTarget, LevelId, MobileInputState, PlayerPose } from './types';
 
 interface BackroomsExperienceProps {
@@ -35,7 +35,8 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
   const [hoverTarget, setHoverTarget] = useState<InteractTarget | null>(null);
   const [activeTarget, setActiveTarget] = useState<InteractTarget | null>(null);
   const [tapesOpen, setTapesOpen] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(() => readAudioVolume());
+  const [muted, setMuted] = useState(() => readAudioVolume() <= 0.001);
   const [flashlightOn, setFlashlightOn] = useState(true);
   const [camcorderMode, setCamcorderMode] = useState<CamcorderMode>('vhs');
   const [showMinimap, setShowMinimap] = useState(true);
@@ -83,6 +84,21 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     const nextMuted = !audio.isMuted();
     audio.setMuted(nextMuted);
     setMuted(nextMuted);
+    setVolume(audio.getVolume());
+    writeAudioVolume(audio.getVolume());
+  }, []);
+
+  const handleChangeVolume = useCallback((nextVol: number) => {
+    const clamped = Math.max(0, Math.min(1, nextVol));
+    setVolume(clamped);
+    writeAudioVolume(clamped);
+    const audio = audioRef.current;
+    if (audio) {
+      audio.start();
+      audio.resume();
+      audio.setVolume(clamped);
+    }
+    setMuted(clamped <= 0.001);
   }, []);
 
   const handleToggleFlashlight = useCallback(() => {
@@ -116,7 +132,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     const container = containerRef.current;
     if (!container) return;
 
-    const audio = new BackroomsAudio();
+    const audio = new BackroomsAudio(volume);
     audioRef.current = audio;
 
     try {
@@ -260,6 +276,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         isTouchDevice={isTouchDevice}
         hasModalOpen={hasModalOpen}
         muted={muted}
+        volume={volume}
         flashlightOn={flashlightOn}
         camcorderMode={camcorderMode}
         showMinimap={showMinimap}
@@ -273,6 +290,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         onSelectLevel={handleWarpLevel}
         onOpenTapes={() => setTapesOpen(true)}
         onToggleMute={handleToggleMute}
+        onChangeVolume={handleChangeVolume}
         onToggleFlashlight={handleToggleFlashlight}
         onToggleCamcorderMode={handleToggleCamcorderMode}
         onToggleMinimap={handleToggleMinimap}

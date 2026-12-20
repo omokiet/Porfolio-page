@@ -29,6 +29,7 @@ interface BackroomsHUDProps {
   isTouchDevice: boolean;
   hasModalOpen: boolean;
   muted: boolean;
+  volume: number;
   flashlightOn: boolean;
   camcorderMode: CamcorderMode;
   showMinimap: boolean;
@@ -42,6 +43,7 @@ interface BackroomsHUDProps {
   onSelectLevel: (level: LevelId) => void;
   onOpenTapes: () => void;
   onToggleMute: () => void;
+  onChangeVolume: (volume: number) => void;
   onToggleFlashlight: () => void;
   onToggleCamcorderMode: () => void;
   onToggleMinimap: () => void;
@@ -57,6 +59,7 @@ export default function BackroomsHUD({
   isTouchDevice,
   hasModalOpen,
   muted,
+  volume,
   flashlightOn,
   camcorderMode,
   showMinimap,
@@ -70,6 +73,7 @@ export default function BackroomsHUD({
   onSelectLevel,
   onOpenTapes,
   onToggleMute,
+  onChangeVolume,
   onToggleFlashlight,
   onToggleCamcorderMode,
   onToggleMinimap,
@@ -241,18 +245,29 @@ export default function BackroomsHUD({
             {lang === 'vi' ? 'VN' : 'US'}
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleMute}
-            aria-label={BACKROOMS.muteLabel}
-            className={`px-2.5 py-1.5 text-xs bg-black/65 border ${accentBorder} text-[#EAEAEA] flex items-center gap-1.5 cursor-pointer`}
-          >
-            {muted ? (
-              <VolumeX size={14} className="text-[#FF2A2A]" />
-            ) : (
-              <Volume2 size={14} className="text-[#4AF626]" />
-            )}
-          </button>
+          <div className={`px-2 py-1 bg-black/65 border ${accentBorder} flex items-center gap-2`}>
+            <button
+              type="button"
+              onClick={onToggleMute}
+              aria-label={BACKROOMS.muteLabel}
+              className="text-[#EAEAEA] flex items-center cursor-pointer"
+            >
+              {muted || volume <= 0.001 ? (
+                <VolumeX size={14} className="text-[#FF2A2A]" />
+              ) : (
+                <Volume2 size={14} className="text-[#4AF626]" />
+              )}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={muted ? 0 : Math.round(volume * 100)}
+              onChange={(e) => onChangeVolume(Number(e.target.value) / 100)}
+              aria-label={BACKROOMS.muteLabel}
+              className="w-14 sm:w-16 accent-[#4AF626] cursor-pointer h-1"
+            />
+          </div>
 
           <button
             type="button"

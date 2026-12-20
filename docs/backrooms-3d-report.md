@@ -24,7 +24,7 @@
   - **VHS Tape Scavenger Hunt ([TapeDrawer.tsx](../src/backrooms/TapeDrawer.tsx)):** 4 collectible glowing cassettes across all 3 levels unlocking behind-the-scenes A-Sync dev logs.
 - **Procedural Assets, Audio & Controls:**
   - **Textures ([textures.ts](../src/backrooms/textures.ts)):** 100% procedural `<canvas>` color + `bumpMap` textures (wallpaper, carpet, ceiling, concrete, ceramic pool tiles, scrolling water caustics, hazard tape, wayfinding signs, terminal plaques).
-  - **Audio ([audio.ts](../src/backrooms/audio.ts)):** Procedural Web Audio API hum presets (`lobby`, `pipes`, `pool`), head-bob footsteps + water splashes, static blips, chimes, `[M]` mute toggle.
+  - **Audio ([audio.ts](../src/backrooms/audio.ts)):** Procedural Web Audio API hum presets (`lobby`, `pipes`, `pool`), head-bob footsteps + water splashes, static blips, chimes, `[M]` mute toggle, and live `0%–100%` volume slider persisted in `localStorage`.
   - **HUD & Polish ([BackroomsHUD.tsx](../src/backrooms/BackroomsHUD.tsx), [InspectModal.tsx](../src/backrooms/InspectModal.tsx), [BackroomsScene.ts](../src/backrooms/BackroomsScene.ts)):** Flashlight (`[F]`), camcorder filter switch (`[V]` `VHS 1996` / `ASYNC NIGHT`), dynamic-aspect minimap (`[TAB]`), level switcher (`L0|L2|L37`), discovery counter, mobile D-pad, and full GPU/audio disposal on exit/level swap.
 
 ---
