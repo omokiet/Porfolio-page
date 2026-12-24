@@ -1,0 +1,215 @@
+// Visits the memory room the way a person would, in a browser that is already installed (Edge or Chrome).
+//   node scripts/backrooms/visit.mjs                  starts its own dev server
+//   node scripts/backrooms/visit.mjs --only walk      runs one check
+//   node scripts/backrooms/visit.mjs --shots dir      also saves pictures of every zone
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createServer } from 'vite';
+
+const arg = (name) => { const i = process.argv.indexOf(name); return i < 0 ? null : process.argv[i + 1]; };
+const only = arg('--only');
+const shots = arg('--shots');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (what, fn, ms = 20000) => {
+  const t = Date.now();
+  for (;;) { const v = await fn(); if (v) return v; if (Date.now() - t > ms) throw new Error(`timed out waiting for ${what}`); await sleep(60); }
+};
+
+const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+await server.listen();
+const base = `http://127.0.0.1:${server.httpServer.address().port}/Porfolio-page/`;
+
+const exe = [process.env.BROWSER_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
+assert.ok(exe, 'no Edge or Chrome found; set BROWSER_PATH');
+const profile = mkdtempSync(join(tmpdir(), 'backrooms-visit-'));
+const browser = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+const port = await until('the browser', () => existsSync(join(profile, 'DevToolsActivePort')) && readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
+
+async function open({ width = 1280, height = 800, mobile = false, block = [], reduced = false } = {}) {
+  const tab = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' }).then((r) => r.json());
+  const ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((r) => { ws.onopen = r; });
+  let seq = 0;
+  const waiting = new Map(), problems = [], requests = [];
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); if (m.error) w.reject(new Error(JSON.stringify(m.error))); else w.resolve(m.result); }
+    else if (m.method === 'Runtime.exceptionThrown') problems.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+    else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) problems.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+    else if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
+  };
+  const send = (method, params = {}) => new Promise((resolve, reject) => { const id = ++seq; waiting.set(id, { resolve, reject }); ws.send(JSON.stringify({ id, method, params })); });
+  const run = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  };
+  for (const d of ['Page', 'Runtime', 'Network']) await send(`${d}.enable`);
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await send('Page.bringToFront');
+  const size = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+  await size(width, height);
+  if (mobile) { await send('Emulation.setTouchEmulationEnabled', { enabled: true }); }
+  if (reduced) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  if (block.length) await send('Network.setBlockedURLs', { urls: block });
+  const p = {
+    problems, requests, send, run, size,
+    goto: (path = '') => send('Page.navigate', { url: base + path }),
+    has: (sel) => run(`!!document.querySelector(${JSON.stringify(sel)})`),
+    text: (sel) => run(`document.querySelector(${JSON.stringify(sel)})?.innerText ?? ''`),
+    async click(sel) {
+      await until(sel, () => p.has(sel));
+      const [x, y] = await run(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: 'nearest', behavior: 'instant' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    },
+    async key(code, key, ms = 40) {
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', code, key });
+      await sleep(ms);
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', code, key });
+    },
+    async shot(name) {
+      if (!shots) return;
+      mkdirSync(shots, { recursive: true });
+      const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
+      writeFileSync(join(shots, `${name}.jpg`), Buffer.from(data, 'base64'));
+    },
+    // Walks with a real key held down; only the steering is done from here.
+    async walkTo(points) {
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyW', key: 'w' });
+      const stuck = await run(`(async () => { const s = window.backrooms; for (const [x, z] of ${JSON.stringify(points)}) { const t = performance.now();
+        while (Math.hypot(s.me.x - x, s.me.z - z) > 0.3) { s.me.yaw = Math.atan2(-(x - s.me.x), -(z - s.me.z)); s.me.pitch = -0.05;
+          if (performance.now() - t > 15000) return [x, z, s.me.x, s.me.z]; await new Promise(requestAnimationFrame); } } return null; })()`);
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyW', key: 'w' });
+      assert.equal(stuck, null, `could not reach ${stuck}`);
+    },
+    place: (x, z, tx, ty, tz) => run(`(() => { const s = window.backrooms.me; const dx = ${tx} - ${x}, dz = ${tz} - ${z}; Object.assign(s, { x: ${x}, z: ${z}, vx: 0, vz: 0, yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(${ty} - 1.58, Math.hypot(dx, dz)) }); s.look = s.yaw; s.tilt = s.pitch; })()`),
+    close: async () => { await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`); ws.close(); },
+  };
+  return p;
+}
+const enter = async (p) => {
+  await p.goto('#backrooms');
+  await until('the scene', () => p.run('!!window.backrooms'));
+  await p.click('[data-act="go"]');
+  await until('the menu to close', async () => !(await p.has('[data-act="go"]')));
+};
+const gone = async (p) => {
+  await until('the portfolio', () => p.has('#contact'));
+  await sleep(300);
+  assert.equal(await p.has('canvas[data-backrooms]'), false, 'no 3D canvas is left behind');
+  assert.equal(await p.has('iframe'), false, 'no player is left behind');
+  assert.equal(await p.run('!!window.backrooms'), false, 'the scene is gone');
+};
+const place = JSON.parse(readFileSync('public/backrooms/scene.json', 'utf8'));
+
+const checks = {
+  async walk() {
+    const p = await open();
+    await p.goto();
+    await until('the footer button', () => p.has('#contact button'));
+    await p.run(`document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#contact').scrollIntoView({ behavior: 'instant', block: 'end' })`);
+    await sleep(400);
+    const y = await p.run('scrollY');
+    assert.ok(y > 1000);
+    await p.click('#contact button');
+    await until('the scene', () => p.run('!!window.backrooms'));
+    const start = await p.run('({ x: backrooms.me.x, z: backrooms.me.z })');
+    await p.key('KeyW', 'w', 400);
+    assert.deepEqual(await p.run('({ x: backrooms.me.x, z: backrooms.me.z })'), start, 'nobody walks while the menu is open');
+    await p.click('[data-act="go"]');
+    await until('the menu to close', async () => !(await p.has('[data-act="go"]')));
+    assert.equal(await p.run('document.pointerLockElement === document.querySelector("canvas[data-backrooms]")'), true, 'the mouse turns the head');
+    await p.walkTo(place.route.slice(1));
+    assert.equal(await p.run('backrooms.zone'), 'home');
+    assert.equal(await p.run('backrooms.year'), 2007);
+    assert.deepEqual(p.requests.filter((u) => /youtube|ytimg|googlevideo/.test(u)), [], 'nothing asks YouTube for anything yet');
+    await p.run('document.exitPointerLock()');
+    await until('the menu', () => p.has('[data-act="leave"]'));
+    await p.click('[data-act="leave"]');
+    await gone(p);
+    assert.ok(Math.abs((await p.run('scrollY')) - y) < 8, 'back where the visitor fell from');
+    assert.equal(await p.run('location.hash'), '');
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  },
+  async brokenDownload() {
+    const p = await open({ block: ['*geometry.bin*'] });
+    await p.goto('#backrooms');
+    await until('the error screen', () => p.has('[data-state="failed"]'));
+    await p.click('[data-act="leave"]');
+    await gone(p);
+    await p.close();
+  },
+  async leavingWhileLoading() {
+    const p = await open();
+    await p.goto();
+    await until('the page', () => p.has('#contact'));
+    await p.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: 300 * 1024, uploadThroughput: 300 * 1024 });
+    await p.run(`location.hash = '#backrooms'`);
+    await until('loading', () => p.has('[data-state="loading"]'), 60000);
+    const words = await p.text('[data-state="loading"]');
+    assert.match(words, /%/, 'progress is visible');
+    await p.run('history.back()');
+    await gone(p);
+    await sleep(1500);
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  },
+  async phone() {
+    const p = await open({ width: 390, height: 844, mobile: true });
+    await enter(p);
+    await sleep(1200);
+    const before = await p.run('({ x: backrooms.me.x, z: backrooms.me.z })');
+    const [x, y] = await p.run(`(() => { const r = document.querySelector('[data-act="walk"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+    await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await sleep(900);
+    await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const after = await p.run('({ x: backrooms.me.x, z: backrooms.me.z })');
+    assert.ok(Math.hypot(after.x - before.x, after.z - before.z) > 1.2, 'holding the button walks');
+    assert.equal(await p.run('document.documentElement.scrollWidth <= innerWidth'), true, 'nothing hangs over the side');
+    await p.shot('phone');
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  },
+  async pictures() {
+    if (!shots) return;
+    const p = await open({ width: 1200, height: 900 });
+    await p.goto('#backrooms');
+    await until('the scene', () => p.run('!!window.backrooms'));
+    await sleep(1200);
+    await p.shot('00-menu');
+    await p.click('[data-act="go"]');
+    await sleep(1500);
+    const views = {
+      '11-offices': [2.3, 16.2, 12, 1.4, 9.5], '12-photo-wall': [18.6, 9.2, 22, 1.4, 12.4], '13-big-frame': [12.6, 9.6, 16.2, 1.2, 12.2], '14-corridor': [22.4, 8.9, 34, 1.3, 8.6],
+      '21-corridor': [25, 8.9, 33, 1.35, 8.5], '22-wrong-room': [33.6, 9, 41.5, 1.1, 7.4], '23-amps': [40, 5.6, 44.2, 1.3, 2.4], '24-bed': [39.4, 5.2, 37, 0.9, 2.1], '25-lost-tv': [38.3, 9.6, 36.2, 0.3, 12.3], '26-tiles': [36.4, 6.6, 39, 0.2, 10.6], '27-door': [41.6, 11.6, 45, 1.2, 10.2],
+      '31-hall': [39.1, 15.4, 42.6, 1.8, 27.6], '32-closer': [38.6, 21, 42.4, 1.5, 28], '33-door': [43.6, 24.4, 42.9, 1.4, 29],
+      '41-inside': [43.2, 28, 42, 1.0, 30.9], '42-tv': [42.4, 29.1, 41.9, 0.8, 30.9], '43-passage': [43.35, 28.9, 43.4, 1.1, 32.2], '44-bed': [43.1, 30.3, 41, 0.5, 28.1], '45-box': [42.7, 29.5, 41.6, 0.05, 28.85], '46-loft': [42.6, 28.2, 41.2, 2.2, 30.4],
+    };
+    for (const [name, v] of Object.entries(views)) { await p.place(...v); await p.run('backrooms.settle()'); await sleep(900); await p.shot(name); }
+    console.log('  mean frame', await p.run('backrooms.frame.toFixed(1)'), 'ms');
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  },
+};
+
+let failed = 0;
+try {
+  for (const [name, check] of Object.entries(checks)) {
+    if (only && only !== name) continue;
+    try { await check(); console.log('ok     ', name); } catch (e) { failed++; console.log('NOT OK ', name, '\n  ', e.message); }
+  }
+} finally {
+  // Ask the browser to leave properly; killing only its first process would strand the others.
+  const { webSocketDebuggerUrl } = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json());
+  const ws = new WebSocket(webSocketDebuggerUrl);
+  ws.onopen = () => ws.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+  await Promise.race([new Promise((r) => browser.once('exit', r)), sleep(5000)]);
+  browser.kill();
+  await Promise.race([server.close(), sleep(2000)]);
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* the system clears its own temp folder */ }
+}
+process.exit(failed ? 1 : 0);

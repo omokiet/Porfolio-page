@@ -3,7 +3,8 @@
 //   node scripts/backrooms/bake.mjs [quality]      1 = final (minutes), 0.25 = quick look
 // Needs Python with Pillow for the image files.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
@@ -250,8 +251,11 @@ const props = {
 const short = (v) => (Array.isArray(v) ? v.map(short) : typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v);
 const tidy = (list) => list.map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, short(v)])));
 writeFileSync(join(OUT, 'geometry.bin'), Buffer.concat(chunks));
+// Sizes let the page show honest progress; the version keeps a browser from mixing two bakes.
+const files = Object.fromEntries(['geometry.bin', 'lightmap.png', ...images.map((_, i) => `tex-${i}.jpg`)].map((f) => [f, readFileSync(join(OUT, f))]));
+const version = Object.values(files).reduce((h, b) => h.update(b), createHash('sha1')).digest('hex').slice(0, 10);
 writeFileSync(join(OUT, 'scene.json'), JSON.stringify({
-  emax: EMAX, world, props, screens: tidy(screens),
+  version, files: Object.fromEntries(Object.entries(files).map(([f, b]) => [f, b.length])), emax: EMAX, world, props, screens: tidy(screens),
   marbles: tidy(P.marbles.map((m, i) => ({ ...m, light: lightOf(marbleAt[i]) }))),
   frames: tidy(P.frames.map((f, i) => ({ ...f, light: lightOf(frameAt[i]) }))),
   panels: tidy(P.panels), tubes: tidy(P.tubes), sky: P.sky, leak: P.leak, solids: P.solids, zones: P.zones, route: P.route, years: P.years, uses: P.uses,

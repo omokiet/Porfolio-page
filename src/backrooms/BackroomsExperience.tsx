@@ -1,484 +1,203 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { AlertTriangle, LogOut } from 'lucide-react';
-import { getTranslations } from '../constants';
 import { useLanguage } from '../context/LanguageContext';
-import { BackroomsAudio } from './audio';
-import BackroomsHUD from './BackroomsHUD';
-import BackroomsRadioEngine, {
-  type BackroomsRadioHandle,
-  type PlaybackSourceMode,
-} from './BackroomsRadioEngine';
-import { BackroomsScene } from './BackroomsScene';
-import InspectModal from './InspectModal';
-import RetroTvLoreModal from './RetroTvLoreModal';
-import TapeDrawer from './TapeDrawer';
-import { LEVELS, PROJECT_ANCHORS } from './levels';
-import { BACKROOMS_MUSIC_TRACKS, ENABLE_RETRO_RADIO } from './musicTracks';
-import {
-  readAudioVolume,
-  readCollectedTapes,
-  readMusicVolume,
-  writeAudioVolume,
-  writeCollectedTapes,
-  writeMusicVolume,
-} from './storage';
-import type { CamcorderMode, InteractTarget, LevelId, MobileInputState, PlayerPose } from './types';
+import { MemoryScene } from './MemoryScene';
+import { loadPlace } from './place-data';
+import type { Credit, UseId } from './place-data';
+import { backroomsText } from './text';
 
 interface BackroomsExperienceProps {
   onExit: () => void;
 }
 
-function targetKey(target: InteractTarget): string {
-  return target.kind === 'project' ? `project:${target.projectId}` : target.kind;
+const VOLUME_KEY = 'backrooms_audio_volume';
+
+function readVolume(): number {
+  try {
+    const raw = window.localStorage.getItem(VOLUME_KEY);
+    const n = raw === null ? 0.5 : Number(raw);
+    return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0.5;
+  } catch {
+    return 0.5;
+  }
 }
+
+const button = 'border border-[#d8c37a]/45 px-3.5 py-2.5 min-h-11 text-left cursor-pointer hover:bg-[#d8c37a]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1ead2]';
 
 export default function BackroomsExperience({ onExit }: BackroomsExperienceProps) {
   const { lang } = useLanguage();
-  const { PROJECTS_DATA, BACKROOMS } = getTranslations(lang);
-  const reduceMotion = useReducedMotion() ?? false;
+  const t = backroomsText(lang);
+  const calm = useReducedMotion() ?? false;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<MemoryScene | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [progress, setProgress] = useState(0);
+  const [menu, setMenu] = useState(true);
+  const [begun, setBegun] = useState(false);
+  const [aim, setAim] = useState<UseId | null>(null);
+  const [tape, setTape] = useState(true);
+  const [volume, setVolume] = useState(readVolume);
+  const [credits, setCredits] = useState<Credit[]>([]);
+  const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const sceneRef = useRef<BackroomsScene | null>(null);
-  const audioRef = useRef<BackroomsAudio | null>(null);
-  const radioRef = useRef<BackroomsRadioHandle | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
-
-  const [currentLevel, setCurrentLevel] = useState<LevelId>('level0');
-  const [pointerLocked, setPointerLocked] = useState(false);
-  const [hoverTarget, setHoverTarget] = useState<InteractTarget | null>(null);
-  const [activeTarget, setActiveTarget] = useState<InteractTarget | null>(null);
-  const [tvLoreTab, setTvLoreTab] = useState<'tv' | 'lore' | null>(null);
-  const [musicTrackIndex, setMusicTrackIndex] = useState(0);
-  const [musicPlaying, setMusicPlaying] = useState(false);
-  const [loopOne, setLoopOne] = useState(false);
-  const [musicVolume, setMusicVolume] = useState(() => readMusicVolume());
-  const [musicMuted, setMusicMuted] = useState(() => readMusicVolume() <= 0.001);
-  const [musicTimeSec, setMusicTimeSec] = useState(0);
-  const [musicDurationSec, setMusicDurationSec] = useState(0);
-  const [musicSourceMode, setMusicSourceMode] = useState<PlaybackSourceMode>('youtube');
-  const [ytDockRect, setYtDockRect] = useState<DOMRect | null>(null);
-  const [tapesOpen, setTapesOpen] = useState(false);
-  const [volume, setVolume] = useState(() => readAudioVolume());
-  const [muted, setMuted] = useState(() => readAudioVolume() <= 0.001);
-  const [flashlightOn, setFlashlightOn] = useState(true);
-  const [camcorderMode, setCamcorderMode] = useState<CamcorderMode>('vhs');
-  const [showMinimap, setShowMinimap] = useState(true);
-  const [lightsStabilized, setLightsStabilized] = useState(false);
-  const [deadEndActive, setDeadEndActive] = useState(false);
-  const [playerPose, setPlayerPose] = useState<PlayerPose>(LEVELS.level0.spawn);
-  const [discoveredKeys, setDiscoveredKeys] = useState<string[]>([]);
-  const [collectedTapes, setCollectedTapes] = useState<string[]>(() => readCollectedTapes());
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [webglError, setWebglError] = useState(false);
-  const [isTouchDevice] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
-  );
-
-  const showToast = useCallback((msg: string) => {
-    setToastMsg(msg);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToastMsg(null);
-      toastTimerRef.current = null;
-    }, 2600);
+  const openMenu = useCallback(() => {
+    sceneRef.current?.setPlaying(false);
+    setMenu(true);
   }, []);
-
-  const handleWarpLevel = useCallback(
-    (level: LevelId) => {
-      sceneRef.current?.loadLevel(level);
-      setCurrentLevel(level);
-      audioRef.current?.playChime([390, 580]);
-      showToast(BACKROOMS.levels[level]);
-      if (!isTouchDevice) {
-        sceneRef.current?.setPaused(false);
-        sceneRef.current?.requestPointerLock();
-      }
-    },
-    [BACKROOMS.levels, isTouchDevice, showToast]
-  );
-
-  const handleToggleMute = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.start();
-    audio.resume();
-    const nextMuted = !audio.isMuted();
-    audio.setMuted(nextMuted);
-    setMuted(nextMuted);
-    setVolume(audio.getVolume());
-    writeAudioVolume(audio.getVolume());
-  }, []);
-
-  const handleChangeVolume = useCallback((nextVol: number) => {
-    const clamped = Math.max(0, Math.min(1, nextVol));
-    setVolume(clamped);
-    writeAudioVolume(clamped);
-    const audio = audioRef.current;
-    if (audio) {
-      audio.start();
-      audio.resume();
-      audio.setVolume(clamped);
-    }
-    setMuted(clamped <= 0.001);
-  }, []);
-
-  const handleToggleFlashlight = useCallback(() => {
-    setFlashlightOn((prev) => {
-      const next = !prev;
-      sceneRef.current?.setFlashlight(next);
-      return next;
-    });
-  }, []);
-
-  const handleToggleCamcorderMode = useCallback(() => {
-    setCamcorderMode((prev) => {
-      const next: CamcorderMode = prev === 'vhs' ? 'async' : 'vhs';
-      sceneRef.current?.setCamcorderMode(next);
-      return next;
-    });
-  }, []);
-
-  const handleToggleMinimap = useCallback(() => {
-    setShowMinimap((prev) => !prev);
-  }, []);
-
-  const handleToggleRadio = useCallback(() => {
-    if (!ENABLE_RETRO_RADIO) return;
-    audioRef.current?.start();
-    audioRef.current?.resume();
-    setMusicPlaying((prev) => !prev);
-  }, []);
-
-  const handlePrevTrack = useCallback(() => {
-    audioRef.current?.start();
-    audioRef.current?.resume();
-    audioRef.current?.playStaticBlip();
-    setMusicTrackIndex(
-      (prev) => (prev - 1 + BACKROOMS_MUSIC_TRACKS.length) % BACKROOMS_MUSIC_TRACKS.length
-    );
-    setMusicPlaying(true);
-  }, []);
-
-  const handleNextTrack = useCallback(() => {
-    audioRef.current?.start();
-    audioRef.current?.resume();
-    audioRef.current?.playStaticBlip();
-    setMusicTrackIndex((prev) => (prev + 1) % BACKROOMS_MUSIC_TRACKS.length);
-    setMusicPlaying(true);
-  }, []);
-
-  const handleSelectTrack = useCallback((idx: number) => {
-    audioRef.current?.start();
-    audioRef.current?.resume();
-    audioRef.current?.playStaticBlip();
-    setMusicTrackIndex(idx);
-    setMusicTimeSec(0);
-    setMusicPlaying(true);
-  }, []);
-
-  const handleChangeMusicVolume = useCallback((nextVol: number) => {
-    const clamped = Math.max(0, Math.min(1, nextVol));
-    setMusicVolume(clamped);
-    setMusicMuted(clamped <= 0.001);
-    writeMusicVolume(clamped);
-  }, []);
-
-  const handleToggleMusicMute = useCallback(() => {
-    setMusicMuted((prev) => {
-      const next = !prev;
-      if (!next && musicVolume <= 0.001) {
-        setMusicVolume(0.65);
-        writeMusicVolume(0.65);
-      }
-      return next;
-    });
-  }, [musicVolume]);
-
-  const handleSeekMusic = useCallback((sec: number) => {
-    setMusicTimeSec(sec);
-    radioRef.current?.seekTo(sec);
-  }, []);
-
-  const handleRadioTimeUpdate = useCallback((cur: number, dur: number) => {
-    setMusicTimeSec(cur);
-    setMusicDurationSec(dur);
-  }, []);
-
-  const handleBreakerSolved = useCallback(() => {
-    setLightsStabilized(true);
-    sceneRef.current?.setLightsStabilized(true);
-    audioRef.current?.playChime([330, 440, 660]);
-    showToast(BACKROOMS.breakerSolved);
-  }, [BACKROOMS.breakerSolved, showToast]);
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const audio = new BackroomsAudio(volume);
-    audioRef.current = audio;
-
-    try {
-      const scene = new BackroomsScene(
-        container,
-        PROJECTS_DATA,
-        audio,
-        {
-          onHoverTarget: (target) => setHoverTarget(target),
-          onInteract: (target) => {
-            if (target.kind === 'portal') {
-              scene.loadLevel(target.targetLevel);
-              setCurrentLevel(target.targetLevel);
-              audio.playChime([390, 580]);
-              showToast(BACKROOMS.levels[target.targetLevel]);
-              return;
-            }
-            if (target.kind === 'tape') {
-              scene.removeTapeMesh(target.tapeId);
-              audio.playChime([520, 780]);
-              setCollectedTapes((prev) => {
-                if (prev.includes(target.tapeId)) return prev;
-                const next = [...prev, target.tapeId];
-                writeCollectedTapes(next);
-                return next;
-              });
-              showToast(`+ ${target.tapeId.toUpperCase()} COLLECTED`);
-              return;
-            }
-            const key = targetKey(target);
-            setDiscoveredKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
-            if (target.kind === 'retroTv' || target.kind === 'loreWall') {
-              setTvLoreTab(target.kind === 'loreWall' ? 'lore' : 'tv');
-              return;
-            }
-            setActiveTarget(target);
-          },
-          onPointerLockChange: (locked) => setPointerLocked(locked),
-          onDeadEndChange: (inside) => setDeadEndActive(inside),
-          onToggleMute: handleToggleMute,
-          onToggleFlashlight: (enabled) => setFlashlightOn(enabled),
-          onToggleCamcorderMode: handleToggleCamcorderMode,
-          onToggleMinimap: handleToggleMinimap,
-          onToggleRadio: handleToggleRadio,
-          onPoseChange: (pose) => setPlayerPose(pose),
-          onContextLost: () => setWebglError(true),
-        },
-        reduceMotion,
-        collectedTapes
-      );
-      sceneRef.current = scene;
-
-      audio.start();
-      audio.resume();
-    } catch {
-      window.setTimeout(() => setWebglError(true), 0);
-    }
-
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const abort = new AbortController();
+    let scene: MemoryScene | null = null;
+    loadPlace(setProgress, abort.signal)
+      .then((place) => {
+        if (abort.signal.aborted) return;
+        scene = new MemoryScene(canvas, place, {
+          aim: setAim,
+          use: () => {},
+          menu: openMenu,
+          lost: () => setState('failed'),
+          step: () => {},
+          move: () => {},
+        }, calm);
+        sceneRef.current = scene;
+        if (import.meta.env.DEV) Object.assign(window, { backrooms: scene });
+        setCredits(place.data.credits);
+        setState('ready');
+      })
+      .catch((error: unknown) => {
+        if (abort.signal.aborted) return;
+        console.warn('Backrooms:', error);
+        setState('failed');
+      });
     return () => {
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
-      sceneRef.current?.dispose();
+      abort.abort();
+      scene?.dispose();
       sceneRef.current = null;
-      audioRef.current?.dispose();
-      audioRef.current = null;
+      if (import.meta.env.DEV) delete (window as { backrooms?: MemoryScene }).backrooms;
     };
-    // Mount WebGL world once per entry; modals read live lang from context
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [calm, openMenu]);
 
-  const handleCloseModal = useCallback((relockPointer: boolean) => {
-    setActiveTarget(null);
-    if (relockPointer) {
-      sceneRef.current?.setPaused(false);
-      sceneRef.current?.requestPointerLock();
+  const enter = () => {
+    setBegun(true);
+    setMenu(false);
+    sceneRef.current?.setPlaying(true);
+    if (!coarse) sceneRef.current?.lock();
+  };
+  const changeVolume = (v: number) => {
+    setVolume(v);
+    try {
+      window.localStorage.setItem(VOLUME_KEY, String(v));
+    } catch {
+      // Private browsing: the choice simply lasts for this visit
     }
-  }, []);
+  };
 
-  const handleCloseTapes = useCallback((relockPointer: boolean) => {
-    setTapesOpen(false);
-    if (relockPointer) {
-      sceneRef.current?.setPaused(false);
-      sceneRef.current?.requestPointerLock();
-    }
-  }, []);
-
-  const handleCloseTvLore = useCallback((relockPointer: boolean) => {
-    setTvLoreTab(null);
-    if (relockPointer) {
-      sceneRef.current?.setPaused(false);
-      sceneRef.current?.requestPointerLock();
-    }
-  }, []);
-
-  useEffect(() => {
-    sceneRef.current?.setPaused(activeTarget !== null || tapesOpen || tvLoreTab !== null);
-  }, [activeTarget, tapesOpen, tvLoreTab]);
-
-  useEffect(() => {
-    const track = BACKROOMS_MUSIC_TRACKS[musicTrackIndex] ?? BACKROOMS_MUSIC_TRACKS[0];
-    sceneRef.current?.setMusicDisplay(track.channel, track.title, track.artist, musicPlaying);
-    audioRef.current?.setMusicDucking(musicPlaying);
-    audioRef.current?.setTapeSynth(
-      musicPlaying && musicSourceMode === 'synth' ? musicTrackIndex : null
-    );
-  }, [musicTrackIndex, musicPlaying, musicSourceMode]);
-
-  const handleMobileInputChange = useCallback((next: MobileInputState) => {
-    sceneRef.current?.setMobileInput(next);
-  }, []);
-
-  if (webglError) {
+  if (state === 'failed') {
     return (
-      <div className="fixed inset-0 bg-[#0A0A0A] text-[#EAEAEA] flex items-center justify-center p-6 tech-font">
-        <div className="max-w-md w-full border-2 border-[#FF2A2A] bg-[#141414] p-6 flex flex-col gap-4">
-          <div className="flex items-center gap-2 text-[#FF2A2A] text-sm font-bold">
-            <AlertTriangle size={18} />
-            <span>{BACKROOMS.webglErrorTitle}</span>
-          </div>
-          <p className="text-xs text-[#A8A8A8] leading-relaxed">{BACKROOMS.webglErrorDesc}</p>
-          <button
-            type="button"
-            onClick={onExit}
-            className="btn-tactical border-[#4AF626] text-[#4AF626] hover:bg-[#4AF626] hover:text-[#0A0A0A] hover:border-[#4AF626] inline-flex items-center justify-center gap-2"
-          >
-            <LogOut size={14} />
-            <span>{BACKROOMS.exitBtn}</span>
+      <div data-state="failed" className="fixed inset-0 bg-black text-[#f1ead2] grid place-items-center p-6">
+        <div className="max-w-md w-full border-l-4 border-[#d8c37a] bg-[#0b0a06] p-6 flex flex-col gap-4">
+          <h1 className="text-2xl font-bold">{t.failedTitle}</h1>
+          <p className="text-sm leading-relaxed text-[#cfc6a4]">{t.failed}</p>
+          <button type="button" data-act="leave" onClick={onExit} className={button}>
+            {t.leave}
           </button>
         </div>
       </div>
     );
   }
 
-  const hasModalOpen = activeTarget !== null || tapesOpen || tvLoreTab !== null;
-
   return (
-    <div className="fixed inset-0 bg-[#1c170b] overflow-hidden">
-      <div ref={containerRef} className="w-full h-full cursor-crosshair" />
+    <div className="fixed inset-0 bg-black text-[#f1ead2] overflow-hidden grid place-items-center">
+      <canvas ref={canvasRef} data-backrooms="" aria-label={t.canvas} className="col-start-1 row-start-1 block touch-none" />
 
-      {ENABLE_RETRO_RADIO && (
-        <BackroomsRadioEngine
-          ref={radioRef}
-          trackIndex={musicTrackIndex}
-          isPlaying={musicPlaying}
-          loopOne={loopOne}
-          musicVolume={musicVolume}
-          musicMuted={musicMuted || muted}
-          dockRect={tvLoreTab === 'tv' ? ytDockRect : null}
-          onSourceModeChange={setMusicSourceMode}
-          onPlayingSync={setMusicPlaying}
-          onTimeUpdate={handleRadioTimeUpdate}
-          onNextTrack={handleNextTrack}
-        />
+      {state === 'loading' && (
+        <p data-state="loading" role="status" className="col-start-1 row-start-1 z-10 text-sm tracking-widest">
+          {t.loading}… {Math.round(progress * 100)}%
+        </p>
       )}
 
-      <div
-        className="fixed inset-0 pointer-events-none z-10"
-        style={{
-          background:
-            currentLevel === 'level37'
-              ? 'radial-gradient(ellipse at center, transparent 60%, rgba(16, 62, 72, 0.38) 100%)'
-              : camcorderMode === 'async'
-              ? 'radial-gradient(ellipse at center, transparent 50%, rgba(4, 18, 16, 0.62) 100%)'
-              : 'radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.58) 100%)',
-        }}
-      />
-      <div
-        className="fixed inset-0 pointer-events-none z-10 opacity-20"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.35) 2px, rgba(0, 0, 0, 0.35) 4px)',
-        }}
-      />
-
-      <BackroomsHUD
-        currentLevel={currentLevel}
-        pointerLocked={pointerLocked}
-        isTouchDevice={isTouchDevice}
-        hasModalOpen={hasModalOpen}
-        muted={muted}
-        volume={volume}
-        flashlightOn={flashlightOn}
-        camcorderMode={camcorderMode}
-        showMinimap={showMinimap}
-        deadEndActive={deadEndActive}
-        playerPose={playerPose}
-        discoveredCount={discoveredKeys.length}
-        totalTargets={PROJECT_ANCHORS.length + 8}
-        collectedTapes={collectedTapes}
-        toastMsg={toastMsg}
-        hoverTarget={hoverTarget}
-        musicTrackIndex={musicTrackIndex}
-        musicPlaying={musicPlaying}
-        musicVolume={musicVolume}
-        musicMuted={musicMuted || muted}
-        onToggleRadioPlay={handleToggleRadio}
-        onPrevTrack={handlePrevTrack}
-        onNextTrack={handleNextTrack}
-        onChangeMusicVolume={handleChangeMusicVolume}
-        onOpenRetroTv={() => {
-          if (ENABLE_RETRO_RADIO) setTvLoreTab('tv');
-        }}
-        onSelectLevel={handleWarpLevel}
-        onOpenTapes={() => setTapesOpen(true)}
-        onToggleMute={handleToggleMute}
-        onChangeVolume={handleChangeVolume}
-        onToggleFlashlight={handleToggleFlashlight}
-        onToggleCamcorderMode={handleToggleCamcorderMode}
-        onToggleMinimap={handleToggleMinimap}
-        onExit={onExit}
-        onInteract={() => sceneRef.current?.triggerCurrentInteract()}
-        onResumeLock={() => {
-          audioRef.current?.start();
-          audioRef.current?.resume();
-          sceneRef.current?.requestPointerLock();
-        }}
-        onMobileInputChange={handleMobileInputChange}
-      />
-
-      {activeTarget && (
-        <InspectModal
-          target={activeTarget}
-          lightsStabilized={lightsStabilized}
-          discoveredCount={discoveredKeys.length}
-          collectedTapesCount={collectedTapes.length}
-          onBreakerSolved={handleBreakerSolved}
-          onWarpLevel={handleWarpLevel}
-          onClose={handleCloseModal}
-          onExitBackrooms={onExit}
-        />
+      {state === 'ready' && !menu && aim && (
+        <div className="col-start-1 row-start-1 z-10 self-end mb-[12vh] pointer-events-none">
+          {coarse ? (
+            <button type="button" onClick={() => sceneRef.current?.use()} className={`${button} pointer-events-auto bg-black/70`}>
+              {t.use[aim]}
+            </button>
+          ) : (
+            <p data-hint="" className="bg-black/70 px-3 py-1.5 text-sm">
+              <kbd className="border border-[#d8c37a]/60 px-1.5 mr-2">E</kbd>
+              {t.use[aim]}
+            </p>
+          )}
+        </div>
       )}
 
-      {tapesOpen && (
-        <TapeDrawer collectedTapes={collectedTapes} onClose={handleCloseTapes} />
+      {state === 'ready' && !menu && coarse && (
+        <button
+          type="button"
+          data-act="walk"
+          onPointerDown={() => sceneRef.current?.setWalking(true)}
+          onPointerUp={() => sceneRef.current?.setWalking(false)}
+          onPointerCancel={() => sceneRef.current?.setWalking(false)}
+          onPointerLeave={() => sceneRef.current?.setWalking(false)}
+          onContextMenu={(e) => e.preventDefault()}
+          className={`${button} fixed bottom-6 left-1/2 -translate-x-1/2 z-10 bg-black/70 select-none touch-none`}
+        >
+          {t.walk}
+        </button>
+      )}
+      {state === 'ready' && !menu && coarse && (
+        <button type="button" onClick={openMenu} aria-label="Menu" className={`${button} fixed top-4 right-4 z-10 bg-black/60`}>
+          ☰
+        </button>
       )}
 
-      {tvLoreTab !== null && (
-        <RetroTvLoreModal
-          activeTab={tvLoreTab}
-          trackIndex={musicTrackIndex}
-          isPlaying={musicPlaying}
-          loopOne={loopOne}
-          musicVolume={musicVolume}
-          musicMuted={musicMuted || muted}
-          currentTimeSec={musicTimeSec}
-          durationSec={musicDurationSec}
-          sourceMode={musicSourceMode}
-          onSelectTrack={handleSelectTrack}
-          onTogglePlay={handleToggleRadio}
-          onToggleLoop={() => setLoopOne((p) => !p)}
-          onChangeMusicVolume={handleChangeMusicVolume}
-          onToggleMusicMute={handleToggleMusicMute}
-          onSeek={handleSeekMusic}
-          onPrevTrack={handlePrevTrack}
-          onNextTrack={handleNextTrack}
-          onSwitchTab={(t) => setTvLoreTab(t)}
-          onDockRectChange={setYtDockRect}
-          onClose={handleCloseTvLore}
-        />
+      {state === 'ready' && menu && (
+        <main className="col-start-1 row-start-1 z-20 w-[min(30rem,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-y-auto bg-[#0b0a06]/90 border-l-4 border-[#d8c37a] p-6 flex flex-col gap-4 text-sm leading-relaxed">
+          <h1 className="text-3xl font-bold leading-tight text-balance">{t.title}</h1>
+          <p>{t.intro}</p>
+          <p className="text-[#cfc6a4]">{coarse ? t.touch : t.keys}</p>
+          <button type="button" data-act="go" onClick={enter} className={`${button} bg-[#d8c37a] text-[#0b0a06] text-center font-bold hover:bg-[#e6d49a]`}>
+            {begun ? t.resume : t.go}
+          </button>
+          <button type="button" data-act="leave" onClick={onExit} className={button}>
+            {t.leave}
+          </button>
+          <label className="flex items-center gap-3">
+            <span className="shrink-0">{t.volume}</span>
+            <input type="range" min={0} max={100} value={Math.round(volume * 100)} onChange={(e) => changeVolume(Number(e.target.value) / 100)} className="flex-1 accent-[#d8c37a]" />
+          </label>
+          <label className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={tape}
+              onChange={(e) => {
+                setTape(e.target.checked);
+                sceneRef.current?.setTape(e.target.checked);
+              }}
+              className="size-4 accent-[#d8c37a]"
+            />
+            <span>{t.tape}</span>
+          </label>
+          <details className="text-xs text-[#b9ae8a]">
+            <summary className="cursor-pointer">{t.credits}</summary>
+            <p className="mt-2">{t.inspired}</p>
+            <ul className="mt-2 flex flex-col gap-1">
+              {credits.map((c) => (
+                <li key={c.source}>
+                  <a href={c.source} target="_blank" rel="noopener noreferrer" className="underline">
+                    {c.title}
+                  </a>
+                  {' · '}
+                  {c.author.replace(/ \(.*/, '')}
+                  {' · '}
+                  {c.license.replace(/ \(.*/, '')}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </main>
       )}
     </div>
   );

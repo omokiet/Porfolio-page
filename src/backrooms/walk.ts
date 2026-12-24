@@ -71,3 +71,10 @@ export function zoneAt(x: number, z: number, zones: Readonly<Record<Zone, Rect>>
   }
   return null;
 }
+
+/** How far gone the song is. At 0 it is slow, dull, echoing and scratched; at 1 it is simply the song. */
+export function wear(depth: number): { rate: number; cutoff: number; wet: number; crackle: number; level: number } {
+  const k = Math.max(0, Math.min(1, depth)) ** 2;
+  const mix = (a: number, b: number) => (k === 1 ? b : a + (b - a) * k);
+  return { rate: mix(0.74, 1), cutoff: k === 1 ? 7000 : 380 * (7000 / 380) ** k, wet: mix(0.85, 0.08), crackle: mix(0.5, 0), level: mix(0.14, 1) };
+}
