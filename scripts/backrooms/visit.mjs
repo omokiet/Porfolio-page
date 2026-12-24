@@ -90,6 +90,14 @@ async function open({ width = 1280, height = 800, mobile = false, block = [], re
   };
   return p;
 }
+// Lets a check listen: a second pair of ears on whatever goes to the speakers.
+const EARS = `(() => { const real = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, ...rest) {
+    if (to instanceof AudioDestinationNode) { const a = this.context.createAnalyser(); a.fftSize = 8192; a.smoothingTimeConstant = 0; real.call(this, a); window.ears = { a, ctx: this.context }; }
+    return real.call(this, to, ...rest); };
+  window.hear = async (lo, hi, ms = 2600) => { const { a, ctx } = window.ears, d = new Float32Array(a.frequencyBinCount), hz = ctx.sampleRate / a.fftSize; let sum = 0, n = 0;
+    for (const t = performance.now(); performance.now() - t < ms; n++) { a.getFloatFrequencyData(d); for (let i = Math.round(lo / hz); i < hi / hz; i++) sum += 10 ** (d[i] / 10); await new Promise((r) => setTimeout(r, 90)); }
+    return sum / n; }; })()`;
 const enter = async (p) => {
   await p.goto('#backrooms');
   await until('the scene', () => p.run('!!window.backrooms'));
@@ -171,6 +179,35 @@ const checks = {
     assert.ok(Math.hypot(after.x - before.x, after.z - before.z) > 1.2, 'holding the button walks');
     assert.equal(await p.run('document.documentElement.scrollWidth <= innerWidth'), true, 'nothing hangs over the side');
     await p.shot('phone');
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  },
+  async sound() {
+    const p = await open();
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: EARS });
+    await p.goto('#backrooms');
+    await until('the scene', () => p.run('!!window.backrooms'));
+    assert.equal(await p.run('!!window.ears'), false, 'silent until somebody steps in');
+    await p.click('[data-act="go"]');
+    await until('sound', () => p.run('window.ears?.ctx.state === "running"'));
+    await until('the song', () => p.requests.some((u) => u.includes('bolero.mp3')));
+    await sleep(3500);
+    const far = await p.run('hear(700, 5000)');
+    const hum = await p.run('hear(80, 420)');
+    assert.ok(hum > 0, 'the lights hum');
+    await p.place(42.6, 29.2, 41.4, 0.6, 30.7);
+    await sleep(3000);
+    const near = await p.run('hear(700, 5000)');
+    assert.ok(near > far * 6, `the song is clear at home (${(near / far).toFixed(1)} times the treble)`);
+    await p.key('Escape', 'Escape');
+    await until('the menu', () => p.has('input[type="range"]'));
+    await p.run(`(() => { const e = document.querySelector('input[type="range"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, '0'); e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(700);
+    assert.ok((await p.run('hear(80, 5000, 500)')) < near * 1e-3, 'volume zero is silence');
+    assert.equal(await p.run(`localStorage.getItem('backrooms_audio_volume')`), '0');
+    await p.click('[data-act="leave"]');
+    await gone(p);
+    assert.equal(await p.run('ears.ctx.state'), 'closed', 'nothing keeps playing');
     assert.deepEqual(p.problems, []);
     await p.close();
   },

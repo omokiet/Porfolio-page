@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { MemoryScene } from './MemoryScene';
 import { loadPlace } from './place-data';
 import type { Credit, UseId } from './place-data';
+import { Sound } from './sound';
 import { backroomsText } from './text';
 
 interface BackroomsExperienceProps {
@@ -30,6 +31,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
   const calm = useReducedMotion() ?? false;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<MemoryScene | null>(null);
+  const soundRef = useRef<Sound | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [progress, setProgress] = useState(0);
   const [menu, setMenu] = useState(true);
@@ -50,6 +52,8 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     if (!canvas) return;
     const abort = new AbortController();
     let scene: MemoryScene | null = null;
+    const sound = new Sound(readVolume());
+    soundRef.current = sound;
     loadPlace(setProgress, abort.signal)
       .then((place) => {
         if (abort.signal.aborted) return;
@@ -58,8 +62,8 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
           use: () => {},
           menu: openMenu,
           lost: () => setState('failed'),
-          step: () => {},
-          move: () => {},
+          step: () => sound.step(),
+          move: (depth, zone) => sound.place(depth, zone),
         }, calm);
         sceneRef.current = scene;
         if (import.meta.env.DEV) Object.assign(window, { backrooms: scene });
@@ -74,7 +78,9 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     return () => {
       abort.abort();
       scene?.dispose();
+      sound.dispose();
       sceneRef.current = null;
+      soundRef.current = null;
       if (import.meta.env.DEV) delete (window as { backrooms?: MemoryScene }).backrooms;
     };
   }, [calm, openMenu]);
@@ -82,11 +88,13 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
   const enter = () => {
     setBegun(true);
     setMenu(false);
+    soundRef.current?.start();
     sceneRef.current?.setPlaying(true);
     if (!coarse) sceneRef.current?.lock();
   };
   const changeVolume = (v: number) => {
     setVolume(v);
+    soundRef.current?.setVolume(v);
     try {
       window.localStorage.setItem(VOLUME_KEY, String(v));
     } catch {
