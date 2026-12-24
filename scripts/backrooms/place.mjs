@@ -216,7 +216,7 @@ function tube(a, b, face, level) {
   const len = Math.hypot(...side), wide = side.map((v) => (v / len) * 0.05);
   emitters.push({ o: a.map((v, i) => v + face[i] * 0.02 - wide[i] / 2), u: along, v: wide, L: [52, 57, 50].map((c) => c * level), face });
 }
-tube([R.x0 + 0.04, 2.42, 28.25], [R.x0 + 0.04, 2.42, 29.45], [1, 0, 0], 1.8);
+tube([R.x0 + 0.04, 2.42, 28.25], [R.x0 + 0.04, 2.42, 29.45], [1, 0, 0], 2.3);
 tube([33.03, 0.3, 12.7], [33.03, 1.5, 12.7], [1, 0, 0], 0.22); // the same tube, standing up
 
 // Daybreak behind the breeze blocks: a hard little source for the pattern, a soft one for the glow.
