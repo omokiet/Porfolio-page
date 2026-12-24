@@ -267,6 +267,24 @@ export class MemoryScene {
     }
   }
 
+  /** Puts photos into the frames near the surface. With none, the frames stay empty. */
+  hang(photos: readonly ImageBitmap[]): void {
+    if (photos.length === 0) return;
+    const maps = photos.map((p) => {
+      const t = this.texture(p, false);
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      return t;
+    });
+    for (const f of this.data.frames) {
+      if (f.photo < 0) continue;
+      const n = f.photo % photos.length;
+      this.rectangle(f.o, f.u, f.v, this.material(SH.plainVert, SH.photoFrag, {
+        map: { value: maps[n] }, light: { value: new THREE.Vector3(...f.light) },
+        shape: { value: Math.hypot(...f.u) / Math.hypot(...f.v) }, photoShape: { value: photos[n].width / photos[n].height },
+      }));
+    }
+  }
+
   // ---------------------------------------------------------------- size and quality
 
   private layout = (): void => {

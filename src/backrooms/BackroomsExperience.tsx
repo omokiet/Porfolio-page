@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import { MemoryScene } from './MemoryScene';
+import { loadPhotos } from './photos';
 import { loadPlace } from './place-data';
 import type { Credit, ScreenId, UseId } from './place-data';
 import { Sound } from './sound';
@@ -84,6 +85,8 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         if (import.meta.env.DEV) Object.assign(window, { backrooms: scene });
         setCredits(place.data.credits);
         setState('ready');
+        // They may arrive late, or not at all; nobody waits for them
+        loadPhotos(abort.signal).then((photos) => !abort.signal.aborted && scene?.hang(photos)).catch(() => {});
       })
       .catch((error: unknown) => {
         if (abort.signal.aborted) return;

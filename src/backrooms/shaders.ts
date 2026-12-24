@@ -109,7 +109,7 @@ void main() {
   vec2 fit = photoShape > space.x / space.y ? vec2(space.x, space.x / photoShape) : vec2(space.y * photoShape, space.y);
   vec2 q = p / fit + 0.5;
   vec3 c = vec3(0.74, 0.72, 0.64);
-  if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) c = texture2D(map, q).rgb;
+  if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) c = texture2D(map, vec2(q.x, 1.0 - q.y)).rgb;
   gl_FragColor = vec4(applyHaze(c * light / 3.14159, vPos), 1.0);
 }
 `;
