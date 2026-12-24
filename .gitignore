@@ -26,3 +26,6 @@ dist-ssr
 .windsurf/
  skills-lock.json
 \
+# Originals that must never be published: photos of friends, downloaded models
+private/
+.superpowers/
