@@ -400,6 +400,11 @@ export const getTranslations = (lang: 'vi' | 'en') => {
       noclipBtn: 'NOCLIP',
       chargeLabel: isVi ? 'ĐỘ LỆCH THỰC TẠI' : 'REALITY DRIFT',
       fallingText: isVi ? 'ĐANG NOCLIP KHỎI THỰC TẠI...' : 'NOCLIPPING OUT OF REALITY...',
+      failedTitle: isVi ? 'Mất tín hiệu' : 'Signal lost',
+      failed: isVi
+        ? 'Không tải được cảnh 3D, hoặc trình duyệt này không vẽ được WebGL.'
+        : 'The 3D place could not be loaded, or this browser cannot draw WebGL.',
+      leave: isVi ? 'Về portfolio' : 'Back to the portfolio',
     },
   };
 };

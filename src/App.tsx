@@ -10,10 +10,12 @@ import Contact from './components/Contact';
 import LetterGlitch from './components/LetterGlitch';
 import ClickSpark from './components/ClickSpark';
 import NoclipTransition from './components/NoclipTransition';
+import NoSignal from './components/NoSignal';
 import { LanguageProvider } from './context/LanguageContext';
 
 const loadBackrooms = () => import('./backrooms/BackroomsExperience');
-const BackroomsExperience = lazy(loadBackrooms);
+// If the connection drops right here, the visitor gets a way back instead of an empty page
+const BackroomsExperience = lazy(() => loadBackrooms().catch(() => ({ default: NoSignal })));
 
 type AppMode = 'portfolio' | 'transitioning' | 'backrooms';
 

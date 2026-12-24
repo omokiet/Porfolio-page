@@ -1,6 +1,6 @@
 // Visits the memory room the way a person would, in a browser that is already installed (Edge or Chrome).
 //   node scripts/backrooms/visit.mjs                  starts its own dev server
-//   node scripts/backrooms/visit.mjs --only walk      runs one check
+//   node scripts/backrooms/visit.mjs --only walk,tv   runs some of the checks
 //   node scripts/backrooms/visit.mjs --shots dir      also saves pictures of every zone
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -28,7 +28,8 @@ const profile = mkdtempSync(join(tmpdir(), 'backrooms-visit-'));
 const browser = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const port = await until('the browser', () => existsSync(join(profile, 'DevToolsActivePort')) && readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
 
-async function open({ width = 1280, height = 800, mobile = false, block = [], reduced = false } = {}) {
+// `before` runs ahead of the page's own code, to play a browser that lacks something.
+async function open({ width = 1280, height = 800, mobile = false, block = [], reduced = false, before = '' } = {}) {
   const tab = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' }).then((r) => r.json());
   const ws = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((r) => { ws.onopen = r; });
@@ -48,6 +49,7 @@ async function open({ width = 1280, height = 800, mobile = false, block = [], re
     return r.result.value;
   };
   for (const d of ['Page', 'Runtime', 'Network']) await send(`${d}.enable`);
+  await send('Storage.clearDataForOrigin', { origin: new URL(base).origin, storageTypes: 'local_storage' }); // no visitor inherits the volume of the last one
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Page.bringToFront');
   const size = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
@@ -55,6 +57,7 @@ async function open({ width = 1280, height = 800, mobile = false, block = [], re
   if (mobile) { await send('Emulation.setTouchEmulationEnabled', { enabled: true }); }
   if (reduced) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   if (block.length) await send('Network.setBlockedURLs', { urls: block });
+  if (before) await send('Page.addScriptToEvaluateOnNewDocument', { source: before });
   const p = {
     problems, requests, send, run, size,
     goto: (path = '') => send('Page.navigate', { url: base + path }),
@@ -105,6 +108,8 @@ const enter = async (p) => {
   await p.click('[data-act="go"]');
   await until('the menu to close', async () => !(await p.has('[data-act="go"]')));
 };
+// The song takes a moment to arrive, longer on a busy machine. Before that there is nothing to measure.
+const song = (p) => until('the song', async () => { const loud = await p.run('hear(500, 5000, 1500)'); return loud > 1e-5 && loud; });
 const gone = async (p) => {
   await until('the portfolio', () => p.has('#contact'));
   await sleep(300);
@@ -145,30 +150,47 @@ const checks = {
     await p.close();
   },
   async brokenDownload() {
-    const p = await open({ block: ['*geometry.bin*'] });
-    await p.goto('#backrooms');
+    for (const lost of ['*geometry.bin*', '*BackroomsExperience*']) {
+      const p = await open({ block: [lost] });
+      await p.goto('#backrooms');
+      await until(`the error screen without ${lost}`, () => p.has('[data-state="failed"]'));
+      await p.click('[data-act="leave"]');
+      await gone(p);
+      await p.close();
+    }
+  },
+  async lostPicture() {
+    const p = await open({ before: EARS });
+    await enter(p);
+    await until('sound', () => p.run('window.ears?.ctx.state === "running"'));
+    await p.run(`document.querySelector('canvas[data-backrooms]').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`);
     await until('the error screen', () => p.has('[data-state="failed"]'));
+    await until('silence', () => p.run('ears.ctx.state === "closed"'), 3000);
+    assert.equal(await p.run('!!window.backrooms'), false, 'nothing keeps drawing');
     await p.click('[data-act="leave"]');
     await gone(p);
     await p.close();
   },
   async leavingWhileLoading() {
-    const p = await open();
-    await p.goto();
-    await until('the page', () => p.has('#contact'));
-    await p.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: 300 * 1024, uploadThroughput: 300 * 1024 });
-    await p.run(`location.hash = '#backrooms'`);
-    await until('loading', () => p.has('[data-state="loading"]'), 60000);
-    const words = await p.text('[data-state="loading"]');
-    assert.match(words, /%/, 'progress is visible');
-    await p.run('history.back()');
-    await gone(p);
-    await sleep(1500);
-    assert.deepEqual(p.problems, []);
-    await p.close();
+    for (const way of [(p) => p.run('history.back()'), (p) => p.click('[data-state="loading"] [data-act="leave"]')]) {
+      const p = await open();
+      await p.goto();
+      await until('the page', () => p.has('#contact'));
+      await p.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: 300 * 1024, uploadThroughput: 300 * 1024 });
+      await p.run(`location.hash = '#backrooms'`);
+      await until('loading', () => p.has('[data-state="loading"]'), 60000);
+      const words = await p.text('[data-state="loading"]');
+      assert.match(words, /%/, 'progress is visible');
+      await way(p);
+      await gone(p);
+      await sleep(1500);
+      assert.deepEqual(p.problems, []);
+      await p.close();
+    }
   },
   async phone() {
-    const p = await open({ width: 390, height: 844, mobile: true });
+    // Older Safari on phones says every touch moved by 0
+    const p = await open({ width: 390, height: 844, mobile: true, before: `for (const k of ['movementX', 'movementY']) Object.defineProperty(MouseEvent.prototype, k, { get: () => 0 });` });
     await enter(p);
     await sleep(1200);
     const before = await p.run('({ x: backrooms.me.x, z: backrooms.me.z })');
@@ -178,27 +200,54 @@ const checks = {
     await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const after = await p.run('({ x: backrooms.me.x, z: backrooms.me.z })');
     assert.ok(Math.hypot(after.x - before.x, after.z - before.z) > 1.2, 'holding the button walks');
+    await sleep(600);
+    const from = await p.run('({ x: backrooms.me.x, z: backrooms.me.z, yaw: backrooms.me.yaw })');
+    const walk = { x, y, id: 1 };
+    await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [walk] });
+    for (let i = 0; i <= 10; i++) { await p.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart', touchPoints: [walk, { x: 100 + i * 12, y: 300, id: 2 }] }); await sleep(30); }
+    await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const to = await p.run('({ x: backrooms.me.x, z: backrooms.me.z, yaw: backrooms.me.yaw })');
+    assert.ok(Math.abs(to.yaw - from.yaw) > 0.3, `one thumb looks (turned ${(to.yaw - from.yaw).toFixed(2)})`);
+    assert.ok(Math.hypot(to.x - from.x, to.z - from.z) > 0.5, 'while the other one walks');
     assert.equal(await p.run('document.documentElement.scrollWidth <= innerWidth'), true, 'nothing hangs over the side');
     await p.shot('phone');
     assert.deepEqual(p.problems, []);
     await p.close();
   },
+  async stingyBrowser() {
+    const p = await open({ before: `delete Element.prototype.requestPointerLock; delete window.AudioContext;` });
+    await enter(p);
+    await sleep(1200);
+    const [x, z, yaw] = await p.run('[backrooms.me.x, backrooms.me.z, backrooms.me.yaw]');
+    await p.key('KeyW', 'w', 900);
+    assert.ok((await p.run(`Math.hypot(backrooms.me.x - ${x}, backrooms.me.z - ${z})`)) > 0.8, 'the visitor can walk in silence');
+    const mouse = (type, px, buttons) => p.send('Input.dispatchMouseEvent', { type, x: px, y: 400, buttons, button: type === 'mouseMoved' && !buttons ? 'none' : 'left', clickCount: 1 });
+    await mouse('mousePressed', 600, 1);
+    await mouse('mouseReleased', 600, 0);
+    await mouse('mouseMoved', 700, 0);
+    assert.equal(await p.run('backrooms.me.yaw'), yaw, 'a mouse that is not pressed leaves the view alone');
+    await mouse('mousePressed', 600, 1);
+    await mouse('mouseMoved', 700, 1);
+    await mouse('mouseReleased', 700, 0);
+    assert.ok(Math.abs((await p.run('backrooms.me.yaw')) - yaw) > 0.2, 'dragging turns it');
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  },
   async sound() {
-    const p = await open();
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: EARS });
+    const p = await open({ before: EARS });
     await p.goto('#backrooms');
     await until('the scene', () => p.run('!!window.backrooms'));
     assert.equal(await p.run('!!window.ears'), false, 'silent until somebody steps in');
     await p.click('[data-act="go"]');
     await until('sound', () => p.run('window.ears?.ctx.state === "running"'));
-    await until('the song', () => p.requests.some((u) => u.includes('bolero.mp3')));
-    await sleep(3500);
+    await p.place(42.6, 29.2, 41.4, 0.6, 30.7);
+    await song(p);
+    const near = await p.run('hear(700, 5000)');
+    await p.place(2.3, 16.2, 12, 1.4, 9.5);
+    await sleep(3000);
     const far = await p.run('hear(700, 5000)');
     const hum = await p.run('hear(80, 420)');
     assert.ok(hum > 0, 'the lights hum');
-    await p.place(42.6, 29.2, 41.4, 0.6, 30.7);
-    await sleep(3000);
-    const near = await p.run('hear(700, 5000)');
     assert.ok(near > far * 6, `the song is clear at home (${(near / far).toFixed(1)} times the treble)`);
     await p.key('Escape', 'Escape');
     await until('the menu', () => p.has('input[type="range"]'));
@@ -213,8 +262,7 @@ const checks = {
     await p.close();
   },
   async tv() {
-    const p = await open();
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: EARS });
+    const p = await open({ before: EARS });
     await p.goto();
     await until('the portfolio', () => p.has('#contact'));
     await enter(p);
@@ -225,17 +273,19 @@ const checks = {
 
     await p.place(42.5, 29.2, 42.24, 0.75, 30.66);
     await until('the hint', async () => /tivi/i.test(await p.text('[data-hint]')));
-    await sleep(3000);
-    const song = await p.run('hear(500, 5000, 1500)');
+    const playing = await song(p);
     assert.equal(asked(), false, 'YouTube hears nothing until a television is used');
-    await p.key('KeyE', 'e');
+    await p.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyE', key: 'e' });
+    for (let i = 0; i < 50; i++) { await sleep(33); await p.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyE', key: 'e', autoRepeat: true }); }
+    await p.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyE', key: 'e' });
+    assert.equal(await p.has('[data-tv]'), true, 'the television stays on while E is held down');
     const first = await until('the player', player);
     assert.match(first.src, /wyWZow8Kj74/);
     fits(first, 'at 1280 x 800');
     assert.equal(await p.run('!!document.pointerLockElement'), false, 'the mouse is free for the player');
     await sleep(5000);
     await p.shot('50-home-tv');
-    assert.ok((await p.run('hear(500, 5000, 1500)')) < song * 0.1, 'the bolero waits');
+    assert.ok((await p.run('hear(500, 5000, 1500)')) < playing * 0.1, 'the bolero waits');
     await p.click('[data-act="next"]');
     await until('the other song', async () => /5drKn1jLvEU/.test((await player())?.src ?? ''));
     for (const [w, h] of [[700, 520], [1500, 700], [1000, 900]]) { await p.size(w, h); await sleep(500); fits(await player(), `at ${w} x ${h}`); }
@@ -266,6 +316,7 @@ const checks = {
     await p.key('KeyE', 'e');
     await until('the bad news', () => p.has('[data-tv="none"]'));
     assert.match(await p.text('[data-tv]'), /YouTube/);
+    assert.doesNotMatch(await p.text('[data-tv]'), /nhiễu/, 'this one shows a blue picture, not snow');
     assert.equal(await p.has('iframe'), false);
     await p.click('[data-act="leave-tv"]');
     await until('the room again', async () => !(await p.has('[data-tv]')));
@@ -281,12 +332,25 @@ const checks = {
     assert.ok(f[0] >= 370 && f[1] >= 200 && f[2] >= 0 && f[3] <= 390, `the player fills the phone's width: ${f}`);
     await sleep(2500);
     await p.shot('52-phone-tv');
+    await p.size(844, 390);
+    await sleep(600);
+    const [side, words, bar] = await p.run(`['iframe', '[data-tv] [role="status"]', '[data-act="leave-tv"]'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, w: r.width, h: r.height }; })`);
+    await p.shot('53-phone-tv-sideways');
+    assert.ok(side.top >= 0 && side.w >= 200 && side.h >= 200, `the player is whole when the phone lies on its side: ${JSON.stringify(side)}`);
+    assert.ok(words.top >= side.bottom - 1 && bar.top >= side.bottom - 1 && bar.bottom <= 390, `nothing lies over it: ${JSON.stringify([side, words, bar])}`);
+    await p.size(390, 844);
+    await p.click('[data-act="leave-tv"]');
+    await sleep(1200);
+    assert.equal(await p.run('!!document.pointerLockElement'), false, 'a phone has no mouse to take');
+    const yaw = await p.run('backrooms.me.yaw');
+    for (let i = 0; i <= 10; i++) { await p.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart', touchPoints: [{ x: 100 + i * 12, y: 300 }] }); await sleep(20); }
+    await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    assert.ok(Math.abs((await p.run('backrooms.me.yaw')) - yaw) > 0.3, 'a thumb still turns the view');
     await p.close();
   },
   async lyingDown() {
     for (const reduced of [false, true]) {
-      const p = await open({ reduced });
-      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: EARS });
+      const p = await open({ reduced, before: EARS });
       await p.goto();
       await until('the footer button', () => p.has('#contact button'));
       await p.run(`document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#contact').scrollIntoView({ behavior: 'instant', block: 'end' })`);
@@ -336,7 +400,7 @@ const checks = {
 let failed = 0;
 try {
   for (const [name, check] of Object.entries(checks)) {
-    if (only && only !== name) continue;
+    if (only && !only.split(',').includes(name)) continue;
     try { await check(); console.log('ok     ', name); } catch (e) { failed++; console.log('NOT OK ', name, '\n  ', e.message); }
   }
 } finally {

@@ -45,6 +45,7 @@ export default function TvPlayer({ tracks, rect, text, onAir, onLeave }: TvPlaye
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return; // the key that turned the television on may still be held down
       if (['Escape', 'KeyE', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
         e.preventDefault();
         onLeave();

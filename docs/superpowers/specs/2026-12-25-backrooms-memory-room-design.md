@@ -56,7 +56,7 @@ Trong lòng khoảng 3,6 × 4,6 m, trần 3,6 m, sàn gác ở 2,05 m. Không c�
 - **Tivi khu 2:** YouTube, 8 bài Kane Parsons và The Caretaker đang có.
 - **Tivi căn trọ:** YouTube, "Những đồi hoa sim" (Phương Dung, kênh chính thức của Asia) và "24 giờ phép" (Hương Lan, hãng Làng Văn).
 
-Các bản thu này đều có bản quyền nên không đặt file nào lên repo. Trình phát YouTube chỉ tải sau khi khách bấm vào tivi, hiện ngay trên mặt tivi khi máy quay tiến lại gần, và dừng hẳn khi khách bấm E lần nữa, bấm Esc hoặc bước đi. Rộng ít nhất 480 × 270 trên máy tính; trên điện thoại thì hết chiều ngang màn hình, không dưới 200 × 200. Không bao giờ phát khi bị ẩn. Lúc tivi đang phát thì đoạn bolero im. Nếu YouTube bị chặn thì tivi vẫn chỉ nhiễu hạt.
+Các bản thu này đều có bản quyền nên không đặt file nào lên repo. Trình phát YouTube chỉ tải sau khi khách bấm vào tivi, hiện ngay trên mặt tivi khi máy quay tiến lại gần, và dừng hẳn khi khách bấm E lần nữa, bấm Esc hoặc bước đi. Rộng ít nhất 480 × 270 trên máy tính; trên điện thoại thì hết chiều ngang màn hình, không dưới 200 × 200. Không bao giờ phát khi bị ẩn. Lúc tivi đang phát thì đoạn bolero im. Nếu YouTube bị chặn thì tivi giữ nguyên hình lúc chưa bật (nhiễu hạt ở khu 2, nền xanh ở căn trọ) và có một dòng báo.
 
 ## Ảnh bạn bè
 
@@ -88,7 +88,7 @@ Tất cả là CC-BY, phải ghi tên tác giả trong menu và trong `public/ba
 
 **Ánh sáng tính sẵn.** Một script dò tia chạy trên máy lập trình, ghi kết quả vào `public/backrooms/`. Máy khách không phải tính đèn nào. GitHub Actions không chạy bước này. Mã gốc nằm trong thư mục `source/` của bản nháp 1.
 
-**Giữ nguyên:** `App.tsx`, `NoclipTrigger.tsx`, `NoclipTransition.tsx`, đường dẫn `#backrooms`, gợi ý ở Hero, khôi phục vị trí cuộn, màn hình báo lỗi WebGL. `BackroomsExperience.tsx` vẫn là cửa vào, vẫn nhận `onExit`.
+**Giữ nguyên:** `App.tsx` (chỉ thêm màn hình báo lỗi khi không tải được code 3D), `NoclipTrigger.tsx`, `NoclipTransition.tsx`, đường dẫn `#backrooms`, gợi ý ở Hero, khôi phục vị trí cuộn, màn hình báo lỗi WebGL (nay là `src/components/NoSignal.tsx`). `BackroomsExperience.tsx` vẫn là cửa vào, vẫn nhận `onExit`.
 
 **Xóa:** các file còn lại trong `src/backrooms/`, `scripts/fetch-backrooms-assets.mjs`, tài nguyên cũ trong `public/backrooms/`, ba tài liệu `docs/backrooms-3d-*.md`. Bản cũ còn nguyên ở commit `1094369`. Bốn model chủ dự án đã tải trong `models/custom/` và thư mục `modular_industrial_pipes_01/` không xóa mà chuyển sang `private/models/unused/`. Viết lại `HANDOFF.md` và phần Backrooms trong `README.md`.
 

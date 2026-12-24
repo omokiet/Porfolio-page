@@ -53,7 +53,7 @@ export class MemoryScene {
   private junk: { dispose(): void }[] = [];
   private keys = new Set<string>();
   private playing = false;
-  private dragging = false;
+  private finger: number | null = null; // the pointer that is turning the view by dragging
   private aimed: Use | null = null;
   private flight: Flight | null = null;
   private away = false; // the camera is at a television or on the bed, not on the visitor's shoulders
@@ -341,29 +341,38 @@ export class MemoryScene {
     this.canvas.addEventListener('webglcontextlost', () => this.events.lost(), { signal });
 
     let travelled = 0;
+    let x = 0;
+    let y = 0;
     this.canvas.addEventListener('pointerdown', (e) => {
       if (!this.playing) return;
-      travelled = 0;
       if (document.pointerLockElement === this.canvas) this.use();
       else {
-        this.dragging = true;
+        travelled = 0;
+        x = e.clientX;
+        y = e.clientY;
+        this.finger = e.pointerId;
         this.canvas.setPointerCapture(e.pointerId);
       }
     }, { signal });
     this.canvas.addEventListener('pointermove', (e) => {
       const locked = document.pointerLockElement === this.canvas;
-      if (!this.playing || this.away || !(locked || this.dragging)) return;
-      travelled += Math.abs(e.movementX) + Math.abs(e.movementY);
+      if (!this.playing || this.away || !(locked || e.pointerId === this.finger)) return;
+      // Fingers are followed by position: some phones report no movement for a touch
+      const dx = locked ? e.movementX : e.clientX - x;
+      const dy = locked ? e.movementY : e.clientY - y;
+      x = e.clientX;
+      y = e.clientY;
+      travelled += Math.abs(dx) + Math.abs(dy);
       const k = locked ? 0.0019 : 0.0042;
-      this.me.yaw -= e.movementX * k;
-      this.me.pitch = Math.max(-1.2, Math.min(1.2, this.me.pitch - e.movementY * k));
+      this.me.yaw -= dx * k;
+      this.me.pitch = Math.max(-1.2, Math.min(1.2, this.me.pitch - dy * k));
     }, { signal });
     const release = (e: PointerEvent) => {
-      if (this.dragging && travelled < 6 && e.type === 'pointerup') {
-        if (this.aimed) this.use();
-        else if (e.pointerType === 'mouse') this.lock();
-      }
-      this.dragging = false;
+      if (e.pointerId !== this.finger) return;
+      this.finger = null;
+      if (travelled >= 6 || e.type !== 'pointerup') return;
+      if (this.aimed) this.use();
+      else if (e.pointerType === 'mouse') this.lock();
     };
     this.canvas.addEventListener('pointerup', release, { signal });
     this.canvas.addEventListener('pointercancel', release, { signal });
@@ -371,7 +380,7 @@ export class MemoryScene {
 
   setPlaying(on: boolean): void {
     this.playing = on;
-    this.dragging = false;
+    this.finger = null;
     this.keys.clear();
     if (!on && document.pointerLockElement === this.canvas) document.exitPointerLock();
     if (!on) this.aim(null);
@@ -379,7 +388,8 @@ export class MemoryScene {
 
   /** Must be called from a click or key press. Refusal is fine: dragging still turns the camera. */
   lock(): void {
-    const asked = this.canvas.requestPointerLock() as Promise<void> | undefined;
+    if (!window.matchMedia('(pointer: fine)').matches) return; // a phone has no mouse to take
+    const asked = this.canvas.requestPointerLock?.() as Promise<void> | undefined;
     asked?.catch(() => {});
   }
 
@@ -571,10 +581,11 @@ export class MemoryScene {
     v.normalize();
     const out = u.clone().cross(v);
     const page = this.canvas.getBoundingClientRect();
-    // YouTube asks for 480 x 270; a phone gets its whole width
-    const high = Math.min(Math.max(page.height * 0.62, 270, Math.min(480, page.width * 0.96) * (h / w)), page.height * 0.94, page.width * 0.97 * (h / w));
+    // YouTube asks for 480 x 270, never less than 200, and nothing on top; a phone gets its whole width
+    const below = 100; // the title and the buttons under the glass
+    const high = Math.min(Math.max(page.height * 0.62, 270, Math.min(480, page.width * 0.96) * (h / w)), Math.max(200, page.height - below - 8), page.width * 0.97 * (h / w));
     const wide = high * (w / h);
-    const top = Math.max(8, (page.height - high - 100) / 2);
+    const top = Math.max(8, (page.height - high - below) / 2);
     const metres = h / high; // per pixel
     const back = (page.height * metres) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
     const at = middle.addScaledVector(out, back).addScaledVector(v, -(page.height / 2 - top - high / 2) * metres);

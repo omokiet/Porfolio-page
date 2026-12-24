@@ -33,7 +33,12 @@ export class Sound {
       void this.ctx.resume();
       return;
     }
-    const ctx = new AudioContext();
+    let ctx: AudioContext;
+    try {
+      ctx = new AudioContext();
+    } catch {
+      return; // some browsers have sound switched off; the place works without it
+    }
     this.ctx = ctx;
     const { signal } = this.off;
     document.addEventListener('visibilitychange', () => void (document.hidden ? ctx.suspend() : ctx.resume()), { signal });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import NoSignal from '../components/NoSignal';
 import { useLanguage } from '../context/LanguageContext';
 import { MemoryScene } from './MemoryScene';
 import { loadPhotos } from './photos';
@@ -65,6 +66,14 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     let scene: MemoryScene | null = null;
     const sound = new Sound(readVolume());
     soundRef.current = sound;
+    const stop = () => {
+      abort.abort();
+      scene?.dispose();
+      sound.dispose();
+      sceneRef.current = null;
+      soundRef.current = null;
+      if (import.meta.env.DEV) delete (window as { backrooms?: MemoryScene }).backrooms;
+    };
     loadPlace(setProgress, abort.signal)
       .then((place) => {
         if (abort.signal.aborted) return;
@@ -81,7 +90,10 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
           },
           screen: setScreen,
           menu: openMenu,
-          lost: () => setState('failed'),
+          lost: () => {
+            stop();
+            setState('failed');
+          },
           step: () => sound.step(),
           move: (depth, zone) => sound.place(depth, zone),
         }, calm);
@@ -97,14 +109,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         console.warn('Backrooms:', error);
         setState('failed');
       });
-    return () => {
-      abort.abort();
-      scene?.dispose();
-      sound.dispose();
-      sceneRef.current = null;
-      soundRef.current = null;
-      if (import.meta.env.DEV) delete (window as { backrooms?: MemoryScene }).backrooms;
-    };
+    return stop;
   }, [calm, openMenu, onExit]);
 
   const enter = () => {
@@ -112,7 +117,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     setMenu(false);
     soundRef.current?.start();
     sceneRef.current?.setPlaying(true);
-    if (!coarse) sceneRef.current?.lock();
+    sceneRef.current?.lock();
   };
   const changeVolume = (v: number) => {
     setVolume(v);
@@ -124,28 +129,21 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     }
   };
 
-  if (state === 'failed') {
-    return (
-      <div data-state="failed" className="fixed inset-0 bg-black text-[#f1ead2] grid place-items-center p-6">
-        <div className="max-w-md w-full border-l-4 border-[#d8c37a] bg-[#0b0a06] p-6 flex flex-col gap-4">
-          <h1 className="text-2xl font-bold">{t.failedTitle}</h1>
-          <p className="text-sm leading-relaxed text-[#cfc6a4]">{t.failed}</p>
-          <button type="button" data-act="leave" onClick={onExit} className={button}>
-            {t.leave}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (state === 'failed') return <NoSignal onExit={onExit} />;
 
   return (
     <div className="fixed inset-0 bg-black text-[#f1ead2] overflow-hidden grid place-items-center">
       <canvas ref={canvasRef} data-backrooms="" aria-label={t.canvas} className="col-start-1 row-start-1 block touch-none" />
 
       {state === 'loading' && (
-        <p data-state="loading" role="status" className="col-start-1 row-start-1 z-10 text-sm tracking-widest">
-          {t.loading}… {Math.round(progress * 100)}%
-        </p>
+        <div data-state="loading" className="col-start-1 row-start-1 z-10 flex flex-col items-center gap-6 text-sm">
+          <p role="status" className="tracking-widest">
+            {t.loading}… {Math.round(progress * 100)}%
+          </p>
+          <button type="button" data-act="leave" onClick={onExit} className={button}>
+            {t.leave}
+          </button>
+        </div>
       )}
 
       {state === 'ready' && !menu && aim && (
