@@ -1,6 +1,6 @@
 # Backrooms: nơi này đang cố nhớ
 
-Bản thiết kế, 25/12/2026. Nhánh `feat/backrooms-3d`. Trạng thái: đã duyệt.
+Bản thiết kế, 25/12/2026. Nhánh `feat/backrooms-3d`. Trạng thái: đã duyệt, đã dựng xong trên nhánh, còn chờ các mục ở phần "Cần chủ dự án đưa".
 Chuẩn về hình ảnh: bản nháp 1.
 
 ## Ý tưởng
@@ -90,7 +90,7 @@ Tất cả là CC-BY, phải ghi tên tác giả trong menu và trong `public/ba
 
 **Giữ nguyên:** `App.tsx`, `NoclipTrigger.tsx`, `NoclipTransition.tsx`, đường dẫn `#backrooms`, gợi ý ở Hero, khôi phục vị trí cuộn, màn hình báo lỗi WebGL. `BackroomsExperience.tsx` vẫn là cửa vào, vẫn nhận `onExit`.
 
-**Xóa:** các file còn lại trong `src/backrooms/`, `scripts/fetch-backrooms-assets.mjs`, tài nguyên cũ trong `public/backrooms/` (kể cả `modular_industrial_pipes_01/` không dùng tới), ba tài liệu `docs/backrooms-3d-*.md`. Bản cũ còn nguyên ở commit `1094369`. Bốn model chủ dự án đã tải trong `models/custom/` không xóa mà chuyển sang `private/models/`. Viết lại `HANDOFF.md` và phần Backrooms trong `README.md`.
+**Xóa:** các file còn lại trong `src/backrooms/`, `scripts/fetch-backrooms-assets.mjs`, tài nguyên cũ trong `public/backrooms/`, ba tài liệu `docs/backrooms-3d-*.md`. Bản cũ còn nguyên ở commit `1094369`. Bốn model chủ dự án đã tải trong `models/custom/` và thư mục `modular_industrial_pipes_01/` không xóa mà chuyển sang `private/models/unused/`. Viết lại `HANDOFF.md` và phần Backrooms trong `README.md`.
 
 **Chữ:** phần Backrooms trong `src/constants/index.ts` chỉ giữ những dòng portfolio cần, chữ của menu chuyển vào gói 3D. Menu có tiếng Việt và tiếng Anh.
 

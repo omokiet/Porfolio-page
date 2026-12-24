@@ -9,7 +9,7 @@ import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
-import { loadThing, placeMatrix, subdivide } from './models.mjs';
+import { borrowStandins, loadThing, placeMatrix, subdivide } from './models.mjs';
 import * as P from './place.mjs';
 import { frameParts, tubeParts } from './shapes.mjs';
 
@@ -46,6 +46,7 @@ function addPart(part, matrix, maxEdge) {
   for (const i of w.idx) { g.push(i + base); thingTris.push(i + base); }
 }
 
+await borrowStandins();
 const lamps = [];
 P.things.forEach((t, i) => {
   const { parts, screen, credit } = loadThing(t);

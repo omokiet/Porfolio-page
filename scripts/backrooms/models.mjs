@@ -1,5 +1,5 @@
 // Reads .gltf and .glb files without a browser and turns things into world-space triangles.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as THREE from 'three';
 import { SHAPES } from './shapes.mjs';
@@ -90,6 +90,23 @@ const SLOTS = {
   amp: { width: 0.44, turn: 0, standin: null },
   bed: { width: 1.82, turn: 0, standin: null },
 };
+
+/** Fetches the free stand-ins (CC0, Poly Haven) that are still needed and not here yet. */
+export async function borrowStandins() {
+  for (const [slot, { standin }] of Object.entries(SLOTS)) {
+    if (!standin || existsSync(standin) || existsSync(`private/models/${slot}.glb`)) continue;
+    const dir = dirname(standin), name = dir.split('/').at(-1);
+    const { gltf } = await fetch(`https://api.polyhaven.com/files/${name}`).then((r) => r.json());
+    const main = gltf['1k'].gltf;
+    const files = { [`${name}.gltf`]: main.url, ...Object.fromEntries(Object.entries(main.include).map(([f, { url }]) => [f, url])) };
+    for (const [f, url] of Object.entries(files)) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${res.status} for ${url}`);
+      mkdirSync(dirname(join(dir, f)), { recursive: true });
+      writeFileSync(join(dir, f), Buffer.from(await res.arrayBuffer()));
+    }
+  }
+}
 
 /** Parts in their own space (floor at 0, centred, front +z), who made them, and the screen if there is one. */
 export function loadThing({ slot, shape, args = [] }) {

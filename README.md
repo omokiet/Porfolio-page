@@ -17,7 +17,7 @@ Trang web hồ sơ cá nhân theo phong cách terminal/tactical (CTFd dark theme
 - Bộ lọc dự án theo nhóm (`DevOps & Bảo mật`, `Web & Hệ thống`) kèm ảnh chụp thực tế và card terminal/schema cho các hệ thống chưa có UI công khai.
 - Thanh điều hướng `Dock` thích ứng mobile, tích hợp ScrollSpy và nhãn trợ năng (`aria-*`).
 - Hỗ trợ song ngữ (Tiếng Việt / English), tải trực tiếp 2 bản CV (`DevOps` & `Backend`), và footer liên hệ đầy đủ (GitHub, LinkedIn, Email).
-- Chế độ **A-Sync Backrooms 3D Sandbox** (lazy-load qua overscroll ở đáy trang, nút `[NOCLIP]` hoặc `#backrooms`) gồm 3 tầng (`Level 0`, `Level 2 Pipe Dreams`, `Level 37 Poolrooms`), 3 máy arcade (`Snake`, `Pong`, `Breakout`), tủ cầu dao, 4 băng VHS và thanh chỉnh âm lượng.
+- **Backrooms, nơi này đang cố nhớ**: cuộn quá đáy trang, bấm `[NOCLIP]` hoặc mở `#backrooms` để rơi xuống một cảnh 3D đi bộ được theo phong cách found footage. Gần mặt đất nó nhớ sai, càng xuống sâu càng đúng. Chỉ tải khi khách cuộn gần tới cuối trang.
 - Đầy đủ metadata SEO (`meta description`, OpenGraph, Twitter Card).
 
 ## Cài Đặt & Khởi Chạy
@@ -34,6 +34,10 @@ npm run dev
 
 # Build production
 npm run build
+
+# Kiểm tra phần Backrooms (cần Node 22.18 trở lên)
+npm test
+node scripts/backrooms/visit.mjs   # mở Edge/Chrome ẩn và đi hết một vòng
 ```
 
 ## Liên Hệ

@@ -1,16 +1,27 @@
-# Handoff: Backrooms 3D Sandbox (`feat/backrooms-3d`)
+# Handoff: the Backrooms memory room (`feat/backrooms-3d`)
 
-- **Branch:** `feat/backrooms-3d` (uncommitted Phase 3–4 changes in working tree — `eslint` & `npm run build` PASS; main bundle `index-*.js` unchanged at `345.91 kB`).
-- **Compacted Plan for Review (~150 lines):** [docs/backrooms-3d-plan.md](./docs/backrooms-3d-plan.md)
-- **Delivered Phases 1–4 Report:** [docs/backrooms-3d-report.md](./docs/backrooms-3d-report.md)
+- **Design:** [docs/superpowers/specs/2026-12-25-backrooms-memory-room-design.md](./docs/superpowers/specs/2026-12-25-backrooms-memory-room-design.md)
+- **Plan:** [docs/superpowers/plans/2026-12-25-backrooms-memory-room.md](./docs/superpowers/plans/2026-12-25-backrooms-memory-room.md)
+- **State:** built and tested on this branch, not pushed, not merged. The version before it is commit `1094369`.
 
-## 1. Completed Baseline (Phases 1–4)
-- **3 Playable PBR Levels:** Level 0 (Lobby + `Television_01` CRT Jukebox + Kane Pixels Lore Wall), Level 2 (Pipe Dreams 4-tier pipe racks, `industrial_caged_sconce_a`, `utility_box_02` Breaker), Level 37 (White-cyan porcelain Poolrooms, round columns, vaulted arches, sunken pools, contiguous stairs, `lifebuoy`, 360° kiosk).
-- **8-Track Hybrid Radio & Controls:** 3 *Kane Parsons* + 5 *The Caretaker* tracks (`RetroTvLoreModal.tsx` + `BackroomsRadioEngine.tsx`) with seek bar, persisted music volume, loop toggle, `[R]` HUD Mini-Radio, and 60Hz hum ducking.
+## What it is
 
-## 2. Next Step — Execute Phase 5 After Plan Review ([docs/backrooms-3d-plan.md](./docs/backrooms-3d-plan.md) §2–§5)
-1. **§2.1 Level 0 Native Modular PBR Kit:** Restore `1024×1024` chevron wallpaper + Poly Haven plaster normal/roughness, `InstancedMesh` 3D baseboards, `2.32m` doorway lintels, recessed ceiling troffers, wall outlets/switches.
-2. **§2.2 Mall PA Spatial Audio:** `MALL PA | 3D SPEAKER | WALKMAN` modes (`320–3100Hz` bandpass + `2.2s ConvolverNode` hall reverb for local/file-picked MP3s & 2 built-in CC0 `.ogg` channels `CH 09–10`; ceiling-speaker distance curve for YouTube `CH 01–08`).
-3. **§2.3 Custom Sketchfab `.glb` Slots + `security_camera_01`:** Remove `boombox/`, auto-fetch Poly Haven `security_camera_01`, wire `public/backrooms/models/custom/{bacteria,async_logo,arcade,caveman_cutout}.glb` with sculpted fallbacks & `CC-BY` / `CC BY-NC` credits.
-4. **§2.4 "Motion Detected" CCTV Bacteria Hunt:** 4 pivoting CCTV cameras (`[C]` monitor) flagging `[! MOTION DETECTED !]` → track & flash-log `Bacteria Lifeform` (`3/3`) across 5 blind spots → unlock 1990 A-Sync report.
-5. **Final QA & Merge:** Run `npm run dev` visual/audio QA, commit `feat/backrooms-3d`, and merge to `main`.
+One walk, about two minutes: yellow offices, a corridor and a room that remember wrong, a dark hall, and a small rented room where everything is right. Rule for every change: near the surface is present and wrong, deeper is older and right. No labels, no quests, no monsters.
+
+## Still needed from the owner, before merging to `main`
+
+1. **5-8 photos of friends** in `private/photos/` (git ignores `private/`). Then `node scripts/backrooms/photos.mjs`. Name them `1.jpg`, `2.jpg`... to choose the order: 1 hangs at eye level, 3 is as big as a door, 4 repeats ten times.
+2. **Models from Sketchfab**, saved as `private/models/tv.glb`, `amp.glb`, `bed.glb`. Links are in the design. Until then the television is a free stand-in; the amplifier and the bed are built in code. After adding one: check `turn`, `width` and (for the TV) `screen` in `scripts/backrooms/models.mjs`, bake, add a line to `public/backrooms/ATTRIBUTION.md`.
+3. **A listen and a look.** Nobody has heard the sound yet. Guesses about the room are listed in the design under "Đang đoán".
+
+## Working on it
+
+| To change | Edit | Then run |
+|---|---|---|
+| Layout, light, where things stand | `scripts/backrooms/place.mjs` | `node scripts/backrooms/bake.mjs` (about 5 minutes; `0.3` for a quick look) |
+| Things built in code | `scripts/backrooms/shapes.mjs` | the same |
+| The song | `scripts/backrooms/bolero.mjs` | itself (needs ffmpeg) |
+| Songs on the televisions | `src/backrooms/tracks.ts` | nothing |
+| Surfaces, camera look | `src/backrooms/surfaces.ts`, `shaders.ts` | nothing |
+
+Checks: `npm test`, then `node scripts/backrooms/visit.mjs` (add `--shots some-folder` for pictures). Baking and photos need Python with Pillow. Baked files are committed, so GitHub Actions never bakes; bake at full quality before committing, and not often, because each bake adds about 4 MB to the history.
