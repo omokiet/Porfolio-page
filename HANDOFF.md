@@ -1,29 +1,16 @@
-# Handoff: Backrooms 3D Portfolio Sandbox
+# Handoff: Backrooms 3D Sandbox (`feat/backrooms-3d`)
 
-- **Branch:** `feat/backrooms-3d` (pushed to `origin/feat/backrooms-3d`, ahead of `main`)
-- **Latest Code Commits:** `4008133` (Phase 1–2 + A-Sync arcades), `22a9c99` (HUD volume slider + Phase 3 audio plan)
+- **Branch:** `feat/backrooms-3d` (uncommitted Phase 3–4 changes in working tree — `eslint` & `npm run build` PASS; main bundle `index-*.js` unchanged at `345.91 kB`).
+- **Compacted Plan for Review (~150 lines):** [docs/backrooms-3d-plan.md](./docs/backrooms-3d-plan.md)
+- **Delivered Phases 1–4 Report:** [docs/backrooms-3d-report.md](./docs/backrooms-3d-report.md)
 
-## 1. Current State (Done & Verified)
+## 1. Completed Baseline (Phases 1–4)
+- **3 Playable PBR Levels:** Level 0 (Lobby + `Television_01` CRT Jukebox + Kane Pixels Lore Wall), Level 2 (Pipe Dreams 4-tier pipe racks, `industrial_caged_sconce_a`, `utility_box_02` Breaker), Level 37 (White-cyan porcelain Poolrooms, round columns, vaulted arches, sunken pools, contiguous stairs, `lifebuoy`, 360° kiosk).
+- **8-Track Hybrid Radio & Controls:** 3 *Kane Parsons* + 5 *The Caretaker* tracks (`RetroTvLoreModal.tsx` + `BackroomsRadioEngine.tsx`) with seek bar, persisted music volume, loop toggle, `[R]` HUD Mini-Radio, and 60Hz hum ducking.
 
-- **Main Portfolio Integration (0 KB initial 3D bloat):**
-  - Subtle clickable `[HINT]` in `src/components/Hero.tsx`.
-  - Overscroll anomaly (`0% → 100%` + `[NOCLIP]` button + `IntersectionObserver` preload) in `src/components/NoclipTrigger.tsx` mounted in `src/components/Contact.tsx`.
-  - Glitch transition (`src/components/NoclipTransition.tsx`) & lazy `#backrooms` routing in `src/App.tsx`.
-- **Lazy 3D Backrooms World (`src/backrooms/`, A-Sync / Kane Pixels theme):**
-  - **3 Levels (`src/backrooms/levels.ts`):** `level0` (15×13 Yellow Lobby), `level2` (17×7 Pipe Dreams with 3D overhead pipes & SRE Console), `level37` (13×13 Poolrooms with alcoves, coffered beams, scrolling water caustics, central island + steps, ladder, bobbing lifebuoy).
-  - **3D Arcade Cabinets & Puzzles:** Standing `SNAKE.EXE` (`level0`), `KV31 PONG` + standalone Breaker Sync Station (`level2`), `POOL BREAKOUT` (`level37`), CRT DOS shell (`TerminalGame.tsx`), and 4 collectible VHS tapes (`TapeDrawer.tsx`).
-  - **Audio & Controls:** Procedural Web Audio API (`audio.ts` — `lobby`/`pipes`/`pool` hum, footsteps/water splashes, chimes), `0%–100%` volume slider (`storage.ts` + `BackroomsHUD.tsx`), `[F]` flashlight, `[V]` VHS/A-Sync filter, `[TAB]` dynamic minimap, non-blocking `ESC` pill, click-to-relock pointer on modal close.
-- **Verified Checks:**
-  - Targeted ESLint (`src/App.tsx`, `src/constants/index.ts`, `src/components/Hero.tsx`, `Contact.tsx`, `NoclipTrigger.tsx`, `NoclipTransition.tsx`, `src/backrooms`): **PASS** (0 errors).
-  - `npm run build` (`tsc -b && vite build`): **PASS** (`index-*.js` `345.91 kB`; lazy `BackroomsExperience-*.js` `646.60 kB`).
-  - Collision assertions across `level0`, `level2`, `level37` (spawns, walls, prop colliders, arcades, tapes): **PASS**.
-
-## 2. Pending / Next Tasks
-
-1. **Live Browser QA (`npm run dev`):**
-   - Test visually & interactively (automated Chrome DevTools was blocked because remote debugging `DevToolsActivePort` was off on host).
-   - Check Level 0 / Level 2 / Level 37 brightness, flashlight contrast, `Snake` / `Pong` / `Breakout` playability, volume slider comfort, and `ESC` / Pointer Lock re-entry.
-2. **Optional Phase 3 Asset Upgrade (see `docs/backrooms-3d-plan.md` §10):**
-   - Source and drop CC0 `.webp` PBR textures (`public/backrooms/textures/`), compressed `<1 MB` `.glb` hero props (`public/backrooms/models/` via `GLTFLoader`), and real CC0 `.ogg`/`.mp3` audio loops/SFX (`public/backrooms/audio/`), keeping procedural canvas/Web Audio as fallback.
-3. **Merge to `main`:**
-   - Once visual/audio QA passes, merge `feat/backrooms-3d` into `main` (note: full-repo `npm run lint` still has 4 pre-existing errors in untouched files: `DecryptedText.tsx`, `TextType.tsx`, `Typewriter.tsx`, `LanguageContext.tsx`).
+## 2. Next Step — Execute Phase 5 After Plan Review ([docs/backrooms-3d-plan.md](./docs/backrooms-3d-plan.md) §2–§5)
+1. **§2.1 Level 0 Native Modular PBR Kit:** Restore `1024×1024` chevron wallpaper + Poly Haven plaster normal/roughness, `InstancedMesh` 3D baseboards, `2.32m` doorway lintels, recessed ceiling troffers, wall outlets/switches.
+2. **§2.2 Mall PA Spatial Audio:** `MALL PA | 3D SPEAKER | WALKMAN` modes (`320–3100Hz` bandpass + `2.2s ConvolverNode` hall reverb for local/file-picked MP3s & 2 built-in CC0 `.ogg` channels `CH 09–10`; ceiling-speaker distance curve for YouTube `CH 01–08`).
+3. **§2.3 Custom Sketchfab `.glb` Slots + `security_camera_01`:** Remove `boombox/`, auto-fetch Poly Haven `security_camera_01`, wire `public/backrooms/models/custom/{bacteria,async_logo,arcade,caveman_cutout}.glb` with sculpted fallbacks & `CC-BY` / `CC BY-NC` credits.
+4. **§2.4 "Motion Detected" CCTV Bacteria Hunt:** 4 pivoting CCTV cameras (`[C]` monitor) flagging `[! MOTION DETECTED !]` → track & flash-log `Bacteria Lifeform` (`3/3`) across 5 blind spots → unlock 1990 A-Sync report.
+5. **Final QA & Merge:** Run `npm run dev` visual/audio QA, commit `feat/backrooms-3d`, and merge to `main`.

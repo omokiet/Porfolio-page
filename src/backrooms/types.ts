@@ -23,7 +23,9 @@ export type InteractTarget =
   | { kind: 'sreConsole' }
   | { kind: 'poolPedestal' }
   | { kind: 'breaker' }
-  | { kind: 'arcade'; game: ArcadeGameId };
+  | { kind: 'arcade'; game: ArcadeGameId }
+  | { kind: 'retroTv' }
+  | { kind: 'loreWall' };
 
 export interface MobileInputState {
   moveX: number;

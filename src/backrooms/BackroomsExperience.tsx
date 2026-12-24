@@ -5,11 +5,24 @@ import { getTranslations } from '../constants';
 import { useLanguage } from '../context/LanguageContext';
 import { BackroomsAudio } from './audio';
 import BackroomsHUD from './BackroomsHUD';
+import BackroomsRadioEngine, {
+  type BackroomsRadioHandle,
+  type PlaybackSourceMode,
+} from './BackroomsRadioEngine';
 import { BackroomsScene } from './BackroomsScene';
 import InspectModal from './InspectModal';
+import RetroTvLoreModal from './RetroTvLoreModal';
 import TapeDrawer from './TapeDrawer';
 import { LEVELS, PROJECT_ANCHORS } from './levels';
-import { readAudioVolume, readCollectedTapes, writeAudioVolume, writeCollectedTapes } from './storage';
+import { BACKROOMS_MUSIC_TRACKS, ENABLE_RETRO_RADIO } from './musicTracks';
+import {
+  readAudioVolume,
+  readCollectedTapes,
+  readMusicVolume,
+  writeAudioVolume,
+  writeCollectedTapes,
+  writeMusicVolume,
+} from './storage';
 import type { CamcorderMode, InteractTarget, LevelId, MobileInputState, PlayerPose } from './types';
 
 interface BackroomsExperienceProps {
@@ -28,12 +41,23 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<BackroomsScene | null>(null);
   const audioRef = useRef<BackroomsAudio | null>(null);
+  const radioRef = useRef<BackroomsRadioHandle | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const [currentLevel, setCurrentLevel] = useState<LevelId>('level0');
   const [pointerLocked, setPointerLocked] = useState(false);
   const [hoverTarget, setHoverTarget] = useState<InteractTarget | null>(null);
   const [activeTarget, setActiveTarget] = useState<InteractTarget | null>(null);
+  const [tvLoreTab, setTvLoreTab] = useState<'tv' | 'lore' | null>(null);
+  const [musicTrackIndex, setMusicTrackIndex] = useState(0);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [loopOne, setLoopOne] = useState(false);
+  const [musicVolume, setMusicVolume] = useState(() => readMusicVolume());
+  const [musicMuted, setMusicMuted] = useState(() => readMusicVolume() <= 0.001);
+  const [musicTimeSec, setMusicTimeSec] = useState(0);
+  const [musicDurationSec, setMusicDurationSec] = useState(0);
+  const [musicSourceMode, setMusicSourceMode] = useState<PlaybackSourceMode>('youtube');
+  const [ytDockRect, setYtDockRect] = useState<DOMRect | null>(null);
   const [tapesOpen, setTapesOpen] = useState(false);
   const [volume, setVolume] = useState(() => readAudioVolume());
   const [muted, setMuted] = useState(() => readAudioVolume() <= 0.001);
@@ -121,6 +145,68 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     setShowMinimap((prev) => !prev);
   }, []);
 
+  const handleToggleRadio = useCallback(() => {
+    if (!ENABLE_RETRO_RADIO) return;
+    audioRef.current?.start();
+    audioRef.current?.resume();
+    setMusicPlaying((prev) => !prev);
+  }, []);
+
+  const handlePrevTrack = useCallback(() => {
+    audioRef.current?.start();
+    audioRef.current?.resume();
+    audioRef.current?.playStaticBlip();
+    setMusicTrackIndex(
+      (prev) => (prev - 1 + BACKROOMS_MUSIC_TRACKS.length) % BACKROOMS_MUSIC_TRACKS.length
+    );
+    setMusicPlaying(true);
+  }, []);
+
+  const handleNextTrack = useCallback(() => {
+    audioRef.current?.start();
+    audioRef.current?.resume();
+    audioRef.current?.playStaticBlip();
+    setMusicTrackIndex((prev) => (prev + 1) % BACKROOMS_MUSIC_TRACKS.length);
+    setMusicPlaying(true);
+  }, []);
+
+  const handleSelectTrack = useCallback((idx: number) => {
+    audioRef.current?.start();
+    audioRef.current?.resume();
+    audioRef.current?.playStaticBlip();
+    setMusicTrackIndex(idx);
+    setMusicTimeSec(0);
+    setMusicPlaying(true);
+  }, []);
+
+  const handleChangeMusicVolume = useCallback((nextVol: number) => {
+    const clamped = Math.max(0, Math.min(1, nextVol));
+    setMusicVolume(clamped);
+    setMusicMuted(clamped <= 0.001);
+    writeMusicVolume(clamped);
+  }, []);
+
+  const handleToggleMusicMute = useCallback(() => {
+    setMusicMuted((prev) => {
+      const next = !prev;
+      if (!next && musicVolume <= 0.001) {
+        setMusicVolume(0.65);
+        writeMusicVolume(0.65);
+      }
+      return next;
+    });
+  }, [musicVolume]);
+
+  const handleSeekMusic = useCallback((sec: number) => {
+    setMusicTimeSec(sec);
+    radioRef.current?.seekTo(sec);
+  }, []);
+
+  const handleRadioTimeUpdate = useCallback((cur: number, dur: number) => {
+    setMusicTimeSec(cur);
+    setMusicDurationSec(dur);
+  }, []);
+
   const handleBreakerSolved = useCallback(() => {
     setLightsStabilized(true);
     sceneRef.current?.setLightsStabilized(true);
@@ -164,6 +250,10 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
             }
             const key = targetKey(target);
             setDiscoveredKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
+            if (target.kind === 'retroTv' || target.kind === 'loreWall') {
+              setTvLoreTab(target.kind === 'loreWall' ? 'lore' : 'tv');
+              return;
+            }
             setActiveTarget(target);
           },
           onPointerLockChange: (locked) => setPointerLocked(locked),
@@ -172,6 +262,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
           onToggleFlashlight: (enabled) => setFlashlightOn(enabled),
           onToggleCamcorderMode: handleToggleCamcorderMode,
           onToggleMinimap: handleToggleMinimap,
+          onToggleRadio: handleToggleRadio,
           onPoseChange: (pose) => setPlayerPose(pose),
           onContextLost: () => setWebglError(true),
         },
@@ -215,9 +306,26 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     }
   }, []);
 
+  const handleCloseTvLore = useCallback((relockPointer: boolean) => {
+    setTvLoreTab(null);
+    if (relockPointer) {
+      sceneRef.current?.setPaused(false);
+      sceneRef.current?.requestPointerLock();
+    }
+  }, []);
+
   useEffect(() => {
-    sceneRef.current?.setPaused(activeTarget !== null || tapesOpen);
-  }, [activeTarget, tapesOpen]);
+    sceneRef.current?.setPaused(activeTarget !== null || tapesOpen || tvLoreTab !== null);
+  }, [activeTarget, tapesOpen, tvLoreTab]);
+
+  useEffect(() => {
+    const track = BACKROOMS_MUSIC_TRACKS[musicTrackIndex] ?? BACKROOMS_MUSIC_TRACKS[0];
+    sceneRef.current?.setMusicDisplay(track.channel, track.title, track.artist, musicPlaying);
+    audioRef.current?.setMusicDucking(musicPlaying);
+    audioRef.current?.setTapeSynth(
+      musicPlaying && musicSourceMode === 'synth' ? musicTrackIndex : null
+    );
+  }, [musicTrackIndex, musicPlaying, musicSourceMode]);
 
   const handleMobileInputChange = useCallback((next: MobileInputState) => {
     sceneRef.current?.setMobileInput(next);
@@ -245,11 +353,27 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     );
   }
 
-  const hasModalOpen = activeTarget !== null || tapesOpen;
+  const hasModalOpen = activeTarget !== null || tapesOpen || tvLoreTab !== null;
 
   return (
     <div className="fixed inset-0 bg-[#1c170b] overflow-hidden">
       <div ref={containerRef} className="w-full h-full cursor-crosshair" />
+
+      {ENABLE_RETRO_RADIO && (
+        <BackroomsRadioEngine
+          ref={radioRef}
+          trackIndex={musicTrackIndex}
+          isPlaying={musicPlaying}
+          loopOne={loopOne}
+          musicVolume={musicVolume}
+          musicMuted={musicMuted || muted}
+          dockRect={tvLoreTab === 'tv' ? ytDockRect : null}
+          onSourceModeChange={setMusicSourceMode}
+          onPlayingSync={setMusicPlaying}
+          onTimeUpdate={handleRadioTimeUpdate}
+          onNextTrack={handleNextTrack}
+        />
+      )}
 
       <div
         className="fixed inset-0 pointer-events-none z-10"
@@ -283,10 +407,21 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         deadEndActive={deadEndActive}
         playerPose={playerPose}
         discoveredCount={discoveredKeys.length}
-        totalTargets={PROJECT_ANCHORS.length + 6}
+        totalTargets={PROJECT_ANCHORS.length + 8}
         collectedTapes={collectedTapes}
         toastMsg={toastMsg}
         hoverTarget={hoverTarget}
+        musicTrackIndex={musicTrackIndex}
+        musicPlaying={musicPlaying}
+        musicVolume={musicVolume}
+        musicMuted={musicMuted || muted}
+        onToggleRadioPlay={handleToggleRadio}
+        onPrevTrack={handlePrevTrack}
+        onNextTrack={handleNextTrack}
+        onChangeMusicVolume={handleChangeMusicVolume}
+        onOpenRetroTv={() => {
+          if (ENABLE_RETRO_RADIO) setTvLoreTab('tv');
+        }}
         onSelectLevel={handleWarpLevel}
         onOpenTapes={() => setTapesOpen(true)}
         onToggleMute={handleToggleMute}
@@ -319,6 +454,31 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
 
       {tapesOpen && (
         <TapeDrawer collectedTapes={collectedTapes} onClose={handleCloseTapes} />
+      )}
+
+      {tvLoreTab !== null && (
+        <RetroTvLoreModal
+          activeTab={tvLoreTab}
+          trackIndex={musicTrackIndex}
+          isPlaying={musicPlaying}
+          loopOne={loopOne}
+          musicVolume={musicVolume}
+          musicMuted={musicMuted || muted}
+          currentTimeSec={musicTimeSec}
+          durationSec={musicDurationSec}
+          sourceMode={musicSourceMode}
+          onSelectTrack={handleSelectTrack}
+          onTogglePlay={handleToggleRadio}
+          onToggleLoop={() => setLoopOne((p) => !p)}
+          onChangeMusicVolume={handleChangeMusicVolume}
+          onToggleMusicMute={handleToggleMusicMute}
+          onSeek={handleSeekMusic}
+          onPrevTrack={handlePrevTrack}
+          onNextTrack={handleNextTrack}
+          onSwitchTab={(t) => setTvLoreTab(t)}
+          onDockRectChange={setYtDockRect}
+          onClose={handleCloseTvLore}
+        />
       )}
     </div>
   );

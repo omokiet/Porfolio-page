@@ -9,6 +9,11 @@ import {
   Flashlight,
   LogOut,
   Map as MapIcon,
+  Pause,
+  Play,
+  Radio,
+  SkipBack,
+  SkipForward,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -21,6 +26,7 @@ import {
   LEVELS,
   PROJECT_ANCHORS,
 } from './levels';
+import { BACKROOMS_MUSIC_TRACKS, ENABLE_RETRO_RADIO } from './musicTracks';
 import type { CamcorderMode, InteractTarget, LevelId, MobileInputState, PlayerPose } from './types';
 
 interface BackroomsHUDProps {
@@ -40,6 +46,15 @@ interface BackroomsHUDProps {
   collectedTapes: readonly string[];
   toastMsg: string | null;
   hoverTarget: InteractTarget | null;
+  musicTrackIndex: number;
+  musicPlaying: boolean;
+  musicVolume: number;
+  musicMuted: boolean;
+  onToggleRadioPlay: () => void;
+  onPrevTrack: () => void;
+  onNextTrack: () => void;
+  onChangeMusicVolume: (vol: number) => void;
+  onOpenRetroTv: () => void;
   onSelectLevel: (level: LevelId) => void;
   onOpenTapes: () => void;
   onToggleMute: () => void;
@@ -70,6 +85,15 @@ export default function BackroomsHUD({
   collectedTapes,
   toastMsg,
   hoverTarget,
+  musicTrackIndex,
+  musicPlaying,
+  musicVolume,
+  musicMuted,
+  onToggleRadioPlay,
+  onPrevTrack,
+  onNextTrack,
+  onChangeMusicVolume,
+  onOpenRetroTv,
   onSelectLevel,
   onOpenTapes,
   onToggleMute,
@@ -124,6 +148,10 @@ export default function BackroomsHUD({
       hoverLabel = BACKROOMS.arcadeZones[hoverTarget.game];
     } else if (hoverTarget.kind === 'breaker') {
       hoverLabel = BACKROOMS.breakerZoneTitle;
+    } else if (hoverTarget.kind === 'retroTv') {
+      hoverLabel = BACKROOMS.retroTvTitle;
+    } else if (hoverTarget.kind === 'loreWall') {
+      hoverLabel = BACKROOMS.loreWallTitle;
     } else {
       hoverLabel = BACKROOMS.zones[hoverTarget.kind];
     }
@@ -222,7 +250,7 @@ export default function BackroomsHUD({
           >
             <Camera size={13} />
             <span className="hidden md:inline">
-              {camcorderMode === 'vhs' ? BACKROOMS.camVhs : BACKROOMS.camAsync}
+              {BACKROOMS.camModes[currentLevel][camcorderMode]}
             </span>
           </button>
 
@@ -338,6 +366,8 @@ export default function BackroomsHUD({
               [
                 { id: 'A', pos: LANDMARK_POSITIONS.aboutDesk, color: 'text-[#D4B450]' },
                 { id: 'K', pos: LANDMARK_POSITIONS.skillsRack, color: 'text-[#4AF626]' },
+                { id: 'T', pos: LANDMARK_POSITIONS.retroTv, color: 'text-[#3DF5C8]' },
+                { id: 'L', pos: LANDMARK_POSITIONS.loreWall, color: 'text-[#FFB000]' },
                 { id: 'C', pos: LANDMARK_POSITIONS.certificatesBoard, color: 'text-[#EAEAEA]' },
                 { id: 'X', pos: LANDMARK_POSITIONS.exitDoor, color: 'text-[#4AF626]' },
               ].map((m) => (
@@ -383,6 +413,15 @@ export default function BackroomsHUD({
                   }}
                 >
                   A
+                </span>
+                <span
+                  className="absolute text-[9px] font-bold leading-none -translate-x-1/2 -translate-y-1/2 text-[#FFB000]"
+                  style={{
+                    left: `${(LEVEL37_LANDMARKS.poolRadio.x / worldW) * 100}%`,
+                    top: `${(LEVEL37_LANDMARKS.poolRadio.z / worldD) * 100}%`,
+                  }}
+                >
+                  R
                 </span>
                 <span
                   className="absolute text-[9px] font-bold leading-none -translate-x-1/2 -translate-y-1/2 text-[#4AF626]"
@@ -544,8 +583,62 @@ export default function BackroomsHUD({
             )}
           </>
         ) : (
-          <div className="bg-black/60 border border-[#D4B450]/30 px-3 py-1.5 text-[11px] text-[#CFCFCF]">
-            {isTouchDevice ? BACKROOMS.mobileHint : BACKROOMS.controlsHint}
+          <div className="flex flex-col gap-1.5 items-start">
+            {ENABLE_RETRO_RADIO && !hasModalOpen && (
+              <div
+                className={`pointer-events-auto flex items-center gap-2 bg-black/75 border ${accentBorder} px-2.5 py-1 text-[11px]`}
+              >
+                <Radio
+                  size={12}
+                  className={musicPlaying ? 'text-[#4AF626] animate-pulse' : 'text-[#8E8E8E]'}
+                />
+                <button
+                  type="button"
+                  onClick={onOpenRetroTv}
+                  className="text-[#EAEAEA] hover:text-[#4AF626] max-w-[180px] sm:max-w-[230px] truncate text-left cursor-pointer"
+                >
+                  {BACKROOMS_MUSIC_TRACKS[musicTrackIndex]?.channel} ·{' '}
+                  {BACKROOMS_MUSIC_TRACKS[musicTrackIndex]?.title}
+                </button>
+                <button
+                  type="button"
+                  onClick={onPrevTrack}
+                  aria-label="Previous track"
+                  className="text-[#A8A8A8] hover:text-[#EAEAEA] cursor-pointer"
+                >
+                  <SkipBack size={12} />
+                </button>
+                <button
+                  type="button"
+                  onClick={onToggleRadioPlay}
+                  aria-label="Toggle music"
+                  className="text-[#4AF626] hover:text-white cursor-pointer"
+                >
+                  {musicPlaying ? <Pause size={12} /> : <Play size={12} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={onNextTrack}
+                  aria-label="Next track"
+                  className="text-[#A8A8A8] hover:text-[#EAEAEA] cursor-pointer"
+                >
+                  <SkipForward size={12} />
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={musicMuted ? 0 : Math.round(musicVolume * 100)}
+                  onChange={(e) => onChangeMusicVolume(Number(e.target.value) / 100)}
+                  aria-label="Music volume"
+                  className="w-12 accent-[#D4B450] cursor-pointer h-1 hidden sm:block"
+                />
+                <span className="text-[9px] text-[#8E8E8E] hidden md:inline">[R]</span>
+              </div>
+            )}
+            <div className="bg-black/60 border border-[#D4B450]/30 px-3 py-1.5 text-[11px] text-[#CFCFCF]">
+              {isTouchDevice ? BACKROOMS.mobileHint : BACKROOMS.controlsHint}
+            </div>
           </div>
         )}
       </div>

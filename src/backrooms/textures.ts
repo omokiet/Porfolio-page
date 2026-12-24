@@ -493,6 +493,89 @@ export function createTerminalPlaqueTexture(
   return tex;
 }
 
+export function drawRetroTvScreen(
+  canvas: HTMLCanvasElement,
+  channel: string,
+  title: string,
+  artist: string,
+  isPlaying: boolean
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.fillStyle = '#07100c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = isPlaying ? 'rgba(74, 246, 38, 0.08)' : 'rgba(255, 176, 0, 0.07)';
+  for (let y = 0; y < canvas.height; y += 6) {
+    ctx.fillRect(0, y, canvas.width, 2);
+  }
+
+  ctx.strokeStyle = isPlaying ? '#4AF626' : '#FFB000';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+  ctx.fillStyle = isPlaying ? '#4AF626' : '#FFB000';
+  ctx.font = 'bold 20px monospace';
+  ctx.fillText(`${channel} // ${isPlaying ? 'PLAYING' : 'STANDBY'}`, 24, 44);
+
+  ctx.fillStyle = '#EAEAEA';
+  ctx.font = 'bold 24px monospace';
+  ctx.fillText(title.slice(0, 26), 24, 96);
+
+  ctx.fillStyle = '#D4B450';
+  ctx.font = '18px monospace';
+  ctx.fillText(artist.slice(0, 32), 24, 130);
+
+  const barCount = 18;
+  for (let i = 0; i < barCount; i++) {
+    const h = isPlaying ? 14 + ((i * 19 + 11) % 34) : 6;
+    ctx.fillStyle = isPlaying ? '#4AF626' : '#5e4b22';
+    ctx.fillRect(24 + i * 24, 204 - h, 14, h);
+  }
+
+  ctx.fillStyle = '#9ea69c';
+  ctx.font = '15px monospace';
+  ctx.fillText('[E / CLICK] TUNE RETRO CRT TV', 24, 232);
+}
+
+export function createRetroTvScreenTexture(): {
+  canvas: HTMLCanvasElement;
+  texture: THREE.CanvasTexture;
+} {
+  const [canvas] = makeCanvas(512, 256);
+  drawRetroTvScreen(canvas, 'CH 01', 'HANDPRINT', 'Kane Parsons', false);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return { canvas, texture };
+}
+
+export function applyBoxWorldUvs(geo: THREE.BoxGeometry, metersPerRepeat: number): THREE.BoxGeometry {
+  const pos = geo.getAttribute('position');
+  const norm = geo.getAttribute('normal');
+  const uv = geo.getAttribute('uv');
+  if (!pos || !norm || !uv) return geo;
+
+  const inv = 1 / Math.max(0.05, metersPerRepeat);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const nx = Math.abs(norm.getX(i));
+    const ny = Math.abs(norm.getY(i));
+    if (ny > 0.5) {
+      uv.setXY(i, x * inv, z * inv);
+    } else if (nx > 0.5) {
+      uv.setXY(i, z * inv, y * inv);
+    } else {
+      uv.setXY(i, x * inv, y * inv);
+    }
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
 export function createBackroomsTextures(): TextureBundle {
   const tracked: THREE.Texture[] = [];
 
@@ -504,8 +587,8 @@ export function createBackroomsTextures(): TextureBundle {
   const ceilingBump = configureRepeatTexture(drawCeilingBumpCanvas(), 18, 15, false);
   const concrete = configureRepeatTexture(drawConcreteCanvas(), 2, 2, true);
   const concreteBump = configureRepeatTexture(drawConcreteBumpCanvas(), 2, 2, false);
-  const poolTile = configureRepeatTexture(drawPoolTileCanvas(), 2, 2, true);
-  const poolTileBump = configureRepeatTexture(drawPoolTileBumpCanvas(), 2, 2, false);
+  const poolTile = configureRepeatTexture(drawPoolTileCanvas(), 1, 1, true);
+  const poolTileBump = configureRepeatTexture(drawPoolTileBumpCanvas(), 1, 1, false);
   const waterCaustics = configureRepeatTexture(drawWaterCausticsCanvas(), 6, 6, true);
   const fluorescent = configureRepeatTexture(drawFluorescentCanvas(), 1, 1, true);
   const exitSign = configureRepeatTexture(drawExitSignCanvas(), 1, 1, true);

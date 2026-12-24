@@ -95,9 +95,19 @@ export const LANDMARK_POSITIONS = {
     yaw: -Math.PI / 2,
   },
   skillsRack: {
-    x: 1.38 * L0_TILE,
+    x: 1.14 * L0_TILE,
     z: 7.5 * L0_TILE,
     yaw: Math.PI / 2,
+  },
+  retroTv: {
+    x: 1.36 * L0_TILE,
+    z: 10.45 * L0_TILE,
+    yaw: Math.PI / 2,
+  },
+  loreWall: {
+    x: 4.3 * L0_TILE,
+    z: 10.0 * L0_TILE + 0.08,
+    yaw: 0,
   },
   certificatesBoard: {
     x: 3.0 * L0_TILE,
@@ -129,6 +139,12 @@ export const PROP_COLLIDERS: readonly BoxCollider[] = [
     maxX: 8.8 * L0_TILE + 0.48,
     minZ: 6.5 * L0_TILE - 0.48,
     maxZ: 6.5 * L0_TILE + 0.48,
+  },
+  {
+    minX: LANDMARK_POSITIONS.retroTv.x - 0.36,
+    maxX: LANDMARK_POSITIONS.retroTv.x + 0.36,
+    minZ: LANDMARK_POSITIONS.retroTv.z - 0.44,
+    maxZ: LANDMARK_POSITIONS.retroTv.z + 0.44,
   },
 ];
 
@@ -170,7 +186,11 @@ export const LEVEL2_LANDMARKS = {
 };
 
 const L37_TILE = 3.2;
-const L37_HEIGHT = 3.9;
+const L37_HEIGHT = 4.5;
+export const L37_WALKWAY_HEIGHT = 0.34;
+export const L37_BASIN_FLOOR_Y = -0.12;
+export const L37_WATER_Y = 0.18;
+
 const LEVEL37_GRID: readonly string[] = [
   '#############',
   '#...#...#...#',
@@ -192,6 +212,11 @@ export const LEVEL37_LANDMARKS = {
     x: 6.5 * L37_TILE,
     z: 6.5 * L37_TILE,
     yaw: -Math.PI / 2,
+  },
+  poolRadio: {
+    x: 6.5 * L37_TILE - 0.95,
+    z: 6.5 * L37_TILE + 0.95,
+    yaw: -Math.PI / 4,
   },
   exitDoor: {
     x: 12 * L37_TILE - 0.07,
@@ -366,6 +391,45 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
 export function getTileInLevel(level: LevelDefinition, col: number, row: number): string {
   if (row < 0 || row >= level.rows || col < 0 || col >= level.cols) return '#';
   return level.grid[row][col];
+}
+
+export function isTileWalkableInLevel(level: LevelDefinition, col: number, row: number): boolean {
+  const tile = getTileInLevel(level, col, row);
+  return tile !== '#' && tile !== 'P';
+}
+
+/**
+ * Level 37 sunken pool basins occupy the four interior quadrants around the dry
+ * cross-causeways and perimeter promenade. Returns the floor elevation and whether
+ * the player's footsteps hit shallow water.
+ */
+export function getLevel37FloorInfo(x: number, z: number): { floorY: number; inWater: boolean } {
+  const t = L37_TILE;
+  const colF = x / t;
+  const rowF = z / t;
+
+  // NW staircase descending West from N-S dry bridge (x: 5.55*t -> 5.55*t - 1.14)
+  if (z >= 4.15 * t && z <= 4.95 * t && x <= 5.55 * t && x >= 5.55 * t - 1.14) {
+    const ratio = (5.55 * t - x) / 1.14;
+    const floorY = L37_WALKWAY_HEIGHT + (L37_BASIN_FLOOR_Y - L37_WALKWAY_HEIGHT) * ratio;
+    return { floorY, inWater: floorY < L37_WATER_Y - 0.04 };
+  }
+
+  // SE staircase descending East from N-S dry bridge (x: 7.45*t -> 7.45*t + 1.14)
+  if (z >= 8.05 * t && z <= 8.85 * t && x >= 7.45 * t && x <= 7.45 * t + 1.14) {
+    const ratio = (x - 7.45 * t) / 1.14;
+    const floorY = L37_WALKWAY_HEIGHT + (L37_BASIN_FLOOR_Y - L37_WALKWAY_HEIGHT) * ratio;
+    return { floorY, inWater: floorY < L37_WATER_Y - 0.04 };
+  }
+
+  const inInnerHall = colF > 3.58 && colF < 9.42 && rowF > 3.58 && rowF < 9.42;
+  const onCrossCauseway =
+    (colF >= 5.55 && colF <= 7.45) || (rowF >= 5.55 && rowF <= 7.45);
+
+  if (inInnerHall && !onCrossCauseway) {
+    return { floorY: L37_BASIN_FLOOR_Y, inWater: true };
+  }
+  return { floorY: L37_WALKWAY_HEIGHT, inWater: false };
 }
 
 export function isDeadEndInLevel(level: LevelDefinition, x: number, z: number): boolean {
