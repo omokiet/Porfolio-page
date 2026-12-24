@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { collide, depthAt, yearAt, zoneAt } from '../../src/backrooms/walk.ts';
-import { frames, marbles, route, solids, spawn, trail, uses, years, zones } from './place.mjs';
+import { frames, marbles, panels, route, solids, spawn, trail, uses, years, zones } from './place.mjs';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const inside = (p, pad = 0) => solids.some(([x0, x1, z0, z1]) => p.x > x0 - pad && p.x < x1 + pad && p.z > z0 - pad && p.z < z1 + pad);
@@ -89,5 +89,14 @@ test('every usable thing can be reached', () => {
       ok = Math.hypot(p.x - x, p.z - z) < 1e-6 && zoneAt(x, z, zones) !== null;
     }
     assert.ok(ok, `${u.id} cannot be reached`);
+  }
+});
+
+test('a wall may cut a lamp in two, but leaves no sliver of it', () => {
+  for (const { x, z } of panels) for (const [x0, x1, z0, z1] of solids) {
+    const lamp = [x - 0.3, x + 0.3, z - 0.6, z + 0.6];
+    if (x0 >= lamp[1] || x1 <= lamp[0] || z0 >= lamp[3] || z1 <= lamp[2]) continue;
+    const left = x1 - x0 < z1 - z0 ? [x0 - lamp[0], lamp[1] - x1] : [z0 - lamp[2], lamp[3] - z1];
+    for (const k of left) assert.ok(k <= 0.001 || k >= 0.2, `${(k * 100).toFixed(0)} cm of the lamp at ${x}, ${z} sticks out of a wall`);
   }
 });

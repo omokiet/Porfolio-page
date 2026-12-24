@@ -204,7 +204,10 @@ function panel(x, z, level, y = H) {
 }
 // Dead panels are chosen by hand so the light thins out toward the corridor.
 const dead = new Set(['0,0', '1,4', '2,2', '3,0', '3,5', '4,3', '5,1', '5,4', '5,5', '6,0', '6,2', '6,5', '7,1', '7,4', '7,5', '2,5']);
-for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) panel(1.5 + i * 3, 1.8 + j * 3, dead.has(`${i},${j}`) ? 0 : 1);
+for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) {
+  const aside = i === 1 && j === 3 ? 0.6 : 0; // or a wall leaves a sliver of this one in the first thing a visitor sees
+  panel(1.5 + i * 3, 1.8 + j * 3 - aside, dead.has(`${i},${j}`) ? 0 : 1);
+}
 for (const [x, z, k] of [[26.7, 9, 0], [30.3, 9, 0.55], [35.1, 4.8, 0.9], [38.7, 4.8, 1], [42.9, 4.8, 0.7], [35.1, 10.8, 0], [38.7, 10.8, 0.8], [42.9, 10.8, 0.9]]) panel(x, z, k);
 for (const [x, z, k] of [[27.3, 46.8, 0.5], [57.3, 27, 0.4], [33.3, 28.8, 0.26], [51.3, 19.2, 0.22], [45.3, 48, 0.35], [28.5, 17.4, 0.1], [58.5, 48, 0.3]]) panel(x, z, k, HALL_H);
 
@@ -242,7 +245,7 @@ solid(40.3, 40.76, 29.1, 29.75);
 put({ slot: 'bed' }, [37.5, 0.34, 2.06], [0, 17 * deg, 0]);
 put({ shape: 'ladder' }, [34.7, 0, 4.7], [0, 0, 0], { args: [3.3, 0.8] });
 for (let i = 0; i < 3; i++) for (let j = 0; j < 11; j++) {
-  put({ slot: 'amp' }, [43.36 + i * 0.72, j * 0.245, 2.42 + ((i * 7 + j * 5) % 4) * 0.05], [0, (((i * 5 + j * 3) % 5) - 2) * 2.2 * deg, 0], { scale: 1.62 });
+  put({ slot: 'amp', rough: true }, [43.36 + i * 0.72, j * 0.245, 2.42 + ((i * 7 + j * 5) % 4) * 0.05], [0, (((i * 5 + j * 3) % 5) - 2) * 2.2 * deg, 0], { scale: 1.62 });
 }
 screens.push({ id: 'lost', thing: put({ slot: 'tv' }, [36.3, -0.02, 12.1], [0, 146 * deg, 0]) });
 put({ shape: 'speaker' }, [33.9, 2.42, 13.8], [0, 160 * deg, 0], { scale: 1.9 });
