@@ -1,6 +1,6 @@
 # Backrooms: nơi này đang cố nhớ
 
-Bản thiết kế, 25/12/2026. Nhánh `feat/backrooms-3d`. Trạng thái: chờ duyệt.
+Bản thiết kế, 25/12/2026. Nhánh `feat/backrooms-3d`. Trạng thái: đã duyệt.
 Chuẩn về hình ảnh: bản nháp 1.
 
 ## Ý tưởng
@@ -17,8 +17,8 @@ Một đường liền, đi bộ khoảng 2 phút. Dữ liệu tải hết một
 |---|---|---|---|
 | 1. Văn phòng vàng | Ảnh bạn bè đại học dán trên giấy dán tường. Người trong ảnh nguyên vẹn, chỉ cách treo là sai: sát trần, lặp mười lần dọc tường, to bằng cánh cửa. Viên bi đầu tiên trên thảm. | Đèn ù, bước chân, tiếng nhạc rất xa và méo | 2026, lùi dần tới 2023 |
 | 2. Hành lang và căn phòng nhớ sai | Khung ảnh trống, bên trong chỉ có giấy dán tường. Giường xếp dính vào tường, thang đâm vào trần kín, âm ly chồng kín một góc, tivi nằm dưới sàn, một viên bi cao 1,6 m. | Nhạc gần hơn, vẫn chậm và nhòe | Lùi nhanh |
-| 3. Đại sảnh tối | Trần cao 8 m, cột mờ trong bóng tối. Ở giữa là căn trọ sáng đèn, ánh sáng qua song cửa hắt ra thảm. | Nhạc bắt đầu nhận ra được | Tới năm của căn trọ |
-| 4. Căn trọ | Mọi thứ nằm đúng chỗ, đúng cỡ, sạch sẽ. | Nhạc rõ, phát từ bộ âm ly | Đứng yên, 5 giờ 30 sáng |
+| 3. Đại sảnh tối | Trần cao 8 m, cột mờ trong bóng tối. Ở giữa là căn trọ sáng đèn, ánh sáng qua song cửa hắt ra thảm. | Nhạc bắt đầu nhận ra được | 2012 tới 2010 |
+| 4. Căn trọ | Mọi thứ nằm đúng chỗ, đúng cỡ, sạch sẽ. | Nhạc rõ, phát từ bộ âm ly | Đứng yên ở 2007, 5 giờ 30 sáng |
 
 **Dẫn đường bằng bi.** Vài viên bi lăn lạc trên thảm, đứng ở viên này thấy được viên kế tiếp. Không mũi tên, không bản đồ. Bi ở khu 1 to cỡ quả cam vì bị nhớ sai kích thước, tới căn trọ mới đúng cỡ thật.
 
@@ -42,19 +42,19 @@ Một đường liền, đi bộ khoảng 2 phút. Dữ liệu tải hết một
    └───────────────────┴────────┘
 ```
 
-Trong lòng khoảng 3,2 × 4,6 m, trần 3,6 m, sàn gác ở 2,05 m. Không có mái: nhìn lên là bóng tối của đại sảnh. Khách nhìn thấy gác nhưng không leo lên được, WC khép cửa.
+Trong lòng khoảng 3,6 × 4,6 m, trần 3,6 m, sàn gác ở 2,05 m. Không có mái: nhìn lên là bóng tối của đại sảnh. Khách nhìn thấy gác nhưng không leo lên được, WC khép cửa.
 
 Đã xác nhận: gác, thang bên trái cạnh âm ly, tivi cũ, bộ âm ly, giường xếp đối diện, lối đi ngắn cạnh tivi vào WC, cửa ở phía giường, hộp bi.
 
 Đang đoán, dùng tạm cho tới khi được sửa: gác phủ nửa phía tivi, tường vôi xanh nhạt với chân tường sơn đậm, sàn gạch bông, đèn tuýp, cửa sắt hai cánh có song ở nửa trên (một cánh mở, một cánh khép để hắt bóng song ra thảm), hộp bi mở nắp dưới sàn cạnh giường, không có quạt.
 
-Ánh sáng: trời vừa hửng, ánh xanh lọt qua ô thoáng trên cửa WC ra lối đi, trong phòng bật đèn tuýp. Nhạc đã mở sẵn, như có người trong nhà vừa bật.
+Ánh sáng: trời vừa hửng, ánh xanh lọt qua mảng gạch bông gió ở cuối lối đi, trong phòng bật đèn tuýp. Nhạc đã mở sẵn, như có người trong nhà vừa bật.
 
 ## Nhạc
 
 - **Trên đường đi:** một đoạn bolero không lời khoảng 60–75 giây, giai điệu tự viết, tạo bằng script. Chỉ một file. Trang web tự làm nó chậm, đục, vang và lẫn tiếng xước theo độ sâu, vào căn trọ thì về nguyên bản.
 - **Tivi khu 2:** YouTube, 8 bài Kane Parsons và The Caretaker đang có.
-- **Tivi căn trọ:** YouTube, "Những đồi hoa sim" và "24 giờ phép".
+- **Tivi căn trọ:** YouTube, "Những đồi hoa sim" (Phương Dung, kênh chính thức của Asia) và "24 giờ phép" (Hương Lan, hãng Làng Văn).
 
 Các bản thu này đều có bản quyền nên không đặt file nào lên repo. Trình phát YouTube chỉ tải sau khi khách bấm vào tivi, hiện ngay trên mặt tivi khi máy quay tiến lại gần, và dừng hẳn khi khách bấm E lần nữa, bấm Esc hoặc bước đi. Rộng ít nhất 480 × 270 trên máy tính; trên điện thoại thì hết chiều ngang màn hình, không dưới 200 × 200. Không bao giờ phát khi bị ẩn. Lúc tivi đang phát thì đoạn bolero im. Nếu YouTube bị chặn thì tivi vẫn chỉ nhiễu hạt.
 
@@ -115,10 +115,11 @@ Hỏng, dù chạy đúng, nếu: nó giống phòng trưng bày có dán nhãn,
 
 Chưa có thì vẫn dựng được với đồ thế chỗ và phỏng đoán ở trên, nhưng chưa gộp vào `main`.
 
-1. Năm ở căn trọ.
-2. Ba model tải về, bỏ vào `private/models/` (cũng nằm trong `.gitignore`; script nén rồi mới đưa vào `public/`).
-3. 5–8 tấm ảnh.
-4. Sửa phần "đang đoán" của căn trọ. Hộp bi là hộp gì, trọ có quạt không, hai bài hát nghe bản của ca sĩ nào.
+1. Ba model tải về, bỏ vào `private/models/` (cũng nằm trong `.gitignore`; script nén rồi mới đưa vào `public/`).
+2. 5–8 tấm ảnh.
+3. Sửa phần "đang đoán" của căn trọ, nếu có chỗ sai.
+
+Đã có: căn trọ vào khoảng 2005–2010 (màn hình dừng ở 2007), hộp bi là hộp đựng bi bình thường, ca sĩ do người dựng chọn.
 
 ## Người dựng tự quyết
 
