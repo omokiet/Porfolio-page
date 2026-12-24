@@ -71,7 +71,11 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         scene = new MemoryScene(canvas, place, {
           aim: setAim,
           use: (id) => {
-            if (id === 'bed') return;
+            if (id === 'bed') {
+              sound.fadeOut(calm ? 0.6 : 5.6);
+              void scene?.lieDown().then(() => !abort.signal.aborted && onExit());
+              return;
+            }
             setTv(id);
             scene?.watch(id);
           },
@@ -101,7 +105,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
       soundRef.current = null;
       if (import.meta.env.DEV) delete (window as { backrooms?: MemoryScene }).backrooms;
     };
-  }, [calm, openMenu]);
+  }, [calm, openMenu, onExit]);
 
   const enter = () => {
     setBegun(true);

@@ -304,7 +304,7 @@ export const years = [[0, 2026], [0.36, 2023], [0.68, 2012], [0.93, 2010], [1, 2
 export const uses = [
   { id: 'lost', x: 36.3, y: 0.22, z: 12.1, reach: 2.3 },
   { id: 'home', x: 42.24, y: 0.72, z: 30.66, reach: 2.1 },
-  { id: 'bed', x: 41.19, y: 0.36, z: 28.1, reach: 1.7 },
+  { id: 'bed', x: 41.19, y: 0.36, z: 28.1, reach: 2 },
 ];
-export const bed = { x: 41.0, y: 0.62, z: 28.1, yaw: 90 * deg, pitch: 1.05 }; // where the visitor's head rests
+export const bed = { x: 40.72, y: 0.6, z: 28.1, yaw: -2.34, pitch: 0.3 }; // head on the pillow, looking past the television up to the loft
 export const home = R;

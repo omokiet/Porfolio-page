@@ -58,6 +58,7 @@ export class MemoryScene {
   private flight: Flight | null = null;
   private away = false; // the camera is at a television or on the bed, not on the visitor's shoulders
   private watching: ScreenId | null = null;
+  private sinking = 0; // seconds the picture takes to go dark; 0 while awake
   private fall: number;
   private bob = 0;
   private bump = 0;
@@ -477,6 +478,7 @@ export class MemoryScene {
   }
 
   private fly(dt: number): void {
+    if (this.sinking) this.film.fade = Math.max(0, this.film.fade - dt / this.sinking);
     const f = this.flight;
     if (!f) return;
     f.t = Math.min(1, f.t + dt / f.seconds);
@@ -588,6 +590,17 @@ export class MemoryScene {
     void this.flyTo(at, turn, 0.9).then(() => {
       if (this.watching === id) this.events.screen(this.seat(id).rect);
     });
+  }
+
+  /** The way out: onto the bed, eyes to the dark above, and gone. Resolves when the picture is black. */
+  async lieDown(): Promise<void> {
+    const { x, y, z, yaw, pitch } = this.data.bed;
+    const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+    if (!this.calm) await this.flyTo(new THREE.Vector3(x, y, z), turn, 2.6);
+    this.away = true;
+    this.aim(null);
+    this.sinking = this.calm ? 0.6 : 3;
+    await new Promise((done) => window.setTimeout(done, this.sinking * 1000));
   }
 
   leaveTv(): void {

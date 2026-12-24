@@ -283,6 +283,34 @@ const checks = {
     await p.shot('52-phone-tv');
     await p.close();
   },
+  async lyingDown() {
+    for (const reduced of [false, true]) {
+      const p = await open({ reduced });
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: EARS });
+      await p.goto();
+      await until('the footer button', () => p.has('#contact button'));
+      await p.run(`document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#contact').scrollIntoView({ behavior: 'instant', block: 'end' })`);
+      await sleep(300);
+      const y = await p.run('scrollY');
+      await p.click('#contact button');
+      await until('the scene', () => p.run('!!window.backrooms'));
+      await p.click('[data-act="go"]');
+      await sleep(1200);
+      await p.place(42.6, 28.95, 41.2, 0.4, 28.1);
+      await until('the hint', async () => /Nằm xuống/.test(await p.text('[data-hint]')));
+      const t = Date.now();
+      await p.key('KeyE', 'e');
+      if (!reduced) { await sleep(3200); await p.shot('60-lying-down'); await sleep(1300); await p.shot('61-fading'); }
+      await until('the portfolio', () => p.has('#contact'), 9000);
+      const took = Date.now() - t;
+      assert.ok(reduced ? took < 2500 : took > 3500, `took ${took} ms with reduced motion ${reduced}`);
+      await gone(p);
+      assert.ok(Math.abs((await p.run('scrollY')) - y) < 8, 'awake where the fall began');
+      assert.equal(await p.run('ears.ctx.state'), 'closed');
+      assert.deepEqual(p.problems.filter((t) => !t.includes('Reduced Motion')), []); // the portfolio's own notice, development only
+      await p.close();
+    }
+  },
   async pictures() {
     if (!shots) return;
     const p = await open({ width: 1200, height: 900 });
