@@ -2,7 +2,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as THREE from 'three';
+import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
 import { SHAPES } from './shapes.mjs';
+
+await MeshoptSimplifier.ready;
 
 const READ = { 5120: ['getInt8', 1], 5121: ['getUint8', 1], 5122: ['getInt16', 2], 5123: ['getUint16', 2], 5125: ['getUint32', 4], 5126: ['getFloat32', 4] };
 const WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
@@ -79,16 +82,37 @@ export function readModel(file) {
   return { parts, box, size: box.getSize(new THREE.Vector3()), credit: g.asset?.extras ?? null };
 }
 
+/**
+ * At most `triangles` of them. Leaves out what is smaller than a tolerance, the same for the whole thing,
+ * and widens that until enough is gone.
+ */
+export function lighten(parts, triangles) {
+  const count = (list) => list.reduce((n, idx) => n + idx.length / 3, 0);
+  let kept = parts.map((p) => p.idx);
+  if (count(kept) <= triangles) return parts;
+  const box = new THREE.Box3();
+  for (const p of parts) box.union(new THREE.Box3().setFromArray(p.pos));
+  for (let slack = box.getSize(new THREE.Vector3()).length() * 0.0003; count(kept) > triangles; slack *= 1.3) {
+    kept = parts.map((p) => MeshoptSimplifier.simplify(p.idx, p.pos, 3, 0, slack, ['ErrorAbsolute', 'Prune'])[0]);
+  }
+  return parts.flatMap((p, i) => {
+    const used = [...new Set(kept[i])], place = new Map(used.map((v, n) => [v, n]));
+    const take = (from, w) => Float32Array.from({ length: used.length * w }, (_, k) => from[used[Math.floor(k / w)] * w + (k % w)]);
+    return used.length ? [{ ...p, pos: take(p.pos, 3), nor: take(p.nor, 3), uv: take(p.uv, 2), idx: kept[i].map((v) => place.get(v)) }] : [];
+  });
+}
+
 // Things the owner of the site chooses on Sketchfab. Drop `private/models/<slot>.glb` in and bake again.
 // `turn` spins a model that does not face +z; `screen` is where the glass is, as shares of width, height and depth.
+// `triangles` is what one copy may cost on the page; `rough` is the same for copies that stand in a pile.
 const SLOTS = {
   tv: {
-    width: 0.54, turn: 0, screen: { x: 0.5, y: 0.603, w: 0.75, h: 0.547, inset: 0.034 },
+    width: 0.54, turn: 0, triangles: 5000, screen: { x: 0.5, y: 0.603, w: 0.75, h: 0.547, inset: 0.034 },
     standin: 'private/models/standin/television_02/television_02.gltf',
     credit: { title: 'Television 02', author: 'Poly Haven (https://polyhaven.com)', license: 'CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)', source: 'https://polyhaven.com/a/television_02' },
   },
-  amp: { width: 0.44, turn: 0, standin: null },
-  bed: { width: 1.82, turn: 0, standin: null },
+  amp: { width: 0.44, turn: 0, triangles: 5000, rough: 1300, standin: null },
+  bed: { width: 1.82, turn: 0, triangles: 7000, standin: null },
 };
 
 /** Fetches the free stand-ins (CC0, Poly Haven) that are still needed and not here yet. */
@@ -108,20 +132,21 @@ export async function borrowStandins() {
   }
 }
 
-/** Parts in their own space (floor at 0, centred, front +z), who made them, and the screen if there is one. */
-export function loadThing({ slot, shape, args = [] }) {
+/** Parts in their own space (floor at 0, centred, front +z), who made them, what they may cost, and the screen if there is one. */
+export function loadThing({ slot, shape, args = [], rough = false }) {
   if (shape) return { parts: SHAPES[shape](...args), credit: null };
   const s = SLOTS[slot];
   const own = `private/models/${slot}.glb`;
   const file = existsSync(own) ? own : s.standin;
   if (!file) return { parts: SHAPES[slot](), credit: null };
   const model = readModel(file);
+  const triangles = rough ? s.rough : s.triangles;
   const m = new THREE.Matrix4().makeRotationY(s.turn);
   const box = model.box.clone().applyMatrix4(m);
   const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = s.width / size.x;
   m.premultiply(new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z)).premultiply(new THREE.Matrix4().makeScale(k, k, k));
   const nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3();
-  const parts = model.parts.map((p) => {
+  const parts = lighten(model.parts, triangles / 2).map((p) => { // the other half is for splitting long edges
     const pos = Float32Array.from(p.pos), nor = Float32Array.from(p.nor);
     for (let i = 0; i < pos.length; i += 3) { v.fromArray(pos, i).applyMatrix4(m).toArray(pos, i); v.fromArray(nor, i).applyMatrix3(nm).normalize().toArray(nor, i); }
     return { ...p, pos, nor };
@@ -129,7 +154,7 @@ export function loadThing({ slot, shape, args = [] }) {
   size.multiplyScalar(k);
   const g = s.screen;
   const screen = g && { x: (g.x - 0.5) * size.x, y: g.y * size.y, z: (0.5 - g.inset) * size.z, w: g.w * size.x, h: g.h * size.y };
-  return { parts, screen, credit: file === own ? model.credit : s.credit };
+  return { parts, screen, triangles, credit: file === own ? model.credit : s.credit };
 }
 
 export function placeMatrix({ pos, rot, scale = 1 }) {
@@ -168,4 +193,11 @@ export function subdivide(part, matrix, maxEdge) {
     else { const d = mid(c, a); stack.push([a, b, d], [d, b, c]); }
   }
   return { pos, nor, uv, idx };
+}
+
+/** How finely a thing can be split without costing more than `triangles`, which must be more than it has already. */
+export function edgeFor(parts, matrix, triangles) {
+  let edge = 0.12;
+  while (parts.reduce((n, p) => n + subdivide(p, matrix, edge).idx.length / 3, 0) > triangles) edge *= 1.25;
+  return edge;
 }

@@ -3,7 +3,7 @@
 // They hang in the order of their file names: the first one at eye level, the third as big as a door,
 // the fourth ten times in a row. There are eight places; more photos than that stay unused.
 // The originals are only read. private/ is ignored by git, so they never leave this machine.
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,7 +22,7 @@ try:
     im = Image.open(sys.argv[1])
     im = ImageOps.exif_transpose(im).convert('RGB')
 except Exception as e:
-    sys.exit('cannot read ' + sys.argv[1] + ' (' + str(e) + '). Export it as JPG and try again.')
+    sys.exit(str(e) + '\\nExport it as JPG and try again.')
 im.thumbnail((400, 400), Image.LANCZOS)
 y, cb, cr = im.filter(ImageFilter.GaussianBlur(0.5)).convert('YCbCr').split()
 im = Image.merge('YCbCr', (y, cb.filter(ImageFilter.GaussianBlur(2.2)), cr.filter(ImageFilter.GaussianBlur(2.2)))).convert('RGB')
@@ -42,7 +42,14 @@ const list = [];
 try {
   for (const name of names) {
     const worn = join(tmp, 'worn.jpg');
-    const [w, h] = execFileSync('python', ['-I', '-c', WEAR, join(from, name), worn], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim().split(' ').map(Number);
+    const python = spawnSync('python', ['-I', '-c', WEAR, join(from, name), worn], { encoding: 'utf8' });
+    if (python.error) throw python.error;
+    if (python.status !== 0) {
+      console.error(`${name} skipped: ${python.stderr.trim()}`);
+      process.exitCode = 1;
+      continue;
+    }
+    const [w, h] = python.stdout.trim().split(' ').map(Number);
     const file = `${list.length + 1}.bin`;
     writeFileSync(join(to, file), await seal(new Uint8Array(readFileSync(worn))));
     list.push({ file, w, h });

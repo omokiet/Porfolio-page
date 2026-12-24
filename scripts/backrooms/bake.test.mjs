@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { readModel } from './models.mjs';
+import * as THREE from 'three';
+import { edgeFor, lighten, readModel, subdivide } from './models.mjs';
 
 const OUT = 'public/backrooms';
 const load = () => JSON.parse(readFileSync(join(OUT, 'scene.json'), 'utf8'));
@@ -69,4 +70,35 @@ test('a .glb with an embedded texture can stand in for a slot', () => {
   assert.ok(model.parts[0].image.equals(png));
   assert.equal(model.credit.title, 'Thing');
   assert.deepEqual(model.size.toArray(), [2, 4, 0]);
+});
+
+test('a heavy download is made light, keeps its shape and carries nothing unused', () => {
+  const ball = new THREE.SphereGeometry(1, 120, 80);
+  const heavy = [{ pos: ball.attributes.position.array, nor: ball.attributes.normal.array, uv: ball.attributes.uv.array, idx: Uint32Array.from(ball.index.array), tint: [1, 0, 0], image: null }];
+  assert.ok(heavy[0].idx.length / 3 > 18000);
+  const [light, ...more] = lighten(heavy, 1500);
+  assert.equal(more.length, 0);
+  assert.deepEqual(light.tint, [1, 0, 0]);
+  const triangles = light.idx.length / 3, points = light.pos.length / 3;
+  assert.ok(triangles <= 1500 && triangles > 500, `${triangles} triangles`);
+  assert.equal(new Set(light.idx).size, points, 'every point is used');
+  assert.ok(light.idx.every((i) => i < points));
+  assert.deepEqual([light.nor.length / 3, light.uv.length / 2], [points, points]);
+  for (let i = 0; i < points * 3; i++) assert.ok(Math.abs(light.pos[i] - light.nor[i]) < 1e-6, 'points keep their own normals'); // true of a ball of radius 1
+  const box = new THREE.Box3().setFromArray(light.pos).getSize(new THREE.Vector3());
+  assert.ok(Math.min(...box.toArray()) > 1.95, `still a ball: ${box.toArray()}`);
+  assert.equal(lighten(heavy, 20000), heavy, 'a light one is left alone');
+});
+
+test('splitting long edges for the light never costs more than the thing can afford', () => {
+  const slats = Array.from({ length: 40 }, (_, i) => {
+    const g = new THREE.BoxGeometry(0.4, 0.002, 0.004).translate(0, i * 0.01, 0);
+    return { pos: g.attributes.position.array, nor: g.attributes.normal.array, uv: g.attributes.uv.array, idx: Uint32Array.from(g.index.array) };
+  });
+  const at = new THREE.Matrix4().makeScale(1.6, 1.6, 1.6);
+  const cost = (edge) => slats.reduce((n, p) => n + subdivide(p, at, edge).idx.length / 3, 0);
+  assert.ok(cost(0.12) > 5000, `${cost(0.12)} when split as finely as everything else`);
+  const n = cost(edgeFor(slats, at, 1300));
+  assert.ok(n <= 1300 && n >= 480, `${n} triangles`);
+  assert.equal(edgeFor(slats, at, 1e6), 0.12, 'as fine as the rest when there is room');
 });

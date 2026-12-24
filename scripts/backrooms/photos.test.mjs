@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -63,6 +63,26 @@ print(json.dumps([im.width, im.height, mean((60, 10, 200, 60)), mean((60, 340, 2
     assert.deepEqual([w, h], [267, 400]);
     assert.ok(top[0] > top[2] + 80, `red on top, got ${top}`);
     assert.ok(bottom[2] > bottom[0] + 80, `blue at the bottom, got ${bottom}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a photo that cannot be read is named and skipped, and the others are still sealed', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'backrooms-photos-'));
+  try {
+    writeFileSync(join(dir, '1.heic'), 'what an iPhone sends when nobody converts it');
+    python(`
+import sys
+from PIL import Image
+Image.new('RGB', (900, 600), (120, 90, 40)).save(sys.argv[1])
+`, join(dir, '2.jpg'));
+    const out = join(dir, 'out');
+    const r = spawnSync(process.execPath, ['scripts/backrooms/photos.mjs', dir, out], { encoding: 'utf8' });
+    assert.equal(r.status, 1, 'something is still to be done');
+    assert.match(r.stderr, /1\.heic[^]*JPG/);
+    assert.doesNotMatch(r.stderr, /photos\.mjs:\d/, 'no stack trace to dig through');
+    assert.deepEqual(JSON.parse(readFileSync(join(out, 'list.json'), 'utf8')), [{ file: '1.bin', w: 400, h: 267 }]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -10,8 +10,8 @@ One walk, about two minutes: yellow offices, a corridor and a room that remember
 
 ## Still needed from the owner, before merging to `main`
 
-1. **5-8 photos of friends** in `private/photos/` (git ignores `private/`). Then `node scripts/backrooms/photos.mjs`. Name them `1.jpg`, `2.jpg`... to choose the order: 1 hangs at eye level, 3 is as big as a door, 4 repeats ten times.
-2. **Models from Sketchfab**, saved as `private/models/tv.glb`, `amp.glb`, `bed.glb`. Links are in the design. Until then the television is a free stand-in; the amplifier and the bed are built in code. After adding one: check `turn`, `width` and (for the TV) `screen` in `scripts/backrooms/models.mjs`, bake, add a line to `public/backrooms/ATTRIBUTION.md`.
+1. **5-8 photos of friends** in `private/photos/` (git ignores `private/`). Then `node scripts/backrooms/photos.mjs`. Name them `1.jpg`, `2.jpg`... to choose the order: 1 hangs at eye level, 3 is as big as a door, 4 repeats ten times. An iPhone `.heic` is skipped and named; export it as JPG.
+2. **Models from Sketchfab**, saved as `private/models/tv.glb`, `amp.glb`, `bed.glb`. Links are in the design. Until then the television is a free stand-in; the amplifier and the bed are built in code. After adding one: check `turn`, `width` and (for the TV) `screen` in `scripts/backrooms/models.mjs`, bake, add a line to `public/backrooms/ATTRIBUTION.md`. Heavy models are made light by the baker. The pile of amplifiers is spaced for one 15 cm high: if the new one is not, change `0.245` in `place.mjs`.
 3. **A listen and a look.** Nobody has heard the sound yet. Guesses about the room are listed in the design under "Đang đoán".
 
 ## Working on it
@@ -24,4 +24,4 @@ One walk, about two minutes: yellow offices, a corridor and a room that remember
 | Songs on the televisions | `src/backrooms/tracks.ts` | nothing |
 | Surfaces, camera look | `src/backrooms/surfaces.ts`, `shaders.ts` | nothing |
 
-Checks: `npm test`, then `node scripts/backrooms/visit.mjs` (add `--shots some-folder` for pictures). Baking and photos need Python with Pillow. Baked files are committed, so GitHub Actions never bakes; bake at full quality before committing, and not often, because each bake adds about 4 MB to the history.
+Checks: `npm test`, then `node scripts/backrooms/visit.mjs` (add `--shots some-folder` for pictures). Browsers open the sealed photos only over https or on localhost, so a phone visiting the dev server over Wi-Fi sees empty frames. Baking and photos need Python with Pillow. Baked files are committed, so GitHub Actions never bakes; bake at full quality before committing, and not often, because each bake adds about 4 MB to the history.

@@ -9,7 +9,7 @@ import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
-import { borrowStandins, loadThing, placeMatrix, subdivide } from './models.mjs';
+import { borrowStandins, edgeFor, loadThing, placeMatrix, subdivide } from './models.mjs';
 import * as P from './place.mjs';
 import { frameParts, tubeParts } from './shapes.mjs';
 
@@ -49,9 +49,10 @@ function addPart(part, matrix, maxEdge) {
 await borrowStandins();
 const lamps = [];
 P.things.forEach((t, i) => {
-  const { parts, screen, credit } = loadThing(t);
+  const { parts, screen, credit, triangles } = loadThing(t);
   const m = placeMatrix(t);
-  for (const p of parts) addPart(p, m, 0.12);
+  const edge = triangles ? edgeFor(parts, m, triangles) : 0.12;
+  for (const p of parts) addPart(p, m, edge);
   if (credit) credits.set(credit.source, credit);
   const s = P.screens.find((x) => x.thing === i);
   if (!s) return;
