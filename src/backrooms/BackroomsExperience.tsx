@@ -3,9 +3,11 @@ import { useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import { MemoryScene } from './MemoryScene';
 import { loadPlace } from './place-data';
-import type { Credit, UseId } from './place-data';
+import type { Credit, ScreenId, UseId } from './place-data';
 import { Sound } from './sound';
 import { backroomsText } from './text';
+import { TRACKS } from './tracks';
+import TvPlayer from './TvPlayer';
 
 interface BackroomsExperienceProps {
   onExit: () => void;
@@ -37,6 +39,8 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
   const [menu, setMenu] = useState(true);
   const [begun, setBegun] = useState(false);
   const [aim, setAim] = useState<UseId | null>(null);
+  const [tv, setTv] = useState<ScreenId | null>(null);
+  const [screen, setScreen] = useState<DOMRect | null>(null);
   const [tape, setTape] = useState(true);
   const [volume, setVolume] = useState(readVolume);
   const [credits, setCredits] = useState<Credit[]>([]);
@@ -46,6 +50,12 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     sceneRef.current?.setPlaying(false);
     setMenu(true);
   }, []);
+
+  const leaveTv = useCallback(() => {
+    setTv(null);
+    sceneRef.current?.leaveTv();
+  }, []);
+  const onAir = useCallback((on: boolean) => soundRef.current?.duck(on), []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -59,7 +69,12 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         if (abort.signal.aborted) return;
         scene = new MemoryScene(canvas, place, {
           aim: setAim,
-          use: () => {},
+          use: (id) => {
+            if (id === 'bed') return;
+            setTv(id);
+            scene?.watch(id);
+          },
+          screen: setScreen,
           menu: openMenu,
           lost: () => setState('failed'),
           step: () => sound.step(),
@@ -129,7 +144,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
       {state === 'ready' && !menu && aim && (
         <div className="col-start-1 row-start-1 z-10 self-end mb-[12vh] pointer-events-none">
           {coarse ? (
-            <button type="button" onClick={() => sceneRef.current?.use()} className={`${button} pointer-events-auto bg-black/70`}>
+            <button type="button" data-act="use" onClick={() => sceneRef.current?.use()} className={`${button} pointer-events-auto bg-black/70`}>
               {t.use[aim]}
             </button>
           ) : (
@@ -141,7 +156,9 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         </div>
       )}
 
-      {state === 'ready' && !menu && coarse && (
+      {tv && screen && <TvPlayer key={tv} tracks={TRACKS[tv]} rect={screen} text={t} onAir={onAir} onLeave={leaveTv} />}
+
+      {state === 'ready' && !menu && !tv && coarse && (
         <button
           type="button"
           data-act="walk"
@@ -155,7 +172,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
           {t.walk}
         </button>
       )}
-      {state === 'ready' && !menu && coarse && (
+      {state === 'ready' && !menu && !tv && coarse && (
         <button type="button" onClick={openMenu} aria-label="Menu" className={`${button} fixed top-4 right-4 z-10 bg-black/60`}>
           ☰
         </button>

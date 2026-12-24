@@ -263,7 +263,8 @@ void main() {
   c = pow(c, vec3(1.0 / 2.2));
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.45);
   c = mix(c, c * vec3(0.955, 0.955, 0.9) + vec3(0.038, 0.037, 0.028) * min(1.0, fade * 4.0), tape);  // tape never reaches real black
-  vec2 s = vec2((vUv.x - 0.06) * aspect / 0.40, (vUv.y - 0.065) / 0.11);
+  float wide = clamp(aspect * 0.30, 0.22, 0.40);                                       // the date, no wider than half a phone
+  vec2 s = vec2((vUv.x - 0.06) * aspect / wide, (vUv.y - 0.065) / (wide * 0.275));
   if (s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0) { vec4 t = texture2D(stamp, s); c = mix(c, t.rgb, t.a * 0.92 * tape * min(1.0, fade * 3.0)); }
   gl_FragColor = vec4(c, 1.0);
 }`;

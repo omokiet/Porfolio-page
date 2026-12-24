@@ -17,6 +17,8 @@ export interface MemoryEvents {
   step(): void;
   /** How deep, and where; a few times a second. */
   move(depth: number, zone: Zone): void;
+  /** Where the glass of the television being watched is on the page; null while the camera is still moving. */
+  screen(at: DOMRect | null): void;
 }
 
 const EYE = 1.58;
@@ -55,6 +57,7 @@ export class MemoryScene {
   private aimed: Use | null = null;
   private flight: Flight | null = null;
   private away = false; // the camera is at a television or on the bed, not on the visitor's shoulders
+  private watching: ScreenId | null = null;
   private fall: number;
   private bob = 0;
   private bump = 0;
@@ -276,6 +279,13 @@ export class MemoryScene {
     this.film.resize(aspect, this.quality.lines, this.quality.samples);
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
+    if (this.watching) {
+      const { at, turn, rect } = this.seat(this.watching);
+      this.flight = null;
+      this.camera.position.copy(at);
+      this.camera.quaternion.copy(turn);
+      this.events.screen(rect);
+    }
   };
 
   /** A machine that cannot keep up gets a softer picture instead of a stuttering one. */
@@ -298,7 +308,7 @@ export class MemoryScene {
     on('blur', () => this.keys.clear());
     on('keyup', (e) => this.keys.delete(e.code));
     on('keydown', (e) => {
-      if (!this.playing) return;
+      if (!this.playing || this.away) return;
       if (e.code === 'Escape') this.events.menu();
       else if (e.code === 'KeyE' && !e.repeat) this.use();
       else {
@@ -307,7 +317,7 @@ export class MemoryScene {
       }
     });
     document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement !== this.canvas && this.playing) this.events.menu();
+      if (document.pointerLockElement !== this.canvas && this.playing && !this.away) this.events.menu();
     }, { signal });
     this.canvas.addEventListener('webglcontextlost', () => this.events.lost(), { signal });
 
@@ -519,22 +529,59 @@ export class MemoryScene {
 
   // ---------------------------------------------------------------- camera moves (televisions, bed)
 
-  protected flyTo(to: THREE.Vector3, toTurn: THREE.Quaternion, seconds: number): Promise<void> {
+  private flyTo(to: THREE.Vector3, toTurn: THREE.Quaternion, seconds: number): Promise<void> {
     this.away = true;
     this.aim(null);
     this.keys.clear();
+    if (document.pointerLockElement === this.canvas) document.exitPointerLock();
     return new Promise((done) => {
       this.flight = { from: this.camera.position.clone(), fromTurn: this.camera.quaternion.clone(), to, toTurn, t: 0, seconds: this.calm ? 0.01 : seconds, done };
     });
   }
 
-  /** Puts the camera back on the visitor's shoulders. */
-  protected comeBack(): void {
-    this.flight = null;
-    this.away = false;
+  /** The place to watch a television from: straight on, its glass high in the picture with room for buttons below. */
+  private seat(id: ScreenId): { at: THREE.Vector3; turn: THREE.Quaternion; rect: DOMRect } {
+    const s = this.data.screens.find((k) => k.id === id)!;
+    const u = new THREE.Vector3(...s.u);
+    const v = new THREE.Vector3(...s.v);
+    const w = u.length();
+    const h = v.length();
+    const middle = new THREE.Vector3(...s.o).addScaledVector(u, 0.5).addScaledVector(v, 0.5);
+    u.normalize();
+    v.normalize();
+    const out = u.clone().cross(v);
+    const page = this.canvas.getBoundingClientRect();
+    // YouTube asks for 480 x 270; a phone gets its whole width
+    const high = Math.min(Math.max(page.height * 0.62, 270, Math.min(480, page.width * 0.96) * (h / w)), page.height * 0.94, page.width * 0.97 * (h / w));
+    const wide = high * (w / h);
+    const top = Math.max(8, (page.height - high - 100) / 2);
+    const metres = h / high; // per pixel
+    const back = (page.height * metres) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+    const at = middle.addScaledVector(out, back).addScaledVector(v, -(page.height / 2 - top - high / 2) * metres);
+    const turn = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(u, v, out));
+    return { at, turn, rect: new DOMRect(page.left + (page.width - wide) / 2, page.top + top, wide, high) };
   }
 
-  protected screen(id: ScreenId) {
-    return this.data.screens.find((s) => s.id === id)!;
+  /** Walks the camera up to a television. `events.screen` says when it has arrived. */
+  watch(id: ScreenId): void {
+    const { at, turn } = this.seat(id);
+    this.watching = id;
+    this.events.screen(null);
+    void this.flyTo(at, turn, 0.9).then(() => {
+      if (this.watching === id) this.events.screen(this.seat(id).rect);
+    });
+  }
+
+  leaveTv(): void {
+    if (!this.watching) return;
+    this.watching = null;
+    this.events.screen(null);
+    const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(this.me.pitch, this.me.yaw, 0, 'YXZ'));
+    void this.flyTo(new THREE.Vector3(this.me.x, EYE, this.me.z), turn, 0.5).then(() => {
+      this.me.look = this.me.yaw;
+      this.me.tilt = this.me.pitch;
+      this.away = false;
+    });
+    this.lock();
   }
 }

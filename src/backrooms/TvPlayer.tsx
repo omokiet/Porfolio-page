@@ -7,13 +7,15 @@ interface TvPlayerProps {
   /** Where the glass of the television is on the page. */
   rect: DOMRect;
   text: ReturnType<typeof backroomsText>;
+  /** True while YouTube has the room to itself. */
+  onAir: (on: boolean) => void;
   onLeave: () => void;
 }
 
-const key = 'border border-[#d8c37a]/45 bg-black/75 px-3 min-h-11 cursor-pointer hover:bg-[#d8c37a]/20 focus-visible:outline-2 focus-visible:outline-[#f1ead2]';
+const key = 'whitespace-nowrap border border-[#d8c37a]/45 bg-black/75 px-2.5 min-h-11 text-xs sm:text-sm cursor-pointer hover:bg-[#d8c37a]/20 focus-visible:outline-2 focus-visible:outline-[#f1ead2]';
 
 /** YouTube's own player, sitting on the screen of the television in plain sight. Nothing is ever drawn over it. */
-export default function TvPlayer({ tracks, rect, text, onLeave }: TvPlayerProps) {
+export default function TvPlayer({ tracks, rect, text, onAir, onLeave }: TvPlayerProps) {
   const [at, setAt] = useState(0);
   const [signal, setSignal] = useState<'looking' | 'found' | 'none'>('looking');
   const track = tracks[at];
@@ -34,6 +36,12 @@ export default function TvPlayer({ tracks, rect, text, onLeave }: TvPlayerProps)
       abort.abort();
     };
   }, []);
+
+  useEffect(() => {
+    if (signal !== 'found') return;
+    onAir(true);
+    return () => onAir(false);
+  }, [signal, onAir]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -71,7 +79,7 @@ export default function TvPlayer({ tracks, rect, text, onLeave }: TvPlayerProps)
             </button>
           )}
           <button type="button" data-act="leave-tv" onClick={onLeave} className={key}>
-            {text.leaveTv} (E)
+            {text.leaveTv}
           </button>
           {signal !== 'none' && (
             <button type="button" data-act="next" onClick={() => turn(1)} className={key}>
