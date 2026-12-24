@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { collide, depthAt, yearAt, zoneAt } from '../../src/backrooms/walk.ts';
+import { frames, marbles, route, solids, spawn, trail, uses, years, zones } from './place.mjs';
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const inside = (p, pad = 0) => solids.some(([x0, x1, z0, z1]) => p.x > x0 - pad && p.x < x1 + pad && p.z > z0 - pad && p.z < z1 + pad);
+const clear = (a, b) => {
+  const n = Math.ceil(dist(a, b) / 0.05);
+  for (let i = 0; i <= n; i++) if (inside({ x: a.x + ((b.x - a.x) * i) / n, z: a.z + ((b.z - a.z) * i) / n })) return false;
+  return true;
+};
+
+test('a visitor can walk the whole route', () => {
+  let p = { x: spawn.x, z: spawn.z };
+  for (const [x, z] of route) {
+    for (let i = 0; i < 4000 && Math.hypot(x - p.x, z - p.z) > 0.15; i++) {
+      const d = Math.hypot(x - p.x, z - p.z);
+      p = collide(p.x + ((x - p.x) / d) * 0.04, p.z + ((z - p.z) / d) * 0.04, solids);
+    }
+    assert.ok(Math.hypot(x - p.x, z - p.z) <= 0.15, `stuck at ${p.x.toFixed(2)},${p.z.toFixed(2)} on the way to ${x},${z}`);
+  }
+});
+
+test('running at a wall never gets through it', () => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 400; k++) {
+    const [x, z] = route[Math.floor(rnd() * route.length)];
+    let p = { x, z };
+    const a = rnd() * Math.PI * 2;
+    for (let i = 0; i < 200; i++) p = collide(p.x + Math.cos(a) * 0.12, p.z + Math.sin(a) * 0.12, solids);
+    assert.ok(!inside(p), `inside a wall at ${p.x.toFixed(2)},${p.z.toFixed(2)}`);
+    assert.notEqual(zoneAt(p.x, p.z, zones), null, `outside the place at ${p.x.toFixed(2)},${p.z.toFixed(2)}`);
+  }
+});
+
+test('depth grows along the route and ends at 1', () => {
+  const d = route.map(([x, z]) => depthAt(x, z, route));
+  assert.equal(d[0], 0);
+  assert.equal(d.at(-1), 1);
+  d.reduce((a, b) => (assert.ok(b >= a), b));
+});
+
+test('years run back from now to the rented room', () => {
+  assert.equal(yearAt(0, years), 2026);
+  assert.equal(yearAt(1, years), 2007);
+  for (let d = 0; d < 1; d += 0.01) assert.ok(yearAt(d + 0.01, years) <= yearAt(d, years));
+});
+
+test('the route passes the zones in order', () => {
+  const seen = [];
+  for (const [x, z] of route) { const n = zoneAt(x, z, zones); if (seen.at(-1) !== n) seen.push(n); }
+  assert.deepEqual(seen, ['office', 'wrong', 'hall', 'home']);
+});
+
+test('from each marble you can see the next', () => {
+  const chain = [spawn, ...trail];
+  for (let i = 1; i < chain.length; i++) {
+    assert.ok(dist(chain[i - 1], chain[i]) <= 9, `marble ${i} is ${dist(chain[i - 1], chain[i]).toFixed(1)} m away`);
+    assert.ok(clear(chain[i - 1], chain[i]), `something hides marble ${i}`);
+  }
+  assert.equal(zoneAt(trail.at(-1).x, trail.at(-1).z, zones), 'home');
+});
+
+test('marbles start wrong and end true to size', () => {
+  assert.ok(trail[0].r >= 0.035);
+  assert.ok(marbles.some((m) => m.r >= 0.75));
+  assert.ok(marbles.at(-1).r <= 0.011);
+});
+
+test('photos hang only in the offices, one of them ten times; deeper frames are empty', () => {
+  const photos = frames.filter((f) => f.photo >= 0);
+  assert.equal(new Set(photos.map((f) => f.photo)).size, 8);
+  assert.equal(Math.max(...[...Array(8).keys()].map((n) => photos.filter((f) => f.photo === n).length)), 10);
+  for (const f of photos) assert.equal(zoneAt(f.o[0], f.o[2], zones), 'office');
+  const empty = frames.filter((f) => f.photo < 0);
+  assert.ok(empty.length >= 8);
+  for (const f of empty) assert.equal(zoneAt(f.o[0], f.o[2], zones), 'wrong');
+});
+
+test('every usable thing can be reached', () => {
+  assert.deepEqual(uses.map((u) => u.id).sort(), ['bed', 'home', 'lost']);
+  for (const u of uses) {
+    let ok = false;
+    for (let a = 0; a < 64 && !ok; a++) for (let r = 0.3; r < u.reach && !ok; r += 0.1) {
+      const x = u.x + Math.cos((a / 64) * Math.PI * 2) * r, z = u.z + Math.sin((a / 64) * Math.PI * 2) * r;
+      const p = collide(x, z, solids);
+      ok = Math.hypot(p.x - x, p.z - z) < 1e-6 && zoneAt(x, z, zones) !== null;
+    }
+    assert.ok(ok, `${u.id} cannot be reached`);
+  }
+});
