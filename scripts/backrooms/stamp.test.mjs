@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FONT, STAMP } from '../../src/backrooms/surfaces.ts';
+import { FONT, STAMP } from '../../src/backrooms/stamp.ts';
 import { HOME_TITLE } from '../../src/backrooms/text.ts';
 
 test('the camcorder can write the title of the rented room', () => {
