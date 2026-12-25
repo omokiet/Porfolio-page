@@ -7,7 +7,7 @@ import TextType from './TextType';
 
 export default function Hero() {
   const { lang } = useLanguage();
-  const { STATIC, USER_INFO } = getTranslations(lang);
+  const { STATIC, USER_INFO, BACKROOMS } = getTranslations(lang);
 
   return (
     <section id="hero" className="w-full min-h-[100dvh] flex flex-col justify-center items-center px-6 py-20 relative overflow-hidden">
@@ -133,6 +133,12 @@ export default function Hero() {
                 <span className="text-[#8E8E8E]">[OK]</span> {STATIC.protocolsOk} <br />
                 <span className="text-[#8E8E8E]">[OK]</span> {STATIC.dbOk} <br />
                 <span className="text-[#8E8E8E]">[OK]</span> {STATIC.securityOk} <br />
+                <a
+                  href="#contact"
+                  className="inline-block mt-1 text-xs text-[#FFB000]/85 hover:text-[#FFB000] no-underline transition-colors"
+                >
+                  [HINT] {BACKROOMS.heroHint}
+                </a>
               </div>
               <div className="mt-4 flex flex-col gap-2">
                 <div className="flex items-center gap-3 text-[#EAEAEA]">

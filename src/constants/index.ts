@@ -222,7 +222,7 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         image: '/Porfolio-page/ug_dashboard.png',
         tags: ['Go', 'FastAPI', 'Redis', 'PostgreSQL', 'Docker', 'Prometheus'],
         link: '',
-        github: 'https://github.com/omokiet/UptimeGuardian',
+        github: 'https://github.com/omokiet/Uptime-Guardian',
         status: 'completed'
       },
       {
@@ -387,6 +387,24 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         status: 'completed'
       }
     ] as ProjectItem[],
-    CERTIFICATES_DATA: CERTIFICATES_SHARED
+    CERTIFICATES_DATA: CERTIFICATES_SHARED,
+    // Only what the portfolio itself shows. Everything the 3D place says lives in src/backrooms/text.ts.
+    BACKROOMS: {
+      anomalyTag: 'COLLISION // BOUNDARY_WARN',
+      heroHint: isVi
+        ? 'Cuộn quá đáy trang để xem thử bí mật nhé'
+        : 'Scroll past the bottom floor for a surprise',
+      anomalyMsg: isVi
+        ? 'Phát hiện lỗi va chạm sàn — cuộn xuống thêm ở đáy trang hoặc bấm [NOCLIP]'
+        : 'Floor collision unstable — keep scrolling down at bottom or click [NOCLIP]',
+      noclipBtn: 'NOCLIP',
+      chargeLabel: isVi ? 'ĐỘ LỆCH THỰC TẠI' : 'REALITY DRIFT',
+      fallingText: isVi ? 'ĐANG NOCLIP KHỎI THỰC TẠI...' : 'NOCLIPPING OUT OF REALITY...',
+      failedTitle: isVi ? 'Mất tín hiệu' : 'Signal lost',
+      failed: isVi
+        ? 'Không tải được cảnh 3D, hoặc trình duyệt này không vẽ được WebGL.'
+        : 'The 3D place could not be loaded, or this browser cannot draw WebGL.',
+      leave: isVi ? 'Về portfolio' : 'Back to the portfolio',
+    },
   };
 };
