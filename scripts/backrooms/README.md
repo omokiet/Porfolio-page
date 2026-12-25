@@ -12,8 +12,9 @@ These scripts run on the author's machine and write into `public/backrooms`. The
 | The recordings: the piano, the tap | `sounds.mjs` | itself |
 | Songs on the televisions | `src/backrooms/tracks.ts` | nothing |
 | When lamps go out behind the visitor | `src/backrooms/walk.ts` | nothing |
-| The title over the rented room | `src/backrooms/text.ts`; new letters go into `FONT` in `surfaces.ts` | nothing |
+| The title over the rented room | `src/backrooms/text.ts`; new letters go into `FONT` in `stamp.ts` | nothing |
 | Surfaces, camera look | `src/backrooms/surfaces.ts`, `shaders.ts` | nothing |
+| What the broken tile on the page shows | `src/assets/below.webp`: the offices from 8.4 m above (11.5, 12.1), looking straight down, 66 degrees, with everything above 2.5 m cut away | nothing |
 
 **Needs:** Node 22.18 or newer, ffmpeg, and Python with Pillow.
 
@@ -21,4 +22,4 @@ These scripts run on the author's machine and write into `public/backrooms`. The
 
 **Photos** of real people are optional. Put them in `private/photos` and run `photos.mjs`: it shrinks them, strips everything the file knew, and seals them. They replace what hangs in the offices. Browsers open them only over https or on localhost.
 
-**Checks:** `npm test`, then `node scripts/backrooms/visit.mjs`, which walks through the place in Edge or Chrome (`--only walk,tv` for some of it, `--shots folder` for pictures). Everything the page downloads must stay under 6 MB.
+**Checks:** `npm test`, then `node scripts/backrooms/visit.mjs`, which reads the page and walks through the place in Edge or Chrome (`--only walk,tv` for some of it, `--shots folder` for pictures). Everything the page downloads must stay under 6 MB.
