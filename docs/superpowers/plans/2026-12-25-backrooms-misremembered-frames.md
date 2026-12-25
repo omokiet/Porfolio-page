@@ -21,7 +21,7 @@
 
 1. Real photos turn up later: `hang()` must replace the remembered pictures, not fight with them on the same wall.
 2. The WebGL picture is lost, or the visitor leaves while loading: the new textures are thrown away with the rest.
-3. A phone: taking eleven pictures at load must not be noticeable.
+3. A phone: taking eight pictures at load must not be noticeable.
 4. The visitor walks back up: the tune turns wrong again, without a click or a jump.
 5. The song arrives late, while a television is on: it stays silent.
 
