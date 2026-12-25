@@ -249,7 +249,7 @@ export const getTranslations = (lang: 'vi' | 'en') => {
           : 'Web security scanning tool: port scanning, SSL/TLS certificate checking, security header checks, hidden directory scanning, and automated subdomain discovery.',
         image: '/Porfolio-page/Vul-scanner.png',
         tags: ['Python', 'Nmap', 'Docker', 'GitHub Actions'],
-        link: 'https://vul-scanner.onrender.com',
+        link: '',
         github: 'https://github.com/omokiet/Vul-scanner.git',
         status: 'completed'
       },

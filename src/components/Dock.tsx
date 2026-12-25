@@ -46,7 +46,7 @@ export default function Dock() {
       transition={{ duration: 0.35, ease: 'easeOut' }}
       className="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-1.5rem)] sm:w-auto max-w-full"
     >
-      <div className="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 bg-[#1E1E1E]/95 backdrop-blur-md border border-[#2A2A2A] overflow-x-auto">
+      <div className="flex items-center justify-between sm:justify-start gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 bg-[#1E1E1E]/95 backdrop-blur-md border border-[#2A2A2A] overflow-x-auto">
         <a
           href="#hero"
           aria-label={lang === 'vi' ? 'Trang chủ' : 'Home'}
@@ -60,7 +60,7 @@ export default function Dock() {
 
         <nav
           aria-label={lang === 'vi' ? 'Điều hướng chính' : 'Main navigation'}
-          className="flex items-center gap-0.5 sm:gap-1 relative min-w-0"
+          className="flex items-center sm:gap-1 relative min-w-0 -my-1 py-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:overflow-visible"
           onMouseLeave={() => setHoveredIndex(null)}
         >
           {NAV_LINKS.map((link, idx) => {
@@ -74,7 +74,7 @@ export default function Dock() {
                 aria-current={activeIndex === idx ? 'location' : undefined}
                 onClick={() => setActiveIndex(idx)}
                 onMouseEnter={() => setHoveredIndex(idx)}
-                className={`relative px-2 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs tech-font font-bold tracking-wider uppercase transition-colors duration-150 select-none no-underline whitespace-nowrap shrink-0 ${
+                className={`relative px-1 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs tech-font font-bold tracking-normal sm:tracking-wider uppercase transition-colors duration-150 select-none no-underline whitespace-nowrap shrink-0 ${
                   isHovered || isActive ? 'text-[#EAEAEA]' : 'text-[#8E8E8E] hover:text-[#EAEAEA]'
                 }`}
               >
