@@ -1,11 +1,11 @@
-// Visits the page and the memory room under it the way a person would, in a browser that is already installed (Edge or Chrome).
+// Visits the page and the memory room under it the way a person would, in a hidden browser that is already installed.
 //   node scripts/backrooms/visit.mjs                  starts its own dev server
 //   node scripts/backrooms/visit.mjs --only walk,tv   runs some of the checks
 //   node scripts/backrooms/visit.mjs --shots dir      also saves pictures of every zone
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'vite';
 import { frontOf, lampsOut, ruler, zoneAt } from '../../src/backrooms/walk.ts';
@@ -23,11 +23,20 @@ const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logL
 await server.listen();
 const base = `http://127.0.0.1:${server.httpServer.address().port}/Porfolio-page/`;
 
-const exe = [process.env.BROWSER_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
-assert.ok(exe, 'no Edge or Chrome found; set BROWSER_PATH');
+// Best is Playwright's browser, which has no windows at all. Edge comes last: Windows lists its tabs in Alt+Tab even when nobody can see them.
+const shells = join(homedir(), 'AppData/Local/ms-playwright');
+const shell = existsSync(shells) ? readdirSync(shells).filter((d) => d.startsWith('chromium_headless_shell')).map((d) => join(shells, d, 'chrome-headless-shell-win64/chrome-headless-shell.exe')) : [];
+const exe = [process.env.BROWSER_PATH, ...shell, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => p && existsSync(p));
+assert.ok(exe, 'no Chrome or Edge found; set BROWSER_PATH');
 const profile = mkdtempSync(join(tmpdir(), 'backrooms-visit-'));
 const browser = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const port = await until('the browser', () => existsSync(join(profile, 'DevToolsActivePort')) && readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
+
+// A real pointer lock would take the mouse away from whoever sits at this machine, so every page gets one that only pretends.
+const LOCK = `(() => { let held = null; const take = (e) => { if (held !== e) { held = e; setTimeout(() => document.dispatchEvent(new Event('pointerlockchange'))); } };
+  Object.defineProperty(Document.prototype, 'pointerLockElement', { get: () => held });
+  Element.prototype.requestPointerLock = async function () { take(this); };
+  Document.prototype.exitPointerLock = () => take(null); })()`;
 
 // `before` runs ahead of the page's own code, to play a browser that lacks something.
 async function open({ width = 1280, height = 800, mobile = false, block = [], reduced = false, before = '' } = {}) {
@@ -52,13 +61,12 @@ async function open({ width = 1280, height = 800, mobile = false, block = [], re
   for (const d of ['Page', 'Runtime', 'Network']) await send(`${d}.enable`);
   await send('Storage.clearDataForOrigin', { origin: new URL(base).origin, storageTypes: 'local_storage' }); // no visitor inherits the volume of the last one
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await send('Page.bringToFront');
   const size = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
   await size(width, height);
   if (mobile) { await send('Emulation.setTouchEmulationEnabled', { enabled: true }); }
   if (reduced) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   if (block.length) await send('Network.setBlockedURLs', { urls: block });
-  if (before) await send('Page.addScriptToEvaluateOnNewDocument', { source: before });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `${LOCK};${before}` });
   const p = {
     problems, requests, send, run, size,
     goto: (path = '') => send('Page.navigate', { url: base + path }),
