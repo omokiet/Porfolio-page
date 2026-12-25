@@ -281,27 +281,36 @@ export const marbles = [...trail, giant, ...inBox];
 
 // ================================================================ photo frames
 // `side` is the way the frame faces; x/z is the wall surface, y the middle of the frame.
-function frame(side, x, y, z, w, h, photo, tilt = 0) {
+// `held` is the picture in it. From a child's height, `view` looks from one point of the rented room to another; `art` is a
+// painting everyone knows. `wrong` says how badly it is remembered: 1 is a yellow blur, 0 is right.
+function frame(side, x, y, z, w, h, photo, tilt = 0, held = {}) {
   const right = { N: [-1, 0, 0], S: [1, 0, 0], W: [0, 0, 1], E: [0, 0, -1] }[side];
   const out = { N: [0, 0, -1], S: [0, 0, 1], W: [-1, 0, 0], E: [1, 0, 0] }[side];
   const c = Math.cos(tilt), s = Math.sin(tilt);
   const u = [right[0] * c, s, right[2] * c].map((v) => v * w);
   const v = [-right[0] * s, c, -right[2] * s].map((k) => k * h);
-  frames.push({ o: [x, y, z].map((k, i) => k + out[i] * 0.012 - (u[i] + v[i]) / 2), u, v, photo });
+  frames.push({ o: [x, y, z].map((k, i) => k + out[i] * 0.012 - (u[i] + v[i]) / 2), u, v, photo, ...held });
 }
-frame('S', 4.7, 1.5, 11.3, 0.62, 0.42, 0);
-frame('S', 10, 2.52, 10.78, 0.5, 0.34, 1);
-frame('W', 16.2, 1.12, 12.15, 2.5, 1.7, 2);
-for (let i = 0; i < 10; i++) frame('N', 23.55 - i * 0.5, 1.5, 12.4, 0.38, 0.265, 3);
-frame('E', 6.9, 0.3, 9.6, 0.11, 0.075, 4);
-frame('S', 14.4, 1.5, 6.78, 0.46, 0.31, 6, Math.PI);
-frame('W', 24, 1.5, 12.24, 0.66, 0.44, 7);
-frames.push({ o: [14.0, 0.012, 8.35], u: [0.3, 0, -0.09], v: [-0.06, 0, -0.2], photo: 5, bare: true });
-for (const [side, x, y, z, w, h, tilt] of [
-  ['S', 25.4, 1.5, 7.6, 0.62, 0.42, 0], ['N', 26.4, 1.5, 9.8, 0.5, 0.34, 0], ['S', 27.6, 1.62, 7.6, 0.38, 0.265, 0.05], ['N', 29.0, 1.3, 9.8, 0.62, 0.42, -0.09],
-  ['S', 30.8, 1.9, 7.6, 0.8, 0.54, 0.16], ['N', 31.6, 1.05, 9.8, 0.38, 0.265, 0.3], ['E', 33, 1.7, 5.6, 0.9, 0.62, -0.22], ['E', 33, 0.7, 11.4, 0.5, 0.34, 0.5],
-  ['S', 40.6, 1.5, 2, 1.4, 0.95, 0.1], ['W', 45, 1.9, 5.4, 0.5, 0.34, -0.7],
-]) frame(side, x, y, z, w, h, -1, tilt);
+const view = (from, to, wrong, mirror) => ({ view: { from, to }, wrong, ...(mirror && { mirror }) });
+frame('S', 4.7, 1.5, 11.3, 0.62, 0.42, 0, 0, view([41.2, 1, 28.95], [41.95, 0.72, 30.6], 0.55, true)); // the television, the wrong way round
+frame('S', 10, 2.52, 10.78, 0.5, 0.34, 1, 0, { art: 'art-creation-of-adam.jpg', wrong: 0.35 }); // up by the ceiling, where it belongs
+frame('W', 16.2, 1.12, 12.15, 2.5, 1.7, 2, 0, view([43, 1.35, 24.7], [42.9, 1.3, 27.65], 0.4)); // the door of the room, as big as the door
+for (let i = 0; i < 10; i++) frame('N', 23.55 - i * 0.5, 1.5, 12.4, 0.38, 0.265, 3, 0, view([41.95, 0.85, 29.35], [41.68, 0.03, 28.86], i / 9)); // the marbles, clearer every time
+frame('E', 6.9, 0.3, 9.6, 0.11, 0.075, 4, 0, view([41.74, 0.34, 29.06], [41.62, 0.04, 28.86], 0.5));
+frame('S', 14.4, 1.5, 6.78, 0.46, 0.31, 6, Math.PI, view([42.2, 1.05, 29.3], [41.05, 0.25, 28.1], 0.45, true)); // the bed
+frame('W', 24, 1.5, 12.24, 0.66, 0.44, 7, 0, view([43.35, 1.05, 29], [43.4, 1.35, 32.15], 0.25)); // daybreak at the end of the passage
+frames.push({ o: [14.0, 0.012, 8.35], u: [0.3, 0, -0.09], v: [-0.06, 0, -0.2], photo: 5, bare: true, ...view([42.1, 0.95, 29.7], [42, 0.77, 30.5], 0.5) });
+const art = (name, wrong, more) => ({ art: `art-${name}.jpg`, wrong, ...more });
+for (const [side, x, y, z, w, h, tilt, held] of [
+  ['S', 25.4, 1.5, 7.6, 0.62, 0.42, 0, art('mona-lisa', 0.4, { sideways: true })], ['N', 26.4, 1.5, 9.8, 0.5, 0.34, 0], ['S', 27.6, 1.62, 7.6, 0.38, 0.265, 0.05], ['N', 29.0, 1.3, 9.8, 0.62, 0.42, -0.09, art('last-supper', 0.35, { mirror: true })],
+  ['S', 30.8, 1.9, 7.6, 0.8, 0.54, 0.16, art('school-of-athens', 0.25)], ['N', 31.6, 1.05, 9.8, 0.38, 0.265, 0.3], ['E', 33, 1.7, 5.6, 0.9, 0.62, -0.22], ['E', 33, 0.7, 11.4, 0.5, 0.34, 0.5],
+  ['S', 40.6, 1.5, 2, 1.4, 0.95, 0.1, art('hunters-in-the-snow', 0.15)], ['W', 45, 1.9, 5.4, 0.5, 0.34, -0.7],
+]) frame(side, x, y, z, w, h, -1, tilt, held);
+/** People to thank who made no model. */
+export const thanks = [{
+  title: 'Clair de lune (Claude Debussy)', author: 'Laurens Goedhart (https://soundcloud.com/laurensgoedhart)', license: 'CC-BY-3.0 (https://creativecommons.org/licenses/by/3.0/)',
+  source: 'https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg',
+}];
 
 // ================================================================ the way through
 export const zones = { office: [0, 24, 0, 18], wrong: [24, 45.3, 1.7, 14.3], hall: [25, 62, 14.3, 52], home: [R.x0, R.x1, R.z0, R.z1] };

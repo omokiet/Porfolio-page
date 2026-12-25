@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Camcorder } from './camcorder';
-import type { Marble, Place, PlaceData, ScreenId, Use, UseId, Vec3 } from './place-data';
+import type { Frame, Marble, Place, PlaceData, ScreenId, Use, UseId, Vec3 } from './place-data';
 import * as SH from './shaders';
 import { DRAWN, carpet, ceiling, flowerTile, wallpaper } from './surfaces';
 import { collide, depthAt, yearAt, zoneAt } from './walk';
@@ -51,6 +51,7 @@ export class MemoryScene {
   private time = { value: 0 };
   private hum = { value: 1 };
   private junk: { dispose(): void }[] = [];
+  private pictures = new Map<Frame, THREE.Mesh>();
   private keys = new Set<string>();
   private playing = false;
   private finger: number | null = null; // the pointer that is turning the view by dragging
@@ -196,6 +197,7 @@ export class MemoryScene {
     }
     this.rectangle(data.sky.o, data.sky.u, data.sky.v, this.material(SH.plainVert, SH.skyFrag, {}, { side: THREE.DoubleSide }));
     this.buildMarbles(data.marbles);
+    this.buildFrames(data.frames, images);
   }
 
   private buildLamps(data: PlaceData): void {
@@ -268,7 +270,40 @@ export class MemoryScene {
     }
   }
 
-  /** Puts photos into the frames near the surface. With none, the frames stay empty. */
+  /** Fills the frames: with paintings, and with looks at the rented room taken right now, so they always match it. */
+  private buildFrames(frames: readonly Frame[], images: Place['images']): void {
+    const taken = new Map<string, THREE.Texture>();
+    for (const f of frames) {
+      const shape = Math.hypot(...f.u) / Math.hypot(...f.v);
+      const flip = f.mirror ? -1 : 1;
+      let map: THREE.Texture;
+      if (f.view) {
+        const key = JSON.stringify(f.view);
+        if (!taken.has(key)) {
+          const target = this.keep(new THREE.WebGLRenderTarget(512, Math.round(512 / shape), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, samples: 4 }));
+          const eye = new THREE.PerspectiveCamera(FOV, shape, 0.04, 90);
+          eye.position.set(...f.view.from);
+          eye.lookAt(...f.view.to);
+          this.renderer.setRenderTarget(target);
+          this.renderer.render(this.scene, eye);
+          taken.set(key, target.texture);
+        }
+        map = taken.get(key)!;
+      } else if (f.art) map = this.texture(images.get(f.art)!, false);
+      else continue;
+      // pictures are stored top row first, looks at the room bottom row first
+      const turn = new THREE.Matrix2();
+      if (f.sideways) turn.set(0, 1, 1, 0);
+      else turn.set(flip, 0, 0, f.art ? -1 : 1);
+      this.pictures.set(f, this.rectangle(f.o, f.u, f.v, this.material(SH.plainVert, SH.memoryFrag, {
+        map: { value: map }, light: { value: new THREE.Vector3(...f.light) }, turn: { value: turn },
+        shape: { value: shape }, wrong: { value: f.wrong ?? 0 }, exposure: { value: f.art ? 0 : 13 },
+      })));
+    }
+    this.renderer.setRenderTarget(null);
+  }
+
+  /** Puts real photos into the frames of the offices, in place of what was remembered there. */
   hang(photos: readonly ImageBitmap[]): void {
     if (photos.length === 0) return;
     const maps = photos.map((p) => {
@@ -279,6 +314,7 @@ export class MemoryScene {
     for (const f of this.data.frames) {
       if (f.photo < 0) continue;
       const n = f.photo % photos.length;
+      this.pictures.get(f)?.removeFromParent();
       this.rectangle(f.o, f.u, f.v, this.material(SH.plainVert, SH.photoFrag, {
         map: { value: maps[n] }, light: { value: new THREE.Vector3(...f.light) },
         shape: { value: Math.hypot(...f.u) / Math.hypot(...f.v) }, photoShape: { value: photos[n].width / photos[n].height },

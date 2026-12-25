@@ -8,7 +8,11 @@ export type UseId = ScreenId | 'bed';
 type Slice = [offset: number, length: number];
 
 export interface Marble { x: number; y: number; z: number; r: number; hue: number; light: Vec3 }
-export interface Frame { o: Vec3; u: Vec3; v: Vec3; photo: number; bare?: boolean; light: Vec3 }
+/** Holds a look at the rented room (`view`) or a painting (`art`). `wrong`: 1 is badly remembered, 0 is right. */
+export interface Frame {
+  o: Vec3; u: Vec3; v: Vec3; photo: number; bare?: boolean; light: Vec3;
+  view?: { from: Vec3; to: Vec3 }; art?: string; wrong?: number; mirror?: boolean; sideways?: boolean;
+}
 /** `bulge`: how far the glass curves out along u and along v, in metres. */
 export interface Screen { id: ScreenId; o: Vec3; u: Vec3; v: Vec3; bulge: [number, number] }
 export interface Use { id: UseId; x: number; y: number; z: number; reach: number }

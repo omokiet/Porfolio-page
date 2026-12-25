@@ -253,14 +253,14 @@ const short = (v) => (Array.isArray(v) ? v.map(short) : typeof v === 'number' ? 
 const tidy = (list) => list.map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, short(v)])));
 writeFileSync(join(OUT, 'geometry.bin'), Buffer.concat(chunks));
 // Sizes let the page show honest progress; the version keeps a browser from mixing two bakes.
-const files = Object.fromEntries(['geometry.bin', 'lightmap.png', ...images.map((_, i) => `tex-${i}.jpg`)].map((f) => [f, readFileSync(join(OUT, f))]));
+const files = Object.fromEntries(['geometry.bin', 'lightmap.png', ...images.map((_, i) => `tex-${i}.jpg`), ...P.frames.flatMap((f) => f.art ?? [])].map((f) => [f, readFileSync(join(OUT, f))]));
 const version = Object.values(files).reduce((h, b) => h.update(b), createHash('sha1')).digest('hex').slice(0, 10);
 writeFileSync(join(OUT, 'scene.json'), JSON.stringify({
   version, files: Object.fromEntries(Object.entries(files).map(([f, b]) => [f, b.length])), emax: EMAX, world, props, screens: tidy(screens),
   marbles: tidy(P.marbles.map((m, i) => ({ ...m, light: lightOf(marbleAt[i]) }))),
   frames: tidy(P.frames.map((f, i) => ({ ...f, light: lightOf(frameAt[i]) }))),
   panels: tidy(P.panels), tubes: tidy(P.tubes), sky: P.sky, leak: P.leak, solids: P.solids, zones: P.zones, route: P.route, years: P.years, uses: P.uses,
-  spawn: P.spawn, bed: P.bed, home: P.home, credits: [...credits.values()],
+  spawn: P.spawn, bed: P.bed, home: P.home, credits: [...credits.values(), ...P.thanks],
   probes: Object.fromEntries(Object.entries(probes).map(([k, i]) => [k, short(lightOf(i)[1])])),
 }));
 log('light on the floor', JSON.stringify(Object.fromEntries(Object.entries(probes).map(([k, i]) => [k, lightOf(i).map((x) => +x.toFixed(3))]))));

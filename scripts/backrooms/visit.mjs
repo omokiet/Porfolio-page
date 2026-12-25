@@ -291,7 +291,7 @@ const checks = {
     assert.equal(await p.run('!!document.pointerLockElement'), false, 'the mouse is free for the player');
     await sleep(5000);
     await p.shot('50-home-tv');
-    assert.ok((await p.run('hear(500, 5000, 1500)')) < playing * 0.1, 'the bolero waits');
+    assert.ok((await p.run('hear(500, 5000, 1500)')) < playing * 0.1, 'the piano waits');
     await p.click('[data-act="next"]');
     await until('Túy ca', async () => /QAAcn777b1A/.test((await player())?.src ?? ''));
     await p.click('[data-act="next"]');
@@ -383,6 +383,35 @@ const checks = {
       await p.close();
     }
   },
+  async frames() {
+    const p = await open();
+    await enter(p);
+    await sleep(1500);
+    await p.run('backrooms.setTape(false)');
+    // average colour and contrast of what a visitor right in front of a frame sees in the middle of it
+    const look = async (f) => {
+      const [x, y, z] = f.o.map((o, i) => o + (f.u[i] + f.v[i]) / 2);
+      const n = [f.u[1] * f.v[2] - f.u[2] * f.v[1], 0, f.u[0] * f.v[1] - f.u[1] * f.v[0]], k = (Math.hypot(...f.u) * 1.1) / Math.hypot(...n);
+      await p.place(x + n[0] * k, z + n[2] * k, x, y, z);
+      await p.run('backrooms.settle()');
+      await sleep(500);
+      const { data } = await p.send('Page.captureScreenshot', { format: 'png' });
+      return p.run(`(async () => { const b = await createImageBitmap(await (await fetch('data:image/png;base64,${data}')).blob()), c = new OffscreenCanvas(240, 150), g = c.getContext('2d');
+        g.drawImage(b, b.width / 2 - 240, b.height / 2 - 150, 480, 300, 0, 0, 240, 150); const d = g.getImageData(0, 0, 240, 150).data, s = [0, 0, 0]; let q = 0;
+        for (let i = 0; i < d.length; i += 4) { for (let k = 0; k < 3; k++) s[k] += d[i + k] / 36000; q += ((d[i] + d[i + 1] + d[i + 2]) / 3) ** 2 / 36000; }
+        return { r: s[0], g: s[1], b: s[2], contrast: Math.sqrt(q - ((s[0] + s[1] + s[2]) / 3) ** 2) }; })()`);
+    };
+    const row = place.frames.filter((f) => f.photo === 3).sort((a, b) => b.wrong - a.wrong);
+    const first = await look(row[0]), last = await look(row[9]), mona = await look(place.frames.find((f) => f.art?.includes('mona')));
+    await p.shot('70-mona-lisa');
+    assert.ok(last.contrast > first.contrast * 1.5, `the marbles come clear: ${first.contrast.toFixed(1)} to ${last.contrast.toFixed(1)}`);
+    assert.ok(mona.contrast > 12, `a painting hangs there: ${mona.contrast.toFixed(1)}`);
+    await p.run(`(async () => { const c = new OffscreenCanvas(60, 40), g = c.getContext('2d'); g.fillStyle = '#f00'; g.fillRect(0, 0, 60, 40); backrooms.hang([await createImageBitmap(c)]); })()`);
+    const red = await look(row[9]);
+    assert.ok(red.r > red.g * 2.5, `a real photo takes the place of the remembered one: ${JSON.stringify(red)}`);
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  },
   async pictures() {
     if (!shots) return;
     const p = await open({ width: 1200, height: 900 });
@@ -393,7 +422,8 @@ const checks = {
     await p.click('[data-act="go"]');
     await sleep(1500);
     const views = {
-      '11-offices': [2.3, 16.2, 12, 1.4, 9.5], '12-photo-wall': [18.6, 9.2, 22, 1.4, 12.4], '13-big-frame': [12.6, 9.6, 16.2, 1.2, 12.2], '14-corridor': [22.4, 8.9, 34, 1.3, 8.6],
+      '11-offices': [2.3, 16.2, 12, 1.4, 9.5], '12-photo-wall': [18.6, 9.2, 22, 1.4, 12.4], '13-big-frame': [12.6, 9.6, 16.2, 1.2, 12.2], '14-corridor': [22.4, 8.9, 34, 1.3, 8.6], '15-first-frame': [5.3, 13.2, 4.7, 1.45, 11.3], '16-row': [18.4, 9.6, 22.4, 1.45, 12.4], '17-adam': [9.2, 12.9, 10, 2.45, 10.8], '18-bed': [14.2, 8.6, 14.4, 1.5, 6.8], '19-clearer': [22.9, 10.8, 23.2, 1.45, 12.4],
+      '28-last-supper': [28.4, 8.3, 29, 1.35, 9.8], '29-athens': [30.4, 9.3, 30.8, 1.8, 7.6], '30-hunters': [39.4, 5.4, 40.6, 1.5, 2],
       '21-corridor': [25, 8.9, 33, 1.35, 8.5], '22-wrong-room': [33.6, 9, 41.5, 1.1, 7.4], '23-amps': [40, 5.6, 44.2, 1.3, 2.4], '24-bed': [39.4, 5.2, 37, 0.9, 2.1], '25-lost-tv': [38.3, 9.6, 36.2, 0.3, 12.3], '26-tiles': [36.4, 6.6, 39, 0.2, 10.6], '27-door': [41.6, 11.6, 45, 1.2, 10.2],
       '31-hall': [39.1, 15.4, 42.6, 1.8, 27.6], '32-closer': [38.6, 21, 42.4, 1.5, 28], '33-door': [43.6, 24.4, 42.9, 1.4, 29],
       '41-inside': [43.2, 28, 42, 1.0, 30.9], '42-tv': [42.4, 29.1, 41.9, 0.8, 30.9], '43-passage': [43.35, 28.9, 43.4, 1.1, 32.2], '44-bed': [43.1, 30.3, 41, 0.5, 28.1], '45-box': [42.7, 29.5, 41.6, 0.05, 28.85], '46-loft': [42.6, 28.2, 41.2, 2.2, 30.4],

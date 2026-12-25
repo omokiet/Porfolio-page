@@ -113,6 +113,29 @@ void main() {
 }
 `;
 
+/** What the place believes a picture looked like: blurred, and in the only colour it knows. `exposure` is for views of the room. */
+export const memoryFrag = /* glsl */ `
+uniform sampler2D map; uniform vec3 light; uniform mat2 turn; uniform float shape, wrong, exposure;
+varying vec2 vUv; varying vec3 vPos;
+${haze}
+void main() {
+  vec2 rim = min(vUv, 1.0 - vUv) * vec2(max(shape, 1.0), max(1.0 / shape, 1.0));
+  vec3 c = vec3(0.74, 0.72, 0.64);
+  if (min(rim.x, rim.y) > 0.045) {
+    vec2 uv = turn * (vUv - 0.5) + 0.5;
+    float far = wrong * wrong * 0.055;
+    c = vec3(0.0);
+    for (int i = 0; i < 24; i++) {
+      float a = float(i) * 2.4, r = sqrt((float(i) + 0.5) / 24.0) * far;
+      c += texture2D(map, clamp(uv + r * vec2(cos(a), sin(a)), 0.0, 1.0), wrong * 3.0).rgb / 24.0;
+    }
+    if (exposure > 0.0) c = 1.0 - exp(-c * exposure);
+    c = mix(c, mix(vec3(0.05, 0.03, 0.005), vec3(0.9, 0.72, 0.3), dot(c, vec3(0.3, 0.59, 0.11))), 0.2 + 0.8 * wrong);
+  }
+  gl_FragColor = vec4(applyHaze(c * min(light, 1.0) / 3.14159, vPos), 1.0);
+}
+`;
+
 export const plainVert = /* glsl */ `
 varying vec2 vUv; varying vec3 vPos;
 void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vPos = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }

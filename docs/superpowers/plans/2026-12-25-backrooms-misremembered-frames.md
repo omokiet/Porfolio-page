@@ -1,6 +1,8 @@
 # Misremembered Frames and the Tune Implementation Plan
 
 
+> **Changed while building:** the tune is a recording of "Clair de lune" instead of Task 2's "Frère Jacques", so there is no wrong-key version, and five Renaissance paintings hang among the looks at the room. The spec has the final state.
+
 **Goal:** Fill the empty frames in the offices with wrong pictures of the rented room, and make the music on the way down a tune everybody knows, remembered wrong until the hall.
 
 **Architecture:** The page takes the pictures itself when it loads: it renders the rented room once per viewpoint into a texture, and a shader makes that picture wrong by a given amount. Nothing new to download, and the pictures always match the room. The tune is one stereo file: the wrong version on the left, the right one on the right, so both always run in step and the page only fades between them.

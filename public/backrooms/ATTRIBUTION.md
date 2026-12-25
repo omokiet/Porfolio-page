@@ -18,8 +18,15 @@ All of them were resized, simplified and given smaller textures, and the light o
 
 - Walls, floors, wallpaper, carpet, tiles and all other furniture: `scripts/backrooms/place.mjs`, `scripts/backrooms/shapes.mjs`, `src/backrooms/surfaces.ts`
 - The light: `scripts/backrooms/bake.mjs`
-- The instrumental bolero: `scripts/backrooms/bolero.mjs`
 
-## Songs
+## Music
 
-No recorded song is stored here. The two televisions show YouTube's own player, which streams from the channels of the rights holders and other uploaders.
+*Clair de lune (Claude Debussy)*, played by Laurens Goedhart in 2011, CC-BY-3.0 (https://creativecommons.org/licenses/by/3.0/), https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg. Shortened to its opening, levelled, and slowed and dulled by the page while the visitor is far away. Debussy's work itself is in the public domain.
+
+## Paintings
+
+All in the public domain, from Wikimedia Commons, cropped and made small; the page blurs and yellows them: Michelangelo, *The Creation of Adam*; Leonardo da Vinci, *Mona Lisa* and *The Last Supper*; Raphael, *The School of Athens*; Pieter Bruegel the Elder, *The Hunters in the Snow*.
+
+## Songs on the televisions
+
+None of them is stored here. The two televisions show YouTube's own player, which streams from the channels of the rights holders and other uploaders.

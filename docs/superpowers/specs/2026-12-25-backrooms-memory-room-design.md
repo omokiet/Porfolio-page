@@ -52,7 +52,7 @@ Trong lòng khoảng 3,6 × 4,6 m, trần 3,6 m, sàn gác ở 2,05 m. Không c�
 
 ## Nhạc
 
-- **Trên đường đi:** giai điệu "Frère Jacques" ("Kìa con bướm vàng"), dân ca mấy trăm năm tuổi nên không vướng bản quyền, trên nền guitar bolero, tạo bằng script. Chỉ một file. Từ văn phòng tới hết khu 2 nó bị nhớ nhầm sang giọng thứ, chậm, đục, vang và lẫn tiếng xước; bước vào đại sảnh thì trở lại đúng giọng trưởng, tới căn trọ thì rõ hẳn. Bài của Đan Nguyên chỉ phát được trên tivi: bản thu và giai điệu đều có bản quyền, còn YouTube bắt buộc trình phát phải nhìn thấy được.
+- **Trên đường đi:** "Clair de lune" của Debussy, bản piano của Laurens Goedhart (2011, CC-BY 3.0), cắt đoạn mở đầu dài 96 giây và nối lại ở khoảng lặng cuối câu. Trang làm nó chậm, đục, vang và lẫn tiếng xước theo độ sâu, tới căn trọ thì về nguyên bản. Bài của Đan Nguyên chỉ phát được trên tivi: bản thu và giai điệu đều có bản quyền, còn YouTube bắt buộc trình phát phải nhìn thấy được.
 - **Tivi khu 2:** YouTube, 8 bài Kane Parsons và The Caretaker đang có.
 - **Tivi căn trọ:** YouTube, ba bài Đan Nguyên do chủ dự án chọn: "Chuyện hoa sim", "Túy ca", "Linh hồn tượng đá", đều từ kênh chính thức của Asia.
 
@@ -62,7 +62,7 @@ Các bản thu này đều có bản quyền nên không đặt file nào lên r
 
 Thêm ngày 25/12/2026, sau khi chủ dự án đi thử và thấy nơi này còn trống vắng. Đi thẳng tới căn trọ chỉ 59 m, 26 giây; khu văn phòng mất phần ruột khi bỏ ảnh bạn bè.
 
-Mỗi khung ở khu 1 treo một tấm hình của chính căn trọ, nhìn từ tầm mắt trẻ con, nhưng nhớ sai: ám màu vàng của tường, nhòe, có tấm lật ngược trái phải. Dãy mười tấm đều là hộp bi, tấm gặp đầu tiên gần như không ra hình, tấm cuối gần đúng. Khung to bằng cửa là chính cánh cửa căn trọ. Khách không được báo trước; tới nơi thật thì tự nhận ra. Khung ở hành lang và khu 2 vẫn trống, vì ở đó đồ vật đã đứng ngoài khung.
+Mỗi khung ở khu 1 treo một tấm hình của chính căn trọ, nhìn từ tầm mắt trẻ con, nhưng nhớ sai: ám màu vàng của tường, nhòe, có tấm lật ngược trái phải. Dãy mười tấm đều là hộp bi, tấm gặp đầu tiên gần như không ra hình, tấm cuối gần đúng. Khung to bằng cửa là chính cánh cửa căn trọ. Khách không được báo trước; tới nơi thật thì tự nhận ra. Xen vào đó là năm bức tranh Phục hưng ai cũng biết, cũng bị nhớ sai: "Sự tạo dựng Adam" sát trần, "Mona Lisa" treo nằm ngang, "Bữa tiệc ly" lật ngược trái phải, "Trường Athens" treo nghiêng, "Thợ săn trong tuyết" ở phòng nhớ sai. Không dùng Picasso (mất năm 1973, còn bản quyền ở nhiều nước). Các khung còn lại ở hành lang và khu 2 vẫn trống.
 
 Trang tự chụp các tấm này lúc tải, không thêm file nào. Sau này có ảnh thật thì ảnh thật thay vào đúng các khung đó.
 

@@ -2,9 +2,9 @@ import { placeUrl } from './place-data';
 import { wear } from './walk';
 import type { Zone } from './walk';
 
-// Everything you hear is made here or by scripts/backrooms/bolero.mjs. No recorded song is involved.
+// Everything you hear is made here, except Clair de lune, which scripts/backrooms/song.mjs cuts from a recording.
 
-const LOOP = (16 * 4 * 60) / 54; // seconds; the file has a second to spare on both sides
+const LOOP = 96; // seconds; the file has half a second to spare in front
 const SLOW = 0.35; // how gently levels move, in seconds
 
 interface Parts {
@@ -108,7 +108,7 @@ export class Sound {
 
   private async loadSong(ctx: AudioContext, signal: AbortSignal): Promise<void> {
     try {
-      const res = await fetch(placeUrl('bolero.mp3'), { signal });
+      const res = await fetch(placeUrl('clair-de-lune.mp3'), { signal });
       if (!res.ok) return;
       const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
       if (signal.aborted || !this.parts) return;
@@ -119,7 +119,7 @@ export class Sound {
       s.loopEnd = 0.5 + LOOP;
       s.connect(this.parts.song.tone);
       this.parts.song.sway.connect(s.detune);
-      s.start(0, 0.5 + Math.random() * LOOP * 0.5);
+      s.start(0, 0.5);
       this.parts.song.source = s;
       this.place(this.depth, this.zone);
     } catch {

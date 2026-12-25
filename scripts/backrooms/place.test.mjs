@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { collide, depthAt, yearAt, zoneAt } from '../../src/backrooms/walk.ts';
-import { frames, marbles, panels, route, solids, spawn, trail, uses, years, zones } from './place.mjs';
+import { existsSync } from 'node:fs';
+import { frames, home, marbles, panels, route, solids, spawn, trail, uses, years, zones } from './place.mjs';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const inside = (p, pad = 0) => solids.some(([x0, x1, z0, z1]) => p.x > x0 - pad && p.x < x1 + pad && p.z > z0 - pad && p.z < z1 + pad);
@@ -99,4 +100,22 @@ test('a wall may cut a lamp in two, but leaves no sliver of it', () => {
     const left = x1 - x0 < z1 - z0 ? [x0 - lamp[0], lamp[1] - x1] : [z0 - lamp[2], lamp[3] - z1];
     for (const k of left) assert.ok(k <= 0.001 || k >= 0.2, `${(k * 100).toFixed(0)} cm of the lamp at ${x}, ${z} sticks out of a wall`);
   }
+});
+
+test('every frame in the offices holds something, and pictures of the room look at the room', () => {
+  for (const f of frames) {
+    if (f.photo >= 0) assert.ok(f.view || f.art, `the frame at ${f.o} is empty`);
+    if (!f.view && !f.art) continue;
+    assert.ok(f.wrong >= 0 && f.wrong <= 1);
+    if (f.art) assert.ok(existsSync(`public/backrooms/${f.art}`), f.art);
+    else assert.ok(f.view.to[0] > home.x0 && f.view.to[0] < home.x1 && f.view.to[2] >= home.z0 && f.view.to[2] <= home.z1, `looks at ${f.view.to}`);
+  }
+  assert.equal(frames.filter((f) => f.art).length, 5);
+  assert.ok(frames.some((f) => !f.view && !f.art), 'some frames past the offices stay empty');
+});
+
+test('the ten in a row get clearer on the way in', () => {
+  const row = frames.filter((f) => f.photo === 3).sort((a, b) => a.o[0] - b.o[0]).map((f) => f.wrong);
+  assert.deepEqual([row.length, row[0], row[9]], [10, 1, 0]);
+  for (let i = 1; i < 10; i++) assert.ok(row[i] < row[i - 1]);
 });

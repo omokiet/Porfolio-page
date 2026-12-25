@@ -12,7 +12,7 @@ One walk, about two minutes: yellow offices, a corridor and a room that remember
 
 **A listen and a look.** The sound has only been measured, never heard. Guesses about the room are listed in the design under "Đang đoán".
 
-Photos are optional: none are chosen yet, and the frames in the offices are meant to work empty. When there are some, put them in `private/photos/` (git ignores `private/`) and run `node scripts/backrooms/photos.mjs`. Name them `1.jpg`, `2.jpg`... to choose the order: 1 hangs at eye level, 3 is as big as a door, 4 repeats ten times. An iPhone `.heic` is skipped and named; export it as JPG.
+The frames show the rented room and five Renaissance paintings, remembered wrong; the page takes the looks at the room itself when it loads. Real photos are optional and replace the ones in the offices: put them in `private/photos/` (git ignores `private/`) and run `node scripts/backrooms/photos.mjs`. Name them `1.jpg`, `2.jpg`... to choose the order: 1 hangs at eye level, 3 is as big as a door, 4 repeats ten times. An iPhone `.heic` is skipped and named; export it as JPG.
 
 ## Models
 
@@ -24,8 +24,9 @@ The televisions, the amplifier, the cassette deck and the bed are Sketchfab down
 |---|---|---|
 | Layout, light, where things stand | `scripts/backrooms/place.mjs` | `node scripts/backrooms/bake.mjs` (about 5 minutes; `0.3` for a quick look) |
 | Things built in code | `scripts/backrooms/shapes.mjs` | the same |
-| The song | `scripts/backrooms/bolero.mjs` | itself (needs ffmpeg) |
+| The piano on the way down | `scripts/backrooms/song.mjs` | itself (needs ffmpeg) |
+| What hangs in the frames | `scripts/backrooms/place.mjs` (`view`, `art`, `wrong`) | the bake |
 | Songs on the televisions | `src/backrooms/tracks.ts` | nothing |
 | Surfaces, camera look | `src/backrooms/surfaces.ts`, `shaders.ts` | nothing |
 
-Checks: `npm test`, then `node scripts/backrooms/visit.mjs` (add `--shots some-folder` for pictures). Browsers open the sealed photos only over https or on localhost, so a phone visiting the dev server over Wi-Fi sees empty frames. Baking and photos need Python with Pillow. Baked files are committed, so GitHub Actions never bakes; bake at full quality before committing, and not often, because each bake adds about 4 MB to the history.
+Checks: `npm test`, then `node scripts/backrooms/visit.mjs` (add `--shots some-folder` for pictures). Browsers open the sealed photos only over https or on localhost, so a phone visiting the dev server over Wi-Fi does not see them. Baking and photos need Python with Pillow. Baked files are committed, so GitHub Actions never bakes; bake at full quality before committing, and not often, because each bake adds about 4 MB to the history.

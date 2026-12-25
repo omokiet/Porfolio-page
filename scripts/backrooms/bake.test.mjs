@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import * as THREE from 'three';
+import * as P from './place.mjs';
 import { edgeFor, leaveOut, lighten, readModel, subdivide } from './models.mjs';
 
 const OUT = 'public/backrooms';
 const load = () => JSON.parse(readFileSync(join(OUT, 'scene.json'), 'utf8'));
-const files = (scene) => ['scene.json', 'geometry.bin', 'lightmap.png', ...scene.props.groups.map((g) => g.tex).filter((t) => t && !t.startsWith('@')), 'bolero.mp3']
-  .filter((f) => f !== 'bolero.mp3' || existsSync(join(OUT, f)));
+const files = (scene) => ['scene.json', 'geometry.bin', 'clair-de-lune.mp3', ...Object.keys(scene.files)].filter((f, i, all) => all.indexOf(f) === i);
 
 test('baked files exist and stay within 6 MB together', () => {
   let sum = 0;
@@ -130,4 +130,12 @@ test('each television knows where its glass is and how it curves', () => {
     const [w, h] = [Math.hypot(...s.u), Math.hypot(...s.v)];
     assert.ok(w > 0.3 && w < 0.5 && w / h > 1.2 && w / h < 1.4, `${s.id}: ${w.toFixed(2)} x ${h.toFixed(2)} m`);
   }
+});
+
+test('scene.json says what place.mjs says', () => {
+  const scene = load();
+  const round = (v) => JSON.parse(JSON.stringify(v), (_, x) => (typeof x === 'number' ? Math.round(x * 1e4) / 1e4 + 0 : x)); // + 0 turns -0 into 0
+  for (const k of ['uses', 'bed', 'route', 'years', 'zones', 'solids', 'spawn']) assert.deepEqual(round(scene[k]), round(P[k]), k);
+  assert.deepEqual(scene.frames.map(({ light, ...f }) => round(f)), P.frames.map(round));
+  for (const f of P.frames) if (f.art) assert.ok(scene.files[f.art], `${f.art} is not among the files`);
 });
