@@ -15,7 +15,7 @@ Một đường liền, đi bộ khoảng 2 phút. Dữ liệu tải hết một
 
 | Khu | Thấy | Nghe | Năm ở góc màn hình |
 |---|---|---|---|
-| 1. Văn phòng vàng | Khung ảnh treo sai cách: sát trần, lặp mười lần dọc tường, to bằng cánh cửa. Khung để trống; khi nào có ảnh bạn bè thì treo vào, người trong ảnh giữ nguyên vẹn. Viên bi đầu tiên trên thảm. | Đèn ù, bước chân, tiếng nhạc rất xa và méo | 2026, lùi dần tới 2023 |
+| 1. Văn phòng vàng | Khung ảnh treo sai cách: sát trần, lặp mười lần dọc tường, to bằng cánh cửa. Trong khung là hình căn trọ do nơi này nhớ sai (xem "Khung ảnh nhớ sai"). Viên bi đầu tiên trên thảm. | Đèn ù, bước chân, tiếng nhạc rất xa và méo | 2026, lùi dần tới 2023 |
 | 2. Hành lang và căn phòng nhớ sai | Khung ảnh trống, bên trong chỉ có giấy dán tường. Giường xếp dính vào tường, thang đâm vào trần kín, âm ly chồng kín một góc, tivi nằm dưới sàn, một viên bi cao 1,6 m. | Nhạc gần hơn, vẫn chậm và nhòe | Lùi nhanh |
 | 3. Đại sảnh tối | Trần cao 8 m, cột mờ trong bóng tối. Ở giữa là căn trọ sáng đèn, ánh sáng qua song cửa hắt ra thảm. | Nhạc bắt đầu nhận ra được | 2012 tới 2010 |
 | 4. Căn trọ | Mọi thứ nằm đúng chỗ, đúng cỡ, sạch sẽ. | Nhạc rõ, phát từ bộ âm ly | Đứng yên ở 2007, 5 giờ 30 sáng |
@@ -52,11 +52,21 @@ Trong lòng khoảng 3,6 × 4,6 m, trần 3,6 m, sàn gác ở 2,05 m. Không c�
 
 ## Nhạc
 
-- **Trên đường đi:** một đoạn bolero không lời khoảng 60–75 giây, giai điệu tự viết, tạo bằng script. Chỉ một file. Trang web tự làm nó chậm, đục, vang và lẫn tiếng xước theo độ sâu, vào căn trọ thì về nguyên bản. Từ lúc ra khỏi văn phòng đã phải nghe được giai điệu.
+- **Trên đường đi:** giai điệu "Frère Jacques" ("Kìa con bướm vàng"), dân ca mấy trăm năm tuổi nên không vướng bản quyền, trên nền guitar bolero, tạo bằng script. Chỉ một file. Từ văn phòng tới hết khu 2 nó bị nhớ nhầm sang giọng thứ, chậm, đục, vang và lẫn tiếng xước; bước vào đại sảnh thì trở lại đúng giọng trưởng, tới căn trọ thì rõ hẳn. Bài của Đan Nguyên chỉ phát được trên tivi: bản thu và giai điệu đều có bản quyền, còn YouTube bắt buộc trình phát phải nhìn thấy được.
 - **Tivi khu 2:** YouTube, 8 bài Kane Parsons và The Caretaker đang có.
 - **Tivi căn trọ:** YouTube, ba bài Đan Nguyên do chủ dự án chọn: "Chuyện hoa sim", "Túy ca", "Linh hồn tượng đá", đều từ kênh chính thức của Asia.
 
 Các bản thu này đều có bản quyền nên không đặt file nào lên repo. Trình phát YouTube chỉ tải sau khi khách bấm vào tivi, hiện ngay trên mặt tivi khi máy quay tiến lại gần, và dừng hẳn khi khách bấm E lần nữa, bấm Esc hoặc bước đi. Rộng ít nhất 480 × 270 trên máy tính; trên điện thoại thì hết chiều ngang màn hình, không dưới 200 × 200. Không bao giờ phát khi bị ẩn. Lúc tivi đang phát thì đoạn bolero im. Nếu YouTube bị chặn thì tivi giữ nguyên hình lúc chưa bật (nhiễu hạt ở khu 2, nền xanh ở căn trọ) và có một dòng báo.
+
+## Khung ảnh nhớ sai
+
+Thêm ngày 25/12/2026, sau khi chủ dự án đi thử và thấy nơi này còn trống vắng. Đi thẳng tới căn trọ chỉ 59 m, 26 giây; khu văn phòng mất phần ruột khi bỏ ảnh bạn bè.
+
+Mỗi khung ở khu 1 treo một tấm hình của chính căn trọ, nhìn từ tầm mắt trẻ con, nhưng nhớ sai: ám màu vàng của tường, nhòe, có tấm lật ngược trái phải. Dãy mười tấm đều là hộp bi, tấm gặp đầu tiên gần như không ra hình, tấm cuối gần đúng. Khung to bằng cửa là chính cánh cửa căn trọ. Khách không được báo trước; tới nơi thật thì tự nhận ra. Khung ở hành lang và khu 2 vẫn trống, vì ở đó đồ vật đã đứng ngoài khung.
+
+Trang tự chụp các tấm này lúc tải, không thêm file nào. Sau này có ảnh thật thì ảnh thật thay vào đúng các khung đó.
+
+Đã cân nhắc và để sau: đèn phía sau tắt dần, tầm mắt thấp dần, có người ở nhà (đèn và tiếng nước sau cửa WC, tiếng buổi sáng), thêm đồ vật, thêm phòng để lạc.
 
 ## Ảnh bạn bè
 
