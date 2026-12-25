@@ -12,9 +12,9 @@ Tôi là sinh viên năm 4 ngành Công nghệ thông tin, Trường Đại họ
 
 | Dự án | Nó làm gì | Công nghệ |
 |---|---|---|
-| [Uptime Guardian](https://github.com/omokiet/UptimeGuardian) | Giám sát dịch vụ từ nhiều vùng cùng lúc. Đạt 2.510 RPS, độ phủ kiểm thử 99%. | Go, FastAPI, Redis, PostgreSQL, Prometheus |
+| [Uptime Guardian](https://github.com/omokiet/Uptime-Guardian) | Giám sát dịch vụ từ nhiều vùng cùng lúc. Đạt 2.510 RPS, độ phủ kiểm thử 99%. | Go, FastAPI, Redis, PostgreSQL, Prometheus |
 | [Zero-Knowledge Password Manager](https://github.com/omokiet/password-manager) | Két mật khẩu chạy ngoại tuyến trên Windows, macOS và Linux. Khóa dẫn xuất bằng Argon2id, dữ liệu mã hóa bằng SQLCipher. | Rust, Tauri v2, React |
-| [Vul-Scanner](https://github.com/omokiet/Vul-scanner) ([chạy thử](https://vul-scanner.onrender.com)) | Quét cổng mạng, chứng chỉ SSL/TLS, header bảo mật, thư mục ẩn và tên miền phụ. | Python, Nmap, Docker |
+| [Vul-Scanner](https://github.com/omokiet/Vul-scanner) | Quét cổng mạng, chứng chỉ SSL/TLS, header bảo mật, thư mục ẩn và tên miền phụ. | Python, Nmap, Docker |
 | [HCMUE Youth Portal](https://youth.hcmue.edu.vn) | Quản lý hoạt động Đoàn - Hội của trường: ngày tình nguyện, mượn phòng, báo cáo, phân quyền. | FastAPI, React, PostgreSQL, Nginx |
 | HEMIS HCMUE | Tham gia thiết kế cơ sở dữ liệu giáo dục đại học gồm 13 phân hệ, 253 bảng. Truy vấn báo cáo giảm 35% độ trễ. | PostgreSQL, FastAPI, ETL |
 

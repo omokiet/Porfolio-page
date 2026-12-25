@@ -222,7 +222,7 @@ export const getTranslations = (lang: 'vi' | 'en') => {
         image: '/Porfolio-page/ug_dashboard.png',
         tags: ['Go', 'FastAPI', 'Redis', 'PostgreSQL', 'Docker', 'Prometheus'],
         link: '',
-        github: 'https://github.com/omokiet/UptimeGuardian',
+        github: 'https://github.com/omokiet/Uptime-Guardian',
         status: 'completed'
       },
       {
