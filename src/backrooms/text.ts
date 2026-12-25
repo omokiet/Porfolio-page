@@ -1,5 +1,8 @@
 // Every word the 3D place says. There are few on purpose: nothing in it is explained.
 
+/** The camcorder writes this over the rented room, in every language. */
+export const HOME_TITLE = 'My first ever home';
+
 const VI = {
   title: 'Nơi này đang cố nhớ',
   intro: 'Gần mặt đất nó nhớ sai. Càng xuống sâu càng đúng. Cứ đi theo những viên bi.',

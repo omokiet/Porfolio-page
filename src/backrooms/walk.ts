@@ -53,6 +53,43 @@ export function depthAt(x: number, z: number, route: readonly Point[]): number {
   return at / total;
 }
 
+/** Measures how many metres along the route any spot is. It does not see through the walls between zones. */
+export function ruler(route: readonly Point[], zones: Readonly<Record<Zone, Rect>>): (x: number, z: number) => number {
+  const total = route.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - route[i][0], z - route[i][1]), 0);
+  const reach: Partial<Record<Zone, [number, number]>> = {};
+  for (let i = 1; i < route.length; i++) {
+    for (let k = 0; k <= 40; k++) {
+      const x = route[i - 1][0] + ((route[i][0] - route[i - 1][0]) * k) / 40;
+      const z = route[i - 1][1] + ((route[i][1] - route[i - 1][1]) * k) / 40;
+      const zone = zoneAt(x, z, zones);
+      if (!zone) continue;
+      const m = depthAt(x, z, route) * total;
+      const [lo, hi] = reach[zone] ?? [m, m];
+      reach[zone] = [Math.min(lo, m), Math.max(hi, m)];
+    }
+  }
+  reach.home = [total, total];
+  return (x, z) => {
+    const zone = zoneAt(x, z, zones);
+    const [lo, hi] = (zone && reach[zone]) ?? [0, total];
+    return Math.max(lo, Math.min(hi, depthAt(x, z, route) * total));
+  };
+}
+
+const BEHIND = 7; // metres a visitor gets ahead of a lamp before it goes out
+
+/** How many lamps have gone out behind somebody who got this far. `lamps` are their metres along the route, in order. */
+export function lampsOut(lamps: readonly number[], furthest: number): number {
+  return lamps.filter((m) => m < furthest - BEHIND).length;
+}
+
+/** Up to how many metres along the route it is dark once that many lamps are out. */
+export function frontOf(lamps: readonly number[], out: number): number {
+  if (out === 0) return -10;
+  const last = lamps[out - 1];
+  return Math.min(last + 1.5, (last + (lamps[out] ?? Infinity)) / 2);
+}
+
 /** The year the camcorder believes it is, by depth. */
 export function yearAt(depth: number, stops: readonly (readonly [depth: number, year: number])[]): number {
   for (let i = 1; i < stops.length; i++) {

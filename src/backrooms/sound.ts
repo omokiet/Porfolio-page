@@ -1,8 +1,9 @@
+import type { Bearing } from './MemoryScene';
 import { placeUrl } from './place-data';
 import { wear } from './walk';
 import type { Zone } from './walk';
 
-// Everything you hear is made here, except Clair de lune, which scripts/backrooms/song.mjs cuts from a recording.
+// Everything you hear is made here, except Clair de lune and the tap, which scripts/backrooms/sounds.mjs cuts from recordings.
 
 const LOOP = 96; // seconds; the file has half a second to spare in front
 const SLOW = 0.35; // how gently levels move, in seconds
@@ -12,6 +13,9 @@ interface Parts {
   hum: GainNode;
   low: GainNode;
   noise: AudioBuffer;
+  /** The long empty building everything is heard in. */
+  hallway: AudioNode;
+  tap: { tone: BiquadFilterNode; level: GainNode; pan: StereoPannerNode };
   song: { tone: BiquadFilterNode; dry: GainNode; wet: GainNode; level: GainNode; duck: GainNode; crackle: GainNode; sway: GainNode; source: AudioBufferSourceNode | null };
 }
 
@@ -21,6 +25,7 @@ export class Sound {
   private volume: number;
   private depth = 0;
   private zone: Zone = 'office';
+  private around = { lit: 1, door: { metres: 99, side: 0 } as Bearing };
   private off = new AbortController();
 
   constructor(volume: number) {
@@ -101,29 +106,40 @@ export class Sound {
     lfo.connect(sway);
     lfo.start();
 
-    this.parts = { master, hum, low, noise, song: { tone, dry, wet, level, duck, crackle, sway, source: null } };
-    this.place(this.depth, this.zone);
+    // somebody at a tap, behind the door of the toilet
+    const pan = ctx.createStereoPanner();
+    pan.connect(duck);
+    const tapLevel = gain(0, pan);
+    const tap = { tone: filter('lowpass', 600, tapLevel, 0.5), level: tapLevel, pan };
+
+    this.parts = { master, hum, low, noise, hallway, tap, song: { tone, dry, wet, level, duck, crackle, sway, source: null } };
+    this.place(this.depth, this.zone, this.around);
     void this.loadSong(ctx, signal);
+    void this.fetch(ctx, 'tap.mp3', signal).then((water) => water && !signal.aborted && loop(water, tap.tone));
   }
 
   private async loadSong(ctx: AudioContext, signal: AbortSignal): Promise<void> {
+    const buffer = await this.fetch(ctx, 'clair-de-lune.mp3', signal);
+    if (!buffer || signal.aborted || !this.parts) return;
+    const s = ctx.createBufferSource();
+    s.buffer = buffer;
+    s.loop = true;
+    s.loopStart = 0.5;
+    s.loopEnd = 0.5 + LOOP;
+    s.connect(this.parts.song.tone);
+    this.parts.song.sway.connect(s.detune);
+    s.start(0, 0.5);
+    this.parts.song.source = s;
+    this.place(this.depth, this.zone, this.around);
+  }
+
+  /** Null if it cannot be had. Without its recordings the place is only quieter. */
+  private async fetch(ctx: AudioContext, file: string, signal: AbortSignal): Promise<AudioBuffer | null> {
     try {
-      const res = await fetch(placeUrl('clair-de-lune.mp3'), { signal });
-      if (!res.ok) return;
-      const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
-      if (signal.aborted || !this.parts) return;
-      const s = ctx.createBufferSource();
-      s.buffer = buffer;
-      s.loop = true;
-      s.loopStart = 0.5;
-      s.loopEnd = 0.5 + LOOP;
-      s.connect(this.parts.song.tone);
-      this.parts.song.sway.connect(s.detune);
-      s.start(0, 0.5);
-      this.parts.song.source = s;
-      this.place(this.depth, this.zone);
+      const res = await fetch(placeUrl(file), { signal });
+      return res.ok ? await ctx.decodeAudioData(await res.arrayBuffer()) : null;
     } catch {
-      // Without the song the place is only quieter
+      return null;
     }
   }
 
@@ -159,14 +175,19 @@ export class Sound {
     if (this.ctx) p.setTargetAtTime(value, this.ctx.currentTime, seconds);
   }
 
-  /** Where the visitor is decides what is left of the song. */
-  place(depth: number, zone: Zone): void {
+  /** Where the visitor is decides what is left of the song, whether lamps still hum, and how near the tap is. */
+  place(depth: number, zone: Zone, around: { lit: number; door: Bearing }): void {
     this.depth = depth;
     this.zone = zone;
+    this.around = around;
     const p = this.parts;
     if (!p) return;
     const w = wear(depth);
-    this.set(p.hum.gain, { office: 0.055, wrong: 0.035, hall: 0.008, home: 0.012 }[zone]);
+    this.set(p.hum.gain, { office: 0.055, wrong: 0.035, hall: 0.008, home: 0.012 }[zone] * around.lit);
+    const near = Math.max(0, 1 - around.door.metres / 9) ** 2;
+    this.set(p.tap.level.gain, near * 0.55);
+    this.set(p.tap.tone.frequency, 450 + 2600 * near);
+    this.set(p.tap.pan.pan, around.door.side * 0.7);
     this.set(p.low.gain, zone === 'hall' ? 0.3 : 0.13);
     this.set(p.song.tone.frequency, w.cutoff);
     this.set(p.song.dry.gain, 1 - w.wet);
@@ -204,6 +225,31 @@ export class Sound {
     s.connect(f).connect(g).connect(parts.master);
     s.start(t, Math.random());
     s.stop(t + 0.18);
+  }
+
+  /** A relay lets go somewhere behind the visitor, and the empty rooms answer. */
+  lampOut({ metres, side }: Bearing): void {
+    const { ctx, parts } = this;
+    if (!ctx || !parts) return;
+    const t = ctx.currentTime;
+    const s = ctx.createBufferSource();
+    s.buffer = parts.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 420 + Math.random() * 260;
+    f.Q.value = 1.1;
+    const g = ctx.createGain();
+    const loud = 3.2 / (1 + metres * 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(loud, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(loud * 0.12, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.16);
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = side * 0.8;
+    s.connect(f).connect(g).connect(pan).connect(parts.master);
+    g.connect(parts.hallway);
+    s.start(t, Math.random());
+    s.stop(t + 0.2);
   }
 
   fadeOut(seconds: number): void {

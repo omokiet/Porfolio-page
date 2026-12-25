@@ -47,3 +47,12 @@ test('the loop turns over in silence', () => {
     assert.ok(max < -30, `${max} dB at ${at} s`);
   }
 });
+
+test('the tap is turned on and off by somebody, and begins and ends turned off', () => {
+  const out = spawnSync('ffmpeg', ['-hide_banner', '-i', 'public/backrooms/tap.mp3', '-af', 'silencedetect=noise=-42dB:d=1', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const pauses = [...out.matchAll(/silence_duration: ([\d.]+)/g)].map((m) => Number(m[1]));
+  assert.ok(pauses.length >= 3, `${pauses.length} pauses`);
+  const [, m, s] = out.match(/Duration: \d+:(\d+):([\d.]+)/);
+  const end = Number(m) * 60 + Number(s), last = Number([...out.matchAll(/silence_start: ([\d.]+)/g)].at(-1)[1]);
+  assert.ok(end > 45 && end < 60 && end - last > 1, `ends at ${end}, last silence from ${last}`);
+});

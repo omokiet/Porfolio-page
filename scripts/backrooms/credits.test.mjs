@@ -15,7 +15,7 @@ test('everyone whose model is used is thanked, with licence and link', () => {
 });
 
 test('nothing lies in public/backrooms that the page does not use', () => {
-  const known = new Set(['scene.json', 'ATTRIBUTION.md', 'clair-de-lune.mp3', 'photos', ...Object.keys(scene.files)]);
+  const known = new Set(['scene.json', 'ATTRIBUTION.md', 'clair-de-lune.mp3', 'tap.mp3', 'photos', ...Object.keys(scene.files)]);
   assert.deepEqual(readdirSync('public/backrooms').filter((f) => !known.has(f)), []);
   const list = JSON.parse(readFileSync('public/backrooms/photos/list.json', 'utf8'));
   assert.deepEqual(readdirSync('public/backrooms/photos').sort(), ['list.json', ...list.map((p) => p.file)].sort());

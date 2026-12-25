@@ -3,8 +3,16 @@ import { Camcorder } from './camcorder';
 import type { Frame, Marble, Place, PlaceData, ScreenId, Use, UseId, Vec3 } from './place-data';
 import * as SH from './shaders';
 import { DRAWN, carpet, ceiling, flowerTile, wallpaper } from './surfaces';
-import { collide, depthAt, yearAt, zoneAt } from './walk';
+import { HOME_TITLE } from './text';
+import { collide, depthAt, frontOf, lampsOut, ruler, yearAt, zoneAt } from './walk';
 import type { Zone } from './walk';
+
+/** Where something is for somebody who stands and looks as the visitor does. */
+export interface Bearing {
+  metres: number;
+  /** -1 is on the left, 1 on the right. */
+  side: number;
+}
 
 export interface MemoryEvents {
   /** The visitor looks at something they can use, or stops doing so. */
@@ -15,8 +23,10 @@ export interface MemoryEvents {
   /** The browser took the 3D picture away. */
   lost(): void;
   step(): void;
-  /** How deep, and where; a few times a second. */
-  move(depth: number, zone: Zone): void;
+  /** How deep, and where; a few times a second. `lit` is 0 where the lamps have gone out, `door` is the door somebody is behind. */
+  move(depth: number, zone: Zone, around: { lit: number; door: Bearing }): void;
+  /** A lamp has just gone out. */
+  lampOut(at: Bearing): void;
   /** Where the glass of the television being watched is on the page; null while the camera is still moving. */
   screen(at: DOMRect | null): void;
 }
@@ -52,6 +62,16 @@ export class MemoryScene {
   private hum = { value: 1 };
   private junk: { dispose(): void }[] = [];
   private pictures = new Map<Frame, THREE.Mesh>();
+  private metres: (x: number, z: number) => number;
+  private lamps: { x: number; z: number; metres: number }[] = []; // every lamp outside the rented room, in the order they are left behind
+  private lampAt: number[] = [];
+  private tubes: { mesh: THREE.Mesh; order: number }[] = [];
+  private furthest = 0;
+  private out = 0; // how many of the lamps have gone out
+  private nextOut = 0;
+  private dark!: Record<'deep' | 'gone' | 'keep' | 'home', THREE.IUniform>;
+  private lampsGone = { value: 0 };
+  private arrived = 0;
   private keys = new Set<string>();
   private playing = false;
   private finger: number | null = null; // the pointer that is turning the view by dragging
@@ -77,6 +97,7 @@ export class MemoryScene {
     this.events = events;
     this.calm = calm;
     this.fall = calm ? 0 : DROP;
+    this.metres = ruler(place.data.route, place.data.zones);
     const s = place.data.spawn;
     Object.assign(this.me, s, { look: s.yaw, tilt: s.pitch });
     this.camera.rotation.order = 'YXZ';
@@ -113,7 +134,7 @@ export class MemoryScene {
   }
 
   private material(vertexShader: string, fragmentShader: string, uniforms: Record<string, THREE.IUniform>, more: THREE.ShaderMaterialParameters = {}): THREE.ShaderMaterial {
-    return this.keep(new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, ...more }));
+    return this.keep(new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...this.dark, ...uniforms }, ...more }));
   }
 
   private rectangle(o: Vec3, u: Vec3, v: Vec3, material: THREE.Material, bulge?: [number, number]): THREE.Mesh {
@@ -151,6 +172,7 @@ export class MemoryScene {
     const f32 = ([at, n]: [number, number]) => new Float32Array(bin, at, n);
     const u32 = ([at, n]: [number, number]) => new Uint32Array(bin, at, n);
     const emax = { value: data.emax };
+    this.prepareDark(data);
 
     // walls, floors, ceilings: one mesh, one draw call
     const lightmap = this.keep(new THREE.Texture(images.get('lightmap.png')));
@@ -166,9 +188,10 @@ export class MemoryScene {
     for (let i = 0; i < normal.length; i++) normal[i] = packed[Math.floor(i / 3) * 4 + (i % 3)] / 127;
     world.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
     world.setIndex(new THREE.BufferAttribute(u32(data.world.index), 1));
+    const tTile = { value: this.texture(flowerTile(), true) };
     this.scene.add(new THREE.Mesh(world, this.material(SH.worldVert, SH.worldFrag, {
       tWall: { value: this.texture(wallpaper(), true) }, tCarpet: { value: this.texture(carpet(), true) }, tCeil: { value: this.texture(ceiling(), true) },
-      tTile: { value: this.texture(flowerTile(), true) }, tLight: { value: lightmap }, emax,
+      tTile, tLight: { value: lightmap }, emax,
       leak: { value: new THREE.Vector3(data.leak.x, data.leak.z, data.leak.r) },
     })));
 
@@ -196,28 +219,61 @@ export class MemoryScene {
       this.rectangle(s.o, s.u, s.v, this.material(SH.plainVert, SH.screenFrag, { time: this.time, calm: { value: s.id === 'home' ? 1 : 0 } }), s.bulge);
     }
     this.rectangle(data.sky.o, data.sky.u, data.sky.v, this.material(SH.plainVert, SH.skyFrag, {}, { side: THREE.DoubleSide }));
+    this.buildSomeone(data.someone, tTile);
     this.buildMarbles(data.marbles);
     this.buildFrames(data.frames, images);
+  }
+
+  /** Lamps go out in the order the visitor passes them, so every spot has to know how far along the way it is. */
+  private prepareDark(data: PlaceData): void {
+    const side = 64; // one point a metre
+    const deep = new Uint8Array(side * side);
+    for (let z = 0; z < side; z++) for (let x = 0; x < side; x++) deep[z * side + x] = Math.round((this.metres(x + 0.5, z + 0.5) / 64) * 255);
+    const map = this.keep(new THREE.DataTexture(deep, side, side, THREE.RedFormat));
+    map.minFilter = map.magFilter = THREE.LinearFilter;
+    map.needsUpdate = true;
+    const [x0, x1, z0, z1] = data.zones.home;
+    const lost = data.uses.find((u) => u.id === 'lost')!;
+    this.dark = {
+      deep: { value: map },
+      gone: { value: -10 },
+      // light that does not come from a lamp: what falls out of the door of the rented room, and the lost television
+      keep: { value: [new THREE.Vector4((x0 + x1) / 2 + 0.9, z0, 7, 1), new THREE.Vector4(lost.x, lost.z, 2.4, 0.3)] },
+      home: { value: new THREE.Vector4(x0 - 0.02, x1 + 0.02, z0 - 0.02, z1 + 0.02) },
+    };
+    this.lamps = [...data.panels, ...data.tubes.map(({ a, b }) => ({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2 }))]
+      .filter((p) => zoneAt(p.x, p.z, data.zones) !== 'home')
+      .map(({ x, z }) => ({ x, z, metres: this.metres(x, z) }))
+      .sort((a, b) => a.metres - b.metres);
+    this.lampAt = this.lamps.map((l) => l.metres);
+  }
+
+  private orderOf(x: number, z: number): number {
+    const at = this.lamps.findIndex((l) => l.x === x && l.z === z);
+    return at < 0 ? Infinity : at;
   }
 
   private buildLamps(data: PlaceData): void {
     const pos: number[] = [];
     const uv: number[] = [];
     const level: number[] = [];
+    const order: number[] = [];
     const idx: number[] = [];
     data.panels.forEach((p, i) => {
       const y = p.y - 0.012;
       pos.push(p.x - 0.3, y, p.z - 0.6, p.x + 0.3, y, p.z - 0.6, p.x + 0.3, y, p.z + 0.6, p.x - 0.3, y, p.z + 0.6);
       uv.push(0, 0, 1, 0, 1, 1, 0, 1);
       level.push(p.level, p.level, p.level, p.level);
+      order.push(...Array<number>(4).fill(this.orderOf(p.x, p.z)));
       idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
     });
     const g = this.keep(new THREE.BufferGeometry());
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setAttribute('level', new THREE.Float32BufferAttribute(level, 1));
+    g.setAttribute('order', new THREE.Float32BufferAttribute(order, 1));
     g.setIndex(idx);
-    this.scene.add(new THREE.Mesh(g, this.material(SH.panelVert, SH.panelFrag, { hum: this.hum }, { side: THREE.DoubleSide })));
+    this.scene.add(new THREE.Mesh(g, this.material(SH.panelVert, SH.panelFrag, { hum: this.hum, out_: this.lampsGone }, { side: THREE.DoubleSide })));
     for (const { a, b, level: k } of data.tubes) {
       const A = new THREE.Vector3(...a);
       const dir = new THREE.Vector3(...b).sub(A);
@@ -228,7 +284,20 @@ export class MemoryScene {
       tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
       tube.position.copy(A).addScaledVector(dir, 0.5);
       this.scene.add(tube);
+      this.tubes.push({ mesh: tube, order: this.orderOf((a[0] + b[0]) / 2, (a[2] + b[2]) / 2) });
     }
+  }
+
+  /** Nobody is ever seen. There is light under the door of the toilet, and feet in it. */
+  private buildSomeone({ x, y, z0, z1 }: PlaceData['someone'], tTile: THREE.IUniform): void {
+    const time = this.calm ? { value: 0 } : this.time;
+    const crack = this.material(SH.plainVert, SH.someoneFrag, { time, tTile, thrown: { value: 0 } }, { side: THREE.DoubleSide });
+    this.rectangle([x, y + 0.001, z0], [0, 0, z1 - z0], [0, 0.02, 0], crack);
+    const thrown = this.material(SH.plainVert, SH.someoneFrag, { time, tTile, thrown: { value: 1 } }, {
+      transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    });
+    const spare = (z1 - z0) * 0.40625; // on both sides, so the light can spread; the shader counts on it
+    this.rectangle([x, y + 0.002, z0 - spare], [0, 0, z1 - z0 + spare * 2], [0.7, 0, 0], thrown);
   }
 
   private buildMarbles(marbles: readonly Marble[]): void {
@@ -537,6 +606,26 @@ export class MemoryScene {
     }
   }
 
+  private bearing(x: number, z: number): Bearing {
+    const dx = x - this.me.x;
+    const dz = z - this.me.z;
+    const metres = Math.hypot(dx, dz);
+    return { metres, side: (dx * Math.cos(this.me.yaw) - dz * Math.sin(this.me.yaw)) / Math.max(metres, 0.01) };
+  }
+
+  /** Behind the visitor the lamps go out one after another, and they stay out. */
+  private darken(dt: number): void {
+    this.furthest = Math.max(this.furthest, this.zone === 'home' ? Infinity : this.metres(this.me.x, this.me.z));
+    if (this.out < lampsOut(this.lampAt, this.furthest) && this.time.value > this.nextOut) {
+      const lamp = this.lamps[this.out++];
+      this.nextOut = this.time.value + 0.06 + Math.random() * 0.22;
+      this.events.lampOut(this.bearing(lamp.x, lamp.z));
+    }
+    this.lampsGone.value = this.out;
+    for (const t of this.tubes) t.mesh.visible = t.order >= this.out;
+    this.dark.gone.value += (frontOf(this.lampAt, this.out) - this.dark.gone.value) * (1 - Math.exp(-dt * 9));
+  }
+
   private date(depth: number): void {
     const year = this.zone === 'home' ? yearAt(1, this.data.years) : yearAt(depth, this.data.years);
     if (year !== this.year) {
@@ -545,16 +634,19 @@ export class MemoryScene {
     }
     const now = new Date(this.bornAt + this.time.value * 1000);
     const day = `${two(now.getDate())}.${two(now.getMonth() + 1)}`;
-    if (this.film.glitch > 0.35) {
+    if (this.film.glitch > 0.35 && this.film.tape) {
       const r = (n: number) => two(Math.random() * n);
-      this.film.stamp([`${r(31)}.${r(12)}.${year + Math.floor(Math.random() * 3)}`, `${r(24)}:${r(60)}:${r(60)}`]);
+      this.film.stamp(['', `${r(31)}.${r(12)}.${year + Math.floor(Math.random() * 3)}`, `${r(24)}:${r(60)}:${r(60)}`]);
       return;
     }
     // the deeper, the closer the clock runs to half past five in the morning, where it stops
     const seconds = (now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds();
     const dawn = 5.5 * 3600;
     const s = this.zone === 'home' ? dawn : Math.round(seconds + (dawn - seconds) * depth ** 3);
-    this.film.stamp([`${day}.${year}`, `${two(s / 3600)}:${two((s / 60) % 60)}:${two(s % 60)}`]);
+    // the camcorder types the title when it gets there; not under a television player, which would cut it in half
+    const typed = this.calm ? HOME_TITLE.length : Math.floor((this.time.value - this.arrived) * 12);
+    const title = this.zone === 'home' && !this.watching ? HOME_TITLE.slice(0, typed) : '';
+    this.film.stamp(this.film.tape ? [title, `${day}.${year}`, `${two(s / 3600)}:${two((s / 60) % 60)}:${two(s % 60)}`] : [title, '', '']);
   }
 
   private tick = (now: number): void => {
@@ -573,13 +665,18 @@ export class MemoryScene {
       this.hold(dt);
     }
     const { me, data } = this;
-    this.zone = zoneAt(me.x, me.z, data.zones) ?? this.zone;
+    const zone = zoneAt(me.x, me.z, data.zones) ?? this.zone;
+    if (zone === 'home' && this.zone !== 'home') this.arrived = this.time.value;
+    this.zone = zone;
     const depth = this.zone === 'home' ? 1 : depthAt(me.x, me.z, data.route);
     this.date(depth);
     if (this.playing && !this.away) this.findAim();
+    if (this.playing) this.darken(dt);
     if (now - this.lastMove > 120) {
       this.lastMove = now;
-      this.events.move(depth, this.zone);
+      const { x, z0, z1 } = data.someone;
+      const lit = this.zone === 'home' ? 1 : Math.max(0, Math.min(1, (this.metres(me.x, me.z) - this.dark.gone.value) / 1.5));
+      this.events.move(depth, this.zone, { lit, door: this.bearing(x, (z0 + z1) / 2) });
     }
     this.film.render(this.scene, this.camera, dt);
   };

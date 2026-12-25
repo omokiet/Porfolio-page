@@ -14,7 +14,16 @@ float fbm(vec3 p) { return vnoise(p) * 0.55 + vnoise(p * 2.1 + 3.7) * 0.28 + vno
 `;
 
 const haze = /* glsl */ `
-vec3 applyHaze(vec3 c, vec3 p) { return mix(vec3(0.0035, 0.003, 0.0012), c, exp(-distance(p, cameraPosition) * 0.011)); }
+uniform sampler2D deep; uniform float gone; uniform vec4 keep[2], home;
+// 1 where the lamps are on, almost 0 where they have gone out behind the visitor. The rented room has a light of its own.
+float lit(vec3 p) {
+  if (p.x > home.x && p.x < home.y && p.z > home.z && p.z < home.w) return 1.0;
+  float on = smoothstep(gone - 1.2, gone + 0.4, texture2D(deep, p.xz / 64.0).r * 64.0);
+  for (int i = 0; i < 2; i++) on = max(on, keep[i].w * smoothstep(keep[i].z, keep[i].z * 0.4, distance(p.xz, keep[i].xy)));
+  return mix(0.02, 1.0, on);
+}
+vec3 fog(vec3 c, vec3 p) { return mix(vec3(0.0035, 0.003, 0.0012), c, exp(-distance(p, cameraPosition) * 0.011)); }
+vec3 applyHaze(vec3 c, vec3 p) { return fog(c * lit(p), p); }
 `;
 
 export const worldVert = /* glsl */ `
@@ -23,13 +32,17 @@ varying vec3 vPos; varying vec3 vNor; varying vec3 vInfo;
 void main() { vPos = position; vNor = normal; vInfo = info; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }
 `;
 
+const tiles = /* glsl */ `
+vec3 tiles(sampler2D t, vec3 p) { return mix(vec3(0.40, 0.31, 0.18), texture2D(t, p.xz / 0.4).rgb, 0.68); }         // decades of mopping
+`;
+
 // Material numbers come from M in scripts/backrooms/place.mjs.
 export const worldFrag = /* glsl */ `
 uniform sampler2D tWall, tCarpet, tCeil, tTile, tLight;
 uniform float emax;
 uniform vec3 leak;
 varying vec3 vPos; varying vec3 vNor; varying vec3 vInfo;
-${noise}${haze}
+${noise}${haze}${tiles}
 void main() {
   vec3 light = pow(texture2D(tLight, vInfo.xy).rgb, vec3(4.0)) * emax;
   float m = floor(vInfo.z + 0.5);
@@ -38,7 +51,7 @@ void main() {
   vec3 wall = texture2D(tWall, vec2(across, y) / 1.06).rgb;
   vec3 carpet = texture2D(tCarpet, vPos.xz / 2.0).rgb;
   vec3 ceil_ = texture2D(tCeil, vPos.xz / 2.4).rgb;
-  vec3 tile = mix(vec3(0.40, 0.31, 0.18), texture2D(tTile, vPos.xz / 0.4).rgb, 0.68);         // decades of mopping
+  vec3 tile = tiles(tTile, vPos);
   float big = fbm(vPos * 0.55), small = fbm(vPos * vec3(2.6, 1.1, 2.6));
   vec3 c;
   if (m == 0.0 || m == 3.0) {
@@ -92,7 +105,7 @@ varying vec2 vUv; varying vec3 vLight; varying vec3 vPos;
 ${haze}
 void main() {
   vec3 c = useMap > 0.5 ? texture2D(map, vUv).rgb * tint : tint;
-  gl_FragColor = vec4(applyHaze(c * (vLight / 3.14159 + glow), vPos), 1.0);
+  gl_FragColor = vec4(applyHaze(c * vLight / 3.14159, vPos) + c * glow, 1.0);                // what is lit from inside stays on
 }
 `;
 
@@ -142,9 +155,10 @@ void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vPos = w.xyz
 `;
 
 export const panelVert = /* glsl */ `
-attribute float level;
+attribute float level, order;
+uniform float out_;
 varying vec2 vUv; varying float vLevel; varying vec3 vPos;
-void main() { vUv = uv; vLevel = level; vPos = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }
+void main() { vUv = uv; vLevel = level * step(out_, order); vPos = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }
 `;
 export const panelFrag = /* glsl */ `
 uniform float hum;
@@ -156,7 +170,7 @@ void main() {
   float tubes = 0.72 + 0.28 * (exp(-pow((vUv.x - 0.3) * 9.0, 2.0)) + exp(-pow((vUv.x - 0.7) * 9.0, 2.0)));
   float ends = smoothstep(0.0, 0.12, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
   vec3 c = vec3(1.0, 0.965, 0.79) * 7.0 * vLevel * tubes * mix(0.7, 1.0, ends) * hum;
-  gl_FragColor = vec4(applyHaze(mix(c, vec3(0.16, 0.15, 0.1) * vLevel, frame), vPos), 1.0);
+  gl_FragColor = vec4(fog(mix(c, vec3(0.16, 0.15, 0.1) * vLevel, frame) + 0.002, vPos), 1.0);
 }
 `;
 
@@ -175,6 +189,23 @@ void main() {
   vec3 blue = vec3(0.012, 0.04, 0.27) * (0.92 + 0.08 * sin(vUv.y * 420.0)) + (n - 0.5) * 0.02;
   if (vUv.x > 0.8 && vUv.x < 0.9 && vUv.y > 0.8 && vUv.y < 0.87) blue = mix(blue, vec3(0.35, 0.95, 0.4), step(0.5, fract(vUv.x * 20.0)) * 0.9);
   gl_FragColor = vec4(mix(snow, blue, calm) * mask + 0.008, 1.0);
+}
+`;
+
+/** The light under a door, broken by the feet of somebody behind it. `thrown` is 0 in the crack and 1 for what falls on the floor. */
+export const someoneFrag = /* glsl */ `
+uniform float time, thrown; uniform sampler2D tTile;
+varying vec2 vUv; varying vec3 vPos;
+${tiles}
+void main() {
+  float along = (vUv.x - 0.5) * mix(1.0, 1.8125, thrown) + 0.5, away = vUv.y * thrown;      // in widths of the door
+  float at = 0.5 + 0.2 * sin(time * 0.29) + 0.08 * sin(time * 0.71 + 1.0);                 // shifting from one foot to the other
+  float here = smoothstep(-0.6, -0.3, sin(time * 0.17 + 1.4));                              // and now and then out of sight
+  float soft = 0.025 + away * 0.22, feet = 0.0;
+  for (int i = 0; i < 2; i++) feet = max(feet, 1.0 - smoothstep(0.05, 0.05 + soft, abs(along - at - (float(i) - 0.5) * 0.24)));
+  float open = smoothstep(-0.02 - away * 0.45, 0.03 + away * 0.2, along) * smoothstep(1.02 + away * 0.45, 0.97 - away * 0.2, along);
+  vec3 on = mix(vec3(2.4), tiles(tTile, vPos) * 0.85 * exp(-away * 3.6) * (1.0 - away) * (1.0 - away), thrown);
+  gl_FragColor = vec4(vec3(1.0, 0.7, 0.34) * on * open * (1.0 - feet * here * mix(0.97, 0.95 - away * 0.35, thrown)), 1.0);
 }
 `;
 
@@ -286,8 +317,8 @@ void main() {
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.45);
   c = mix(c, c * vec3(0.955, 0.955, 0.9) + vec3(0.038, 0.037, 0.028) * min(1.0, fade * 4.0), tape);  // tape never reaches real black
   float wide = clamp(aspect * 0.30, 0.22, 0.40);                                       // the date, no wider than half a phone
-  vec2 s = vec2((vUv.x - 0.06) * aspect / wide, (vUv.y - 0.065) / (wide * 0.275));
-  if (s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0) { vec4 t = texture2D(stamp, s); c = mix(c, t.rgb, t.a * 0.92 * tape * min(1.0, fade * 3.0)); }
+  vec2 s = vec2((vUv.x - 0.06) * aspect / (wide * 1.375), (vUv.y - 0.065) / (wide * 0.4));     // STAMP is 220 x 64, of which the date takes 160
+  if (s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0) { vec4 t = texture2D(stamp, s); c = mix(c, t.rgb, t.a * 0.92 * min(1.0, fade * 3.0)); }
   gl_FragColor = vec4(c, 1.0);
 }`;
 

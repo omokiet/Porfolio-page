@@ -66,7 +66,19 @@ Mỗi khung ở khu 1 treo một tấm hình của chính căn trọ, nhìn từ
 
 Trang tự chụp các tấm này lúc tải, không thêm file nào. Sau này có ảnh thật thì ảnh thật thay vào đúng các khung đó.
 
-Đã cân nhắc và để sau: đèn phía sau tắt dần, tầm mắt thấp dần, có người ở nhà (đèn và tiếng nước sau cửa WC, tiếng buổi sáng), thêm đồ vật, thêm phòng để lạc.
+Đã cân nhắc và để sau: tầm mắt thấp dần, tiếng buổi sáng ngoài hẻm, thêm đồ vật, thêm phòng để lạc.
+
+## Đèn tắt sau lưng
+
+Khách đi xa khỏi một bóng đèn chừng 7 m đường thì nó tắt, kèm một tiếng "tạch" vọng lại từ đúng phía đó, và không bật lại. Bước vào hành lang thì cả khu văn phòng tối sau lưng, bước vào đại sảnh thì tới lượt phòng nhớ sai. Vào tới căn trọ thì mọi đèn bên ngoài đều đã tắt, chỉ còn ánh sáng từ cửa căn trọ đổ ra thảm. Đèn quanh khách và phía trước không bao giờ tắt. Những thứ tự phát sáng (tivi, đồng hồ âm ly) vẫn sáng trong bóng tối. Không nhấp nháy.
+
+## Có người ở nhà
+
+Cửa WC khép, nhưng dưới khe cửa có ánh đèn vàng hắt ra gạch, thấy được từ trong phòng. Trong vệt sáng có bóng hai bàn chân, lúc đứng đó, lúc đi khỏi. Tiếng vòi nước vặn ra rồi tắt, nghe mờ từ ngoài cửa căn trọ, rõ dần khi tới gần. Không bao giờ thấy người. Không có lời giải thích đó là ai.
+
+## Dòng chữ
+
+Theo yêu cầu của chủ dự án: "My first ever home", để ai cũng biết đây là căn nhà đầu tiên, nơi chủ trang mở mắt và nhận ra thế giới. Máy quay gõ dòng này lên ngay phía trên ngày giờ khi khách bước vào căn trọ, như tựa đề của một cuốn băng gia đình, và để nguyên đó suốt thời gian ở trong phòng. Đây là dòng chữ duy nhất nói về nơi này; vẫn không dán nhãn từng món. Tắt lớp máy quay thì dòng chữ vẫn còn.
 
 ## Ảnh bạn bè
 
@@ -106,7 +118,7 @@ Chủ dự án đã tải năm món. Căn trọ: tivi đen có đầu băng, NIK
 
 **Chữ:** phần Backrooms trong `src/constants/index.ts` chỉ giữ những dòng portfolio cần, chữ của menu chuyển vào gói 3D. Menu có tiếng Việt và tiếng Anh.
 
-**Màn hình:** chỉ có ngày giờ kiểu máy quay và một gợi ý nhỏ khi nhìn vào thứ dùng được. Esc mở menu: đi tiếp, về portfolio, âm lượng, bật tắt lớp máy quay, danh sách ghi công (tác giả model, Kane Pixels là nguồn cảm hứng). Âm lượng được nhớ bằng khóa `backrooms_audio_volume` như bản cũ.
+**Màn hình:** chỉ có ngày giờ kiểu máy quay, tựa đề trong căn trọ và một gợi ý nhỏ khi nhìn vào thứ dùng được. Esc mở menu: đi tiếp, về portfolio, âm lượng, bật tắt lớp máy quay, danh sách ghi công (tác giả model, Kane Pixels là nguồn cảm hứng). Âm lượng được nhớ bằng khóa `backrooms_audio_volume` như bản cũ.
 
 **Điện thoại:** kéo để nhìn, giữ nút để đi, như bản nháp. Bật "giảm chuyển động" thì bỏ rung và nhiễu giật.
 

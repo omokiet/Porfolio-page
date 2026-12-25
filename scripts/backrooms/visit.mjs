@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'vite';
+import { frontOf, lampsOut, ruler, zoneAt } from '../../src/backrooms/walk.ts';
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i < 0 ? null : process.argv[i + 1]; };
 const only = arg('--only');
@@ -88,7 +89,21 @@ async function open({ width = 1280, height = 800, mobile = false, block = [], re
       await send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyW', key: 'w' });
       assert.equal(stuck, null, `could not reach ${stuck}`);
     },
-    place: (x, z, tx, ty, tz) => run(`(() => { const s = window.backrooms.me; const dx = ${tx} - ${x}, dz = ${tz} - ${z}; Object.assign(s, { x: ${x}, z: ${z}, vx: 0, vz: 0, yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(${ty} - 1.58, Math.hypot(dx, dz)) }); s.look = s.yaw; s.tilt = s.pitch; })()`),
+    // Puts the visitor somewhere, with the lamps as they are for somebody who has just walked there.
+    async place(x, z, tx, ty, tz) {
+      const lamps = await run('backrooms.lampAt');
+      const out = lampsOut(lamps, zoneAt(x, z, place.zones) === 'home' ? Infinity : ruler(place.route, place.zones)(x, z));
+      await run(`Object.assign(backrooms, { furthest: 0, out: ${out} }); backrooms.dark.gone.value = ${frontOf(lamps, out)}`);
+      await run(`(() => { const s = window.backrooms.me; const dx = ${tx} - ${x}, dz = ${tz} - ${z}; Object.assign(s, { x: ${x}, z: ${z}, vx: 0, vz: 0, yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(${ty} - 1.58, Math.hypot(dx, dz)) }); s.look = s.yaw; s.tilt = s.pitch; })()`);
+    },
+    // Average colour and contrast of the middle of what the visitor sees.
+    async look(w = 480, h = 300, up = 0) {
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      return run(`(async () => { const b = await createImageBitmap(await (await fetch('data:image/png;base64,${data}')).blob()), c = new OffscreenCanvas(240, 150), g = c.getContext('2d');
+        g.drawImage(b, (b.width - ${w}) / 2, (b.height - ${h}) / 2 - ${up}, ${w}, ${h}, 0, 0, 240, 150); const d = g.getImageData(0, 0, 240, 150).data, s = [0, 0, 0]; let q = 0;
+        for (let i = 0; i < d.length; i += 4) { for (let k = 0; k < 3; k++) s[k] += d[i + k] / 36000; q += ((d[i] + d[i + 1] + d[i + 2]) / 3) ** 2 / 36000; }
+        const mean = (s[0] + s[1] + s[2]) / 3; return { r: s[0], g: s[1], b: s[2], mean, contrast: Math.sqrt(q - mean ** 2) }; })()`);
+    },
     close: async () => { await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`); ws.close(); },
   };
   return p;
@@ -335,6 +350,16 @@ const checks = {
     await enter(p);
     await sleep(1200);
     await standBy(p, 'home');
+    await until('the button', () => p.has('[data-act="use"]'));
+    // the title is part of the picture: its top is this far above the bottom of it (see lensFrag)
+    for (const [w, h] of [[844, 390], [390, 844]]) {
+      await p.size(w, h);
+      await sleep(400);
+      const [use, walk] = await p.run(`['use', 'walk'].map((a) => { const r = document.querySelector('[data-act="' + a + '"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; })`);
+      const title = h * (1 - 0.065 - 0.4 * Math.max(0.22, Math.min(0.4, Math.min(4 / 3, w / h) * 0.3)));
+      assert.ok(use.bottom <= walk.top, `at ${w} x ${h} the two buttons lie on each other: ${JSON.stringify([use, walk])}`);
+      assert.ok(use.bottom <= title, `at ${w} x ${h} the button hides the title, which begins at ${title.toFixed(0)}: ${JSON.stringify(use)}`);
+    }
     await p.click('[data-act="use"]');
     const f = await until('the player', () => p.run(`(() => { const r = document.querySelector('iframe')?.getBoundingClientRect(); return r && [r.width, r.height, r.left, r.right]; })()`));
     assert.ok(f[0] >= 370 && f[1] >= 200 && f[2] >= 0 && f[3] <= 390, `the player fills the phone's width: ${f}`);
@@ -383,23 +408,96 @@ const checks = {
       await p.close();
     }
   },
+  async lightsOut() {
+    const p = await open();
+    await enter(p);
+    await sleep(1500);
+    assert.equal(await p.run('backrooms.out'), 0, 'everything is lit on arrival');
+    await p.walkTo(place.route.slice(1, 6));
+    await until('the offices to go dark', () => p.run('backrooms.out > 28'), 15000);
+    await sleep(700);
+    // back where the corridor begins, facing the offices, first as they are and then with every lamp back on
+    const face = (yaw) => p.run(`Object.assign(backrooms.me, { yaw: ${yaw}, look: ${yaw}, pitch: 0, tilt: 0 }); backrooms.settle()`);
+    await p.run('backrooms.setTape(false)');
+    await face(Math.PI / 2);
+    await sleep(500);
+    const dark = await p.look(220, 140); // only the opening at the end of the corridor
+    await p.shot('80-dark-behind');
+    await p.run('Object.assign(backrooms, { out: 0, furthest: -99, darken: () => {} }); backrooms.lampsGone.value = 0; backrooms.dark.gone.value = -10; backrooms.settle()');
+    await sleep(500);
+    const bright = await p.look(220, 140);
+    assert.ok(dark.mean < bright.mean * 0.6, `behind the visitor it is dark: ${dark.mean.toFixed(0)} against ${bright.mean.toFixed(0)}`);
+    assert.deepEqual(p.problems, []);
+    await p.close();
+    // the rented room keeps its light when every other lamp has gone out
+    const q = await open();
+    await enter(q);
+    await sleep(1500);
+    await q.place(43.1, 28.4, 41.9, 0.9, 30.7);
+    await q.run('backrooms.settle()');
+    await sleep(700);
+    assert.equal(await q.run('backrooms.out === backrooms.lamps.length'), true, 'every lamp outside is out');
+    const home = await q.look(700, 500);
+    await q.run('Object.assign(backrooms, { darken: () => {} }); backrooms.dark.gone.value = -10; backrooms.settle()');
+    await sleep(700);
+    const before = await q.look(700, 500);
+    assert.ok(Math.abs(home.mean / before.mean - 1) < 0.05, `the rented room does not change: ${home.mean.toFixed(1)} and ${before.mean.toFixed(1)}`);
+    await q.close();
+  },
+  async someone() {
+    const p = await open({ before: EARS, block: ['*clair-de-lune*'] });
+    await enter(p);
+    await sleep(1500);
+    await p.place(43.5, 31.0, 43.03, 0.1, 31.62);
+    await p.run('backrooms.settle()');
+    await sleep(900);
+    await p.shot('81-under-the-door');
+    const light = await p.look(160, 120);
+    assert.ok(light.r > light.b * 1.5 && light.contrast > 20, `warm light under the door: ${JSON.stringify(light)}`);
+    const water = () => p.run('hear(300, 2500, 11000)');
+    const near = await water();
+    await p.place(39.1, 17, 42.6, 1.8, 27.6);
+    await sleep(1500);
+    const far = await water();
+    assert.ok(near > far * 5, `the tap is heard at the door (${(near / far).toFixed(1)} times as loud as in the hall)`);
+    assert.deepEqual(p.problems.filter((t) => !/ERR_BLOCKED|clair/.test(t)), []);
+    await p.close();
+  },
+  async title() {
+    const p = await open();
+    await enter(p);
+    await sleep(1500);
+    const written = async () => (await p.run('backrooms.film.stampText')).split('\n')[0];
+    assert.equal(await written(), '', 'no title in the offices');
+    await standBy(p, 'home');
+    await until('the title', async () => (await written()) === 'My first ever home', 6000);
+    assert.equal(await p.text('[data-title]'), 'My first ever home', 'and for those who cannot see it');
+    await sleep(400);
+    await p.shot('82-title');
+    await p.key('KeyE', 'e');
+    await until('the player', () => p.has('[data-tv]'));
+    assert.equal(await written(), '', 'not half hidden by a player');
+    await p.key('KeyE', 'e');
+    await until('the title again', async () => (await written()) === 'My first ever home', 6000);
+    await p.run('backrooms.setTape(false)');
+    await sleep(400);
+    assert.equal((await p.run('backrooms.film.stampText')).trim(), 'My first ever home', 'it stays when the camcorder look is off, the date does not');
+    await p.shot('83-title-without-tape');
+    await p.close();
+  },
   async frames() {
     const p = await open();
     await enter(p);
     await sleep(1500);
     await p.run('backrooms.setTape(false)');
-    // average colour and contrast of what a visitor right in front of a frame sees in the middle of it
+    // what a visitor right in front of a frame sees
     const look = async (f) => {
       const [x, y, z] = f.o.map((o, i) => o + (f.u[i] + f.v[i]) / 2);
       const n = [f.u[1] * f.v[2] - f.u[2] * f.v[1], 0, f.u[0] * f.v[1] - f.u[1] * f.v[0]], k = (Math.hypot(...f.u) * 1.1) / Math.hypot(...n);
       await p.place(x + n[0] * k, z + n[2] * k, x, y, z);
       await p.run('backrooms.settle()');
       await sleep(500);
-      const { data } = await p.send('Page.captureScreenshot', { format: 'png' });
-      return p.run(`(async () => { const b = await createImageBitmap(await (await fetch('data:image/png;base64,${data}')).blob()), c = new OffscreenCanvas(240, 150), g = c.getContext('2d');
-        g.drawImage(b, b.width / 2 - 240, b.height / 2 - 150, 480, 300, 0, 0, 240, 150); const d = g.getImageData(0, 0, 240, 150).data, s = [0, 0, 0]; let q = 0;
-        for (let i = 0; i < d.length; i += 4) { for (let k = 0; k < 3; k++) s[k] += d[i + k] / 36000; q += ((d[i] + d[i + 1] + d[i + 2]) / 3) ** 2 / 36000; }
-        return { r: s[0], g: s[1], b: s[2], contrast: Math.sqrt(q - ((s[0] + s[1] + s[2]) / 3) ** 2) }; })()`);
+      return p.look();
     };
     const row = place.frames.filter((f) => f.photo === 3).sort((a, b) => b.wrong - a.wrong);
     const first = await look(row[0]), last = await look(row[9]), mona = await look(place.frames.find((f) => f.art?.includes('mona')));
@@ -425,8 +523,8 @@ const checks = {
       '11-offices': [2.3, 16.2, 12, 1.4, 9.5], '12-photo-wall': [18.6, 9.2, 22, 1.4, 12.4], '13-big-frame': [12.6, 9.6, 16.2, 1.2, 12.2], '14-corridor': [22.4, 8.9, 34, 1.3, 8.6], '15-first-frame': [5.3, 13.2, 4.7, 1.45, 11.3], '16-row': [18.4, 9.6, 22.4, 1.45, 12.4], '17-adam': [9.2, 12.9, 10, 2.45, 10.8], '18-bed': [14.2, 8.6, 14.4, 1.5, 6.8], '19-clearer': [22.9, 10.8, 23.2, 1.45, 12.4],
       '28-last-supper': [28.4, 8.3, 29, 1.35, 9.8], '29-athens': [30.4, 9.3, 30.8, 1.8, 7.6], '30-hunters': [39.4, 5.4, 40.6, 1.5, 2],
       '21-corridor': [25, 8.9, 33, 1.35, 8.5], '22-wrong-room': [33.6, 9, 41.5, 1.1, 7.4], '23-amps': [40, 5.6, 44.2, 1.3, 2.4], '24-bed': [39.4, 5.2, 37, 0.9, 2.1], '25-lost-tv': [38.3, 9.6, 36.2, 0.3, 12.3], '26-tiles': [36.4, 6.6, 39, 0.2, 10.6], '27-door': [41.6, 11.6, 45, 1.2, 10.2],
-      '31-hall': [39.1, 15.4, 42.6, 1.8, 27.6], '32-closer': [38.6, 21, 42.4, 1.5, 28], '33-door': [43.6, 24.4, 42.9, 1.4, 29],
-      '41-inside': [43.2, 28, 42, 1.0, 30.9], '42-tv': [42.4, 29.1, 41.9, 0.8, 30.9], '43-passage': [43.35, 28.9, 43.4, 1.1, 32.2], '44-bed': [43.1, 30.3, 41, 0.5, 28.1], '45-box': [42.7, 29.5, 41.6, 0.05, 28.85], '46-loft': [42.6, 28.2, 41.2, 2.2, 30.4],
+      '31-hall': [39.1, 15.4, 42.6, 1.8, 27.6], '34-room-behind': [39.1, 21, 39.1, 1.3, 14.3], '32-closer': [38.6, 21, 42.4, 1.5, 28], '33-door': [43.6, 24.4, 42.9, 1.4, 29],
+      '41-inside': [43.2, 28, 42, 1.0, 30.9], '42-tv': [42.4, 29.1, 41.9, 0.8, 30.9], '43-passage': [43.35, 28.9, 43.4, 1.1, 32.2], '47-someone': [42.9, 29.0, 43.35, 0.2, 31.7], '48-looking-out': [42.6, 30.0, 43.2, 1.2, 27.5], '44-bed': [43.1, 30.3, 41, 0.5, 28.1], '45-box': [42.7, 29.5, 41.6, 0.05, 28.85], '46-loft': [42.6, 28.2, 41.2, 2.2, 30.4],
     };
     for (const [name, v] of Object.entries(views)) { await p.place(...v); await p.run('backrooms.settle()'); await sleep(900); await p.shot(name); }
     console.log('  mean frame', await p.run('backrooms.frame.toFixed(1)'), 'ms');

@@ -37,6 +37,7 @@ export interface PlaceData {
   years: [depth: number, year: number][];
   uses: Use[];
   spawn: { x: number; z: number; yaw: number; pitch: number };
+  someone: { x: number; y: number; z0: number; z1: number };
   bed: { x: number; y: number; z: number; yaw: number; pitch: number };
   credits: Credit[];
 }

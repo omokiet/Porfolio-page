@@ -314,6 +314,8 @@ export const thanks = [{
 
 // ================================================================ the way through
 export const zones = { office: [0, 24, 0, 18], wrong: [24, 45.3, 1.7, 14.3], hall: [25, 62, 14.3, 52], home: [R.x0, R.x1, R.z0, R.z1] };
+/** The crack under the shut door of the toilet. There is light in it, and somebody's feet. */
+export const someone = { x: 43.028, y: R.y, z0: 31.3, z1: 31.94 };
 export const spawn = { x: 2.3, z: 16.2, yaw: -0.98, pitch: -0.02 };
 export const route = [
   [2.3, 16.2], [8.2, 12.5], [12.6, 9], [17.5, 8.8], [22, 8.7], [28.5, 8.7], [34, 8.7], [38.4, 9.8], [39.1, 13], [39.1, 17],

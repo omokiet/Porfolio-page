@@ -7,7 +7,7 @@ import { loadPhotos } from './photos';
 import { loadPlace } from './place-data';
 import type { Credit, ScreenId, UseId } from './place-data';
 import { Sound } from './sound';
-import { backroomsText } from './text';
+import { HOME_TITLE, backroomsText } from './text';
 import { TRACKS } from './tracks';
 import TvPlayer from './TvPlayer';
 
@@ -44,6 +44,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
   const [tv, setTv] = useState<ScreenId | null>(null);
   const [screen, setScreen] = useState<DOMRect | null>(null);
   const [tape, setTape] = useState(true);
+  const [home, setHome] = useState(false);
   const [volume, setVolume] = useState(readVolume);
   const [credits, setCredits] = useState<Credit[]>([]);
   const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
@@ -95,7 +96,11 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
             setState('failed');
           },
           step: () => sound.step(),
-          move: (depth, zone) => sound.place(depth, zone),
+          move: (depth, zone, around) => {
+            sound.place(depth, zone, around);
+            setHome(zone === 'home');
+          },
+          lampOut: (at) => sound.lampOut(at),
         }, calm);
         sceneRef.current = scene;
         if (import.meta.env.DEV) Object.assign(window, { backrooms: scene });
@@ -135,6 +140,11 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     <div className="fixed inset-0 bg-black text-[#f1ead2] overflow-hidden grid place-items-center">
       <canvas ref={canvasRef} data-backrooms="" aria-label={t.canvas} className="col-start-1 row-start-1 block touch-none" />
 
+      {/* the camcorder writes this into the picture, where a screen reader cannot see it */}
+      <p role="status" lang="en" data-title="" className="sr-only">
+        {home ? HOME_TITLE : ''}
+      </p>
+
       {state === 'loading' && (
         <div data-state="loading" className="col-start-1 row-start-1 z-10 flex flex-col items-center gap-6 text-sm">
           <p role="status" className="tracking-widest">
@@ -147,7 +157,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
       )}
 
       {state === 'ready' && !menu && aim && (
-        <div className="col-start-1 row-start-1 z-10 self-end mb-[12vh] pointer-events-none">
+        <div className={`col-start-1 row-start-1 z-10 self-end pointer-events-none ${coarse ? 'mb-[max(20vh,6rem)]' : 'mb-[12vh]'}`}>
           {coarse ? (
             <button type="button" data-act="use" onClick={() => sceneRef.current?.use()} className={`${button} pointer-events-auto bg-black/70`}>
               {t.use[aim]}

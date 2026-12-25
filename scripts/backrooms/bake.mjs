@@ -260,7 +260,7 @@ writeFileSync(join(OUT, 'scene.json'), JSON.stringify({
   marbles: tidy(P.marbles.map((m, i) => ({ ...m, light: lightOf(marbleAt[i]) }))),
   frames: tidy(P.frames.map((f, i) => ({ ...f, light: lightOf(frameAt[i]) }))),
   panels: tidy(P.panels), tubes: tidy(P.tubes), sky: P.sky, leak: P.leak, solids: P.solids, zones: P.zones, route: P.route, years: P.years, uses: P.uses,
-  spawn: P.spawn, bed: P.bed, home: P.home, credits: [...credits.values(), ...P.thanks],
+  spawn: P.spawn, someone: P.someone, bed: P.bed, home: P.home, credits: [...credits.values(), ...P.thanks],
   probes: Object.fromEntries(Object.entries(probes).map(([k, i]) => [k, short(lightOf(i)[1])])),
 }));
 log('light on the floor', JSON.stringify(Object.fromEntries(Object.entries(probes).map(([k, i]) => [k, lightOf(i).map((x) => +x.toFixed(3))]))));

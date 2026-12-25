@@ -23,6 +23,10 @@ All of them were resized, simplified and given smaller textures, and the light o
 
 *Clair de lune (Claude Debussy)*, played by Laurens Goedhart in 2011, CC-BY-3.0 (https://creativecommons.org/licenses/by/3.0/), https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg. Shortened to its opening, levelled, and slowed and dulled by the page while the visitor is far away. Debussy's work itself is in the public domain.
 
+## Sounds
+
+The tap behind the door: *faucet water into sink* by stephan, 2007, in the public domain (pdsounds.org), https://commons.wikimedia.org/wiki/File:Faucet_water_into_sink.ogg. The hum, the steps, the lamps and the scratches are made by the page itself.
+
 ## Paintings
 
 All in the public domain, from Wikimedia Commons, cropped and made small; the page blurs and yellows them: Michelangelo, *The Creation of Adam*; Leonardo da Vinci, *Mona Lisa* and *The Last Supper*; Raphael, *The School of Athens*; Pieter Bruegel the Elder, *The Hunters in the Snow*.

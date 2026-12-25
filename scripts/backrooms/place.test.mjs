@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { collide, depthAt, yearAt, zoneAt } from '../../src/backrooms/walk.ts';
+import { collide, depthAt, frontOf, lampsOut, ruler, yearAt, zoneAt } from '../../src/backrooms/walk.ts';
 import { existsSync } from 'node:fs';
-import { frames, home, marbles, panels, route, solids, spawn, trail, uses, years, zones } from './place.mjs';
+import { frames, home, marbles, panels, route, solids, someone, spawn, trail, uses, years, zones } from './place.mjs';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const inside = (p, pad = 0) => solids.some(([x0, x1, z0, z1]) => p.x > x0 - pad && p.x < x1 + pad && p.z > z0 - pad && p.z < z1 + pad);
@@ -118,4 +118,41 @@ test('the ten in a row get clearer on the way in', () => {
   const row = frames.filter((f) => f.photo === 3).sort((a, b) => a.o[0] - b.o[0]).map((f) => f.wrong);
   assert.deepEqual([row.length, row[0], row[9]], [10, 1, 0]);
   for (let i = 1; i < 10; i++) assert.ok(row[i] < row[i - 1]);
+});
+
+// The lamps in the order a visitor leaves them behind, in metres from the start.
+const metres = ruler(route, zones);
+const lamps = panels.map((p) => metres(p.x, p.z)).sort((a, b) => a - b);
+
+test('a wall between two zones is also a wall between their lamps', () => {
+  assert.ok(metres(30, 14) < 41.5, 'in the wrong room');
+  assert.ok(metres(30, 14.7) > 43, 'just behind its wall, in the hall');
+  assert.equal(metres(41, 29), metres(43.5, 32), 'all of the rented room is the end of the way');
+  assert.ok(Math.abs(metres(2.3, 16.2)) < 0.1);
+});
+
+test('lamps go out behind the visitor, never near them', () => {
+  assert.equal(lampsOut(lamps, 0), 0, 'nothing is dark on arrival');
+  let before = 0;
+  for (let m = 0; m <= 58; m += 0.5) {
+    const out = lampsOut(lamps, m);
+    assert.ok(out >= before, `one came back on at ${m} m`);
+    before = out;
+    assert.ok(frontOf(lamps, out) < m - 4, `at ${m} m the dark is ${(m - frontOf(lamps, out)).toFixed(1)} m away`);
+  }
+});
+
+test('the offices are dark from the corridor, the wrong room from the hall, and at home every lamp outside is out', () => {
+  const dark = (from) => frontOf(lamps, lampsOut(lamps, metres(...from)));
+  assert.ok(dark([31, 8.7]) > metres(22.5, 8.7), 'the offices');
+  assert.ok(dark([41.6, 23.5]) > metres(38.4, 9.8), 'the room that remembers wrong');
+  assert.equal(lampsOut(lamps, Infinity), lamps.length);
+  assert.ok(frontOf(lamps, lamps.length) < metres(42, 29), 'the rented room stays lit');
+});
+
+test('someone is behind the door of the toilet, and a visitor can go and stand before it', () => {
+  assert.ok(someone.x > 43 && someone.x < 43.1 && someone.z1 - someone.z0 > 0.5);
+  const p = { x: someone.x + 0.35, z: (someone.z0 + someone.z1) / 2 };
+  const q = collide(p.x, p.z, solids);
+  assert.ok(Math.hypot(q.x - p.x, q.z - p.z) < 0.15, `pushed to ${q.x.toFixed(2)}, ${q.z.toFixed(2)}`);
 });
