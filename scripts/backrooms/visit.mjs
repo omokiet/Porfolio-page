@@ -1,4 +1,4 @@
-// Visits the memory room the way a person would, in a browser that is already installed (Edge or Chrome).
+// Visits the page and the memory room under it the way a person would, in a browser that is already installed (Edge or Chrome).
 //   node scripts/backrooms/visit.mjs                  starts its own dev server
 //   node scripts/backrooms/visit.mjs --only walk,tv   runs some of the checks
 //   node scripts/backrooms/visit.mjs --shots dir      also saves pictures of every zone
@@ -141,6 +141,68 @@ const standBy = (p, id) => {
 };
 
 const checks = {
+  // The page above it all: what it says first, both languages, any width, and the floor at the end of it.
+  async portfolio() {
+    const p = await open();
+    await p.goto();
+    await until('the floor', () => p.has('#contact button'));
+    assert.equal(await p.text('h1'), 'Cao Võ Tuấn Kiệt');
+    for (const lang of ['vi', 'en']) {
+      assert.equal(await p.run('document.documentElement.lang'), lang);
+      for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1280, 800], [1536, 730], [2560, 1300]]) {
+        await p.size(w, h);
+        await sleep(120);
+        assert.equal(await p.run('document.documentElement.scrollWidth <= innerWidth'), true, `nothing hangs over the side at ${w} px, ${lang}`);
+        assert.ok(await p.run(`document.querySelector('#projects h3').getBoundingClientRect().top + scrollY < innerHeight * 2.2`), `the first project is close at ${w} px, ${lang}`);
+      }
+      await p.click('nav button');
+      await sleep(200);
+      if (lang === 'en') break;
+      await p.goto();
+      await until('the page again', () => p.has('#contact button'));
+    }
+    assert.equal(await p.run('document.documentElement.lang'), 'vi', 'and back to Vietnamese');
+    await p.size(1280, 800);
+    assert.deepEqual(await p.run(`[...document.querySelectorAll('a[href^="#"]')].map((a) => a.hash).filter((h) => !document.querySelector(h))`), [], 'every link inside the page leads somewhere');
+    assert.deepEqual(await p.run(`(async () => { const bad = []; for (const i of document.images) { i.loading = 'eager'; await i.decode().catch(() => bad.push(i.src)); } return bad; })()`), [], 'every picture loads');
+    const date = () => p.run(`document.querySelector('[data-date]').dataset.date.split('.').pop()`);
+    assert.equal(await date(), String(new Date().getFullYear()));
+
+    // The same push that brings somebody to the end must not throw them through it.
+    const push = async (n, gap = 0) => { for (let i = 0; i < n; i++) { await p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 640, y: 400, deltaX: 0, deltaY: 120 }); await sleep(gap); } await sleep(150); };
+    const broken = () => p.run(`document.querySelectorAll('#contact [data-gone]').length`);
+    await p.run(`document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.documentElement.scrollHeight - innerHeight - 700); 0`);
+    await sleep(300);
+    await push(20);
+    assert.equal(await p.run('scrollY + innerHeight >= document.documentElement.scrollHeight - 4'), true, 'at the floor');
+    assert.equal(await broken(), 1, 'one tile is missing, no more');
+    assert.equal(await date(), '2007');
+    await p.shot('02-floor');
+    await sleep(400);
+    await push(12);
+    assert.ok(await broken() > 2, 'pushing on breaks the floor');
+    assert.ok(await broken() < 12, 'but one flick of the wheel does not throw anybody through it');
+    await sleep(3200);
+    assert.equal(await broken(), 1, 'leaving it alone mends it');
+    await push(14, 100);
+    await until('the scene', () => p.run('!!window.backrooms'));
+    await p.run('history.back(); 0');
+    await gone(p);
+    assert.equal(await p.run('scrollY + innerHeight >= document.documentElement.scrollHeight - 8'), true, 'the back button leads to the floor as well');
+    assert.deepEqual(p.problems, []);
+    await p.close();
+
+    const idle = await open();
+    await idle.goto();
+    await until('the page', () => idle.has('#contact button'));
+    await sleep(4000);
+    await idle.send('Performance.enable');
+    const busy = async () => (await idle.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value;
+    const from = await busy();
+    await sleep(3000);
+    assert.ok((await busy()) - from < 0.15, 'the page rests when nobody touches it');
+    await idle.close();
+  },
   async walk() {
     const p = await open();
     await p.goto();
@@ -404,7 +466,7 @@ const checks = {
       await gone(p);
       assert.ok(Math.abs((await p.run('scrollY')) - y) < 8, 'awake where the fall began');
       assert.equal(await p.run('ears.ctx.state'), 'closed');
-      assert.deepEqual(p.problems.filter((t) => !t.includes('Reduced Motion')), []); // the portfolio's own notice, development only
+      assert.deepEqual(p.problems, []);
       await p.close();
     }
   },

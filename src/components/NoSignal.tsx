@@ -6,7 +6,7 @@ export default function NoSignal({ onExit }: { onExit: () => void }) {
   const { lang } = useLanguage();
   const { BACKROOMS } = getTranslations(lang);
   return (
-    <div data-state="failed" className="fixed inset-0 bg-black text-[#f1ead2] grid place-items-center p-6">
+    <div data-state="failed" className="fixed inset-0 bg-black text-[#f1ead2] scheme-dark [--focus:#f1ead2] grid place-items-center p-6">
       <div className="max-w-md w-full border-l-4 border-[#d8c37a] bg-[#0b0a06] p-6 flex flex-col gap-4">
         <h1 className="text-2xl font-bold">{BACKROOMS.failedTitle}</h1>
         <p className="text-sm leading-relaxed text-[#cfc6a4]">{BACKROOMS.failed}</p>

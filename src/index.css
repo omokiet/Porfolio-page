@@ -1,279 +1,272 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: dark;
-  --ctfd-bg: #0A0A0A;
-  --ctfd-surface: #1E1E1E;
-  --ctfd-surface-elevated: #303030;
-  --ctfd-border: #2A2A2A;
-  --ctfd-border-bright: #EAEAEA;
-  --ctfd-fg: #EAEAEA;
-  --ctfd-fg-muted: #8E8E8E;
-  --ctfd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ctfd-font-display: "Archivo", "Arial Black", sans-serif;
-  --ctfd-red: #FF2A2A;
-  --ctfd-green: #4AF626;
-  --ctfd-amber: #FFB000;
-  --ctfd-steel: #7B95B5;
-  --ctfd-success: var(--ctfd-green);
-  --ctfd-danger: var(--ctfd-red);
-  --ctfd-warning: var(--ctfd-amber);
-  --ctfd-info: var(--ctfd-steel);
-}
-
+/* The painted wall of the rented room: limewash above, a brown line, dark green below. */
 @theme {
-  --font-sans: var(--ctfd-font-mono);
-  --font-display: var(--ctfd-font-display);
-  --font-mono: var(--ctfd-font-mono);
-  --color-bg: var(--ctfd-bg);
-  --color-fg: var(--ctfd-fg);
-  --color-muted: var(--ctfd-fg-muted);
-  --color-border: var(--ctfd-border);
-  --color-surface: var(--ctfd-surface);
-  --color-surface-elevated: var(--ctfd-surface-elevated);
-  --color-border-bright: var(--ctfd-border-bright);
-  --color-red: var(--ctfd-red);
-  --color-green: var(--ctfd-green);
-  --color-amber: var(--ctfd-amber);
-  --color-steel: var(--ctfd-steel);
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --color-wall: #c9e0d2;
+  --color-lower: #24584a;
+  --color-line: #7e3b2c;
+  --color-ink: #12261f;
+  --color-soft: #3b574c;
+  --color-wood: #2a1a12;
+  --color-rim: #ede8da;
+  --color-chalk: #eaf2ec;
 }
 
 @layer base {
-  *, *::before, *::after {
-    box-sizing: border-box;
-    border-radius: 0 !important;
-  }
-
   html {
-    scroll-behavior: smooth;
-    background-color: var(--ctfd-bg);
-    color: var(--ctfd-fg);
+    background: var(--color-wall);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--ctfd-bg);
-    color: var(--ctfd-fg);
-    font-family: var(--ctfd-font-mono);
-    font-size: 0.875rem;
-    letter-spacing: 0.03em;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    font-size: 1rem;
+    line-height: 1.6;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--ctfd-font-display);
-    color: var(--ctfd-fg);
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    font-weight: 900;
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 
+  h1 {
+    font-size: clamp(2.9rem, 6.4vw, 5.6rem);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  h3 {
+    font-size: 1.6rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Dark places set --focus to something light. */
   :focus-visible {
-    outline: 2px solid var(--ctfd-green);
-    outline-offset: 2px;
+    outline: 3px solid var(--focus, var(--color-line));
+    outline-offset: 3px;
   }
 
-  ::selection {
-    background-color: var(--ctfd-fg);
-    color: var(--ctfd-bg);
+  @media (width >= 52rem) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-.tech-font {
-  font-family: var(--ctfd-font-mono);
+@utility shell {
+  width: min(1180px, 100% - 48px);
+  margin-inline: auto;
 }
 
-.display-font {
-  font-family: var(--ctfd-font-display);
-  font-weight: 900;
+/* The painted line around the room, always above the dark half of the wall. */
+@utility skirting {
+  --focus: var(--color-chalk);
+  border-top: 7px solid var(--color-line);
+  background: var(--color-lower);
+  color: var(--color-chalk);
 }
 
-.ctfd-card {
-  background: var(--ctfd-surface);
-  border: 1px solid var(--ctfd-border);
-  color: var(--ctfd-fg);
-  padding: 1.25rem 1.5rem;
-}
-
-.ctfd-card-header {
-  background: var(--ctfd-surface-elevated);
-  border-bottom: 1px solid var(--ctfd-border);
-  color: var(--ctfd-fg);
-  padding: 0.75rem 1rem;
-  margin: -1.25rem -1.5rem 1rem;
-  font-family: var(--ctfd-font-mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.ctfd-panel-bright {
-  border: 2px solid var(--ctfd-border-bright);
-}
-
-.ctfd-eyebrow {
-  margin: 0 0 0.35rem;
-  font-family: var(--ctfd-font-mono);
-  font-size: 0.65rem;
-  color: var(--ctfd-fg-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
-.ctfd-sub {
-  font-family: var(--ctfd-font-mono);
-  font-size: 0.75rem;
-  color: var(--ctfd-fg-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.ctfd-prompt {
-  font-family: var(--ctfd-font-mono);
-  font-size: 0.875rem;
-  color: var(--ctfd-green);
-}
-
-.ctfd-prompt::before {
-  content: "> ";
-  color: var(--ctfd-fg-muted);
-}
-
-.ctfd-badge {
+@utility primary {
   display: inline-block;
-  background: var(--ctfd-surface-elevated);
-  color: var(--ctfd-fg-muted);
-  border: 1px solid var(--ctfd-border);
-  font-family: var(--ctfd-font-mono);
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  padding: 0.15rem 0.45rem;
-  vertical-align: middle;
-}
-
-.badge-green {
-  color: var(--ctfd-green);
-  border-color: var(--ctfd-green);
-}
-
-.badge-steel {
-  color: var(--ctfd-steel);
-  border-color: var(--ctfd-steel);
-}
-
-.badge-amber {
-  color: var(--ctfd-amber);
-  border-color: var(--ctfd-amber);
-}
-
-.badge-red {
-  color: var(--ctfd-red);
-  border-color: var(--ctfd-red);
-}
-
-.ctfd-status, .status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: var(--ctfd-border);
-  vertical-align: middle;
-}
-
-.ctfd-status.online, .status-dot.done, .status-dot.green {
-  background: var(--ctfd-green);
-  box-shadow: 0 0 4px rgba(74, 246, 38, 0.4);
-}
-
-.ctfd-status.warn {
-  background: var(--ctfd-amber);
-}
-
-.ctfd-status.err {
-  background: var(--ctfd-red);
-}
-
-.btn-tactical {
-  display: inline-block;
-  background: transparent;
-  border: 1px solid var(--ctfd-border-bright);
-  color: var(--ctfd-fg);
-  font-family: var(--ctfd-font-mono);
-  font-size: 0.75rem;
+  padding: 14px 24px;
+  background: var(--color-ink);
+  color: var(--color-chalk);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  padding: 0.65rem 1.25rem;
-  cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-}
+  cursor: pointer;
 
-.btn-tactical:hover {
-  background: var(--ctfd-fg);
-  color: var(--ctfd-bg);
-  border-color: var(--ctfd-fg);
-}
-
-.btn-tactical:active {
-  transform: translateY(1px);
-}
-
-.btn-primary {
-  border-color: var(--ctfd-steel);
-  color: var(--ctfd-fg);
-  background: transparent;
-}
-
-.btn-primary:hover {
-  background: rgba(92, 114, 143, 0.15);
-  color: var(--ctfd-fg);
-  border-color: var(--ctfd-steel);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ctfd-scanlines {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.15) 2px, rgba(0, 0, 0, 0.15) 4px);
-    opacity: 0.18;
-  }
-
-  .ctfd-noise {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9998;
-    opacity: 0.03;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  .ctfd-vignette {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9997;
-    background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.4) 100%);
+  &:hover {
+    background: var(--color-lower);
   }
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* A picture hung on the wall, like the ones downstairs. --wood is how thick the wood is. */
+@utility frame {
+  display: block;
+  border: var(--wood, 11px) solid var(--color-wood);
+  padding: var(--wood, 11px);
+  background: var(--color-rim);
+  box-shadow: 0 22px 26px -14px rgb(8 30 23 / 0.55);
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: var(--ctfd-bg);
+/* Somebody has just hung them. */
+@utility hung {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-origin: 50% -24px;
+    animation: hung 2.2s ease-in-out both;
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--ctfd-surface-elevated);
+@keyframes hung {
+  from { rotate: 0deg; }
+  18% { rotate: 1.5deg; }
+  40% { rotate: -1deg; }
+  62% { rotate: 0.55deg; }
+  82% { rotate: -0.2deg; }
+  to { rotate: 0deg; }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--ctfd-border-bright);
+/* The camcorder's date. It never lies over text: only over the painted band, the floor, or a margin wide enough for it. */
+.stamp {
+  position: fixed;
+  z-index: 20;
+  left: max(24px, (100vw - 1180px) / 2);
+  bottom: 24px;
+  width: 186px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  filter: drop-shadow(0 0 1px #0a1512) drop-shadow(0 0 1px #0a1512);
+
+  &[data-clear] {
+    opacity: 1;
+  }
+
+  @media (width >= 1500px) {
+    left: 24px;
+    width: 124px;
+    opacity: 1;
+  }
+
+  @media (width >= 1640px) {
+    width: 186px;
+  }
+}
+
+/* The floor: patterned cement tiles, and the place where they give way. */
+.floor {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #907a50;
+
+  /* the foot of the wall */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 26px;
+    background: linear-gradient(rgb(0 0 0 / 0.5), transparent);
+  }
+}
+
+.hole {
+  --tile: min(25vw - 12px, 128px);
+  position: relative;
+  width: max-content;
+  box-shadow: inset 0 4px 0 #5a4326, inset 0 16px 12px -4px rgb(0 0 0 / 0.75);
+
+  /* The rest of the floor is laid from here, so that every joint meets. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--tile) * -30);
+    background: url("./assets/tile.svg") 0 0 / var(--tile) var(--tile);
+  }
+
+  /* What is left of the floor is a finger thick and throws its shadow on the room below. */
+  & > div {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, var(--tile));
+    clip-path: inset(0);
+    filter: drop-shadow(0 4px 0 #5a4326) drop-shadow(0 12px 12px rgb(0 0 0 / 0.75));
+  }
+
+  & i {
+    height: var(--tile);
+    background: url("./assets/tile.svg") 0 0 / 100% 100%;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 0.45s cubic-bezier(0.5, 0, 0.9, 0.6), opacity 0.45s ease-in;
+    }
+  }
+
+  & i[data-gone] {
+    opacity: 0;
+    transform: rotate(var(--turn)) scale(0.3);
+  }
+}
+
+/* The yellow rooms, seen from the hole. */
+.below {
+  background: url("./assets/below.webp") center / cover;
+}
+
+/* Going through it: the hole comes up to meet the visitor, then it is dark. */
+.falling {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  overflow: hidden;
+
+  & > .below {
+    display: none;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    animation: appear 0.3s both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    & > .below {
+      display: block;
+      position: absolute;
+      box-shadow: inset 0 0 40px rgb(0 0 0 / 0.7);
+      animation: fall 0.9s 0.28s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+    }
+
+    &::after {
+      animation: appear 0.35s 0.85s ease-in both;
+    }
+  }
+}
+
+@keyframes fall {
+  from { opacity: 0; }
+  12% { opacity: 1; transform: none; }
+  to { opacity: 1; transform: var(--to); }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
 }

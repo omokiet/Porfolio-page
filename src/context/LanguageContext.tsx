@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 export type Language = 'vi' | 'en';
@@ -13,8 +13,27 @@ const LanguageContext = createContext<LanguageContextType>({
   setLang: () => {},
 });
 
+const KEY = 'lang';
+
+function readLanguage(): Language {
+  try {
+    return window.localStorage.getItem(KEY) === 'en' ? 'en' : 'vi';
+  } catch {
+    return 'vi';
+  }
+}
+
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [lang, setLang] = useState<Language>('vi');
+  const [lang, setLang] = useState(readLanguage);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      window.localStorage.setItem(KEY, lang);
+    } catch {
+      // Private browsing: the choice simply lasts for this visit
+    }
+  }, [lang]);
 
   return (
     <LanguageContext.Provider value={{ lang, setLang }}>
@@ -23,4 +42,5 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useLanguage = () => useContext(LanguageContext);
