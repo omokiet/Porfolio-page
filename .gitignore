@@ -22,10 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Tools and working notes, only on this machine
 .agents/
+.codegraph/
+.superpowers/
 .windsurf/
- skills-lock.json
-\
+docs/superpowers/
+HANDOFF.md
+skills-lock.json
+
 # Originals that must never be published: photos of friends, downloaded models
 private/
-.superpowers/
