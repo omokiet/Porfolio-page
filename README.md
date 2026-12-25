@@ -14,13 +14,15 @@ Tôi là sinh viên năm 4 ngành Công nghệ thông tin, Trường Đại họ
 |---|---|---|
 | [Uptime Guardian](https://github.com/omokiet/Uptime-Guardian) | Giám sát dịch vụ từ nhiều vùng cùng lúc. Đạt 2.510 RPS, độ phủ kiểm thử 99%. | Go, FastAPI, Redis, PostgreSQL, Prometheus |
 | [Zero-Knowledge Password Manager](https://github.com/omokiet/password-manager) | Két mật khẩu chạy ngoại tuyến trên Windows, macOS và Linux. Khóa dẫn xuất bằng Argon2id, dữ liệu mã hóa bằng SQLCipher. | Rust, Tauri v2, React |
-| [Vul-Scanner](https://github.com/omokiet/Vul-scanner) | Quét cổng mạng, chứng chỉ SSL/TLS, header bảo mật, thư mục ẩn và tên miền phụ. | Python, Nmap, Docker |
-| [HCMUE Youth Portal](https://youth.hcmue.edu.vn) | Quản lý hoạt động Đoàn - Hội của trường: ngày tình nguyện, mượn phòng, báo cáo, phân quyền. | FastAPI, React, PostgreSQL, Nginx |
+| [Vul-Scanner](https://github.com/omokiet/Vul-scanner) | Quét cổng mạng, chứng chỉ SSL/TLS, header bảo mật, thư mục ẩn và tên miền phụ. | Python, Streamlit, Docker |
+| HCMUE Youth Portal | Quản lý hoạt động Đoàn - Hội của trường: ngày tình nguyện, mượn phòng, báo cáo, phân quyền. | FastAPI, React, PostgreSQL, Nginx |
 | HEMIS HCMUE | Tham gia thiết kế cơ sở dữ liệu giáo dục đại học gồm 13 phân hệ, 253 bảng. Truy vấn báo cáo giảm 35% độ trễ. | PostgreSQL, FastAPI, ETL |
 
 Các dự án còn lại nằm [trên trang](https://omokiet.github.io/Porfolio-page/#projects).
 
 ## Căn phòng dưới đáy trang
+
+Màu của trang lấy từ chính căn phòng này: tường sơn hai màu với một đường chỉ nâu, dự án là những khung ảnh treo tường, cuối trang là sàn gạch bông. Càng cuộn xuống, ngày giờ của máy quay càng lùi về trước.
 
 [![Căn trọ nhỏ còn sáng đèn, trên hình có dòng chữ My first ever home](docs/images/first-home.jpg)](https://omokiet.github.io/Porfolio-page/#backrooms)
 
@@ -43,7 +45,7 @@ Muốn xem cách dựng thì vào [scripts/backrooms](scripts/backrooms/README.m
 
 ## Trang này dùng gì
 
-React 19, TypeScript, Vite 8, Tailwind CSS 4 và Framer Motion. Phần 3D dùng Three.js và Web Audio. GitHub Actions đưa trang lên GitHub Pages mỗi khi `main` thay đổi.
+React 19, TypeScript, Vite 8 và Tailwind CSS 4. Phần 3D dùng Three.js và Web Audio. GitHub Actions đưa trang lên GitHub Pages mỗi khi `main` thay đổi.
 
 ## Chạy trên máy
 

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
 import NoSignal from '../components/NoSignal';
 import { useLanguage } from '../context/LanguageContext';
 import { MemoryScene } from './MemoryScene';
@@ -32,7 +31,7 @@ const button = 'border border-[#d8c37a]/45 px-3.5 py-2.5 min-h-11 text-left curs
 export default function BackroomsExperience({ onExit }: BackroomsExperienceProps) {
   const { lang } = useLanguage();
   const t = backroomsText(lang);
-  const calm = useReducedMotion() ?? false;
+  const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<MemoryScene | null>(null);
   const soundRef = useRef<Sound | null>(null);
@@ -137,7 +136,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
   if (state === 'failed') return <NoSignal onExit={onExit} />;
 
   return (
-    <div className="fixed inset-0 bg-black text-[#f1ead2] overflow-hidden grid place-items-center">
+    <div className="fixed inset-0 bg-black text-[#f1ead2] scheme-dark [--focus:#f1ead2] overflow-hidden grid place-items-center">
       <canvas ref={canvasRef} data-backrooms="" aria-label={t.canvas} className="col-start-1 row-start-1 block touch-none" />
 
       {/* the camcorder writes this into the picture, where a screen reader cannot see it */}

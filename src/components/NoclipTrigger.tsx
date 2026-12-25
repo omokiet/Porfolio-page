@@ -1,142 +1,92 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CornerDownRight } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { getTranslations } from '../constants';
 import { useLanguage } from '../context/LanguageContext';
 
 interface NoclipTriggerProps {
-  onTrigger: () => void;
-  onPreload?: () => void;
-  disabled?: boolean;
+  onTrigger: (hole: DOMRect) => void;
+  onPreload: () => void;
+  falling: boolean;
 }
 
-export default function NoclipTrigger({ onTrigger, onPreload, disabled = false }: NoclipTriggerProps) {
-  const { lang } = useLanguage();
-  const { BACKROOMS } = getTranslations(lang);
-  const containerRef = useRef<HTMLDivElement | null>(null);
+/** How hard the visitor has to push, out of 100, before each tile lets go. One of them already has. */
+const TILES = [90, 60, 45, 20, 75, 55, 12, 0, 80, 70, 30, 40];
+
+/** The end of the floor. Scrolling on at the bottom of the page breaks it tile by tile. */
+export default function NoclipTrigger({ onTrigger, onPreload, falling }: NoclipTriggerProps) {
+  const { BACKROOMS: t } = getTranslations(useLanguage().lang);
+  const holeRef = useRef<HTMLDivElement>(null);
   const [charge, setCharge] = useState(0);
-  const chargeRef = useRef(0);
-  const lastWheelAtRef = useRef(0);
-  const triggeredRef = useRef(false);
-  const rafRef = useRef<number | null>(null);
+
+  const fall = () => holeRef.current && onTrigger(holeRef.current.getBoundingClientRect());
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el || !onPreload) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          onPreload();
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '200px' }
-    );
-
-    observer.observe(el);
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      onPreload();
+      observer.disconnect();
+    }, { rootMargin: '200px' });
+    observer.observe(holeRef.current!);
     return () => observer.disconnect();
   }, [onPreload]);
 
   useEffect(() => {
-    if (disabled) {
-      triggeredRef.current = false;
-      chargeRef.current = 0;
-      return;
-    }
+    if (falling) return;
+    let push = 0;
+    let last = -Infinity;
+    let atFloor = false;
+    let raf = 0;
 
-    const startDecayLoop = () => {
-      if (rafRef.current !== null) return;
-      const tick = (now: number) => {
-        if (now - lastWheelAtRef.current > 900 && chargeRef.current > 0) {
-          chargeRef.current = Math.max(0, chargeRef.current - 1.8);
-          setCharge(Math.round(chargeRef.current));
-        }
-        if (chargeRef.current > 0 && !triggeredRef.current) {
-          rafRef.current = requestAnimationFrame(tick);
-        } else {
-          rafRef.current = null;
-        }
-      };
-      rafRef.current = requestAnimationFrame(tick);
-    };
-
-    const handleWheel = (e: WheelEvent) => {
-      if (triggeredRef.current || e.deltaY <= 0) return;
-
-      const atBottom =
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      if (!atBottom) return;
-
-      lastWheelAtRef.current = performance.now();
-      const next = Math.min(100, chargeRef.current + Math.min(e.deltaY, 120) * 0.22);
-      chargeRef.current = next;
-      setCharge(Math.round(next));
-
-      if (next >= 100) {
-        triggeredRef.current = true;
-        onTrigger();
-        return;
+    const mend = (now: number) => {
+      if (now - last > 900) {
+        push = Math.max(0, push - 1.8);
+        setCharge(push);
       }
-      startDecayLoop();
+      raf = push > 0 ? requestAnimationFrame(mend) : 0;
     };
 
-    window.addEventListener('wheel', handleWheel, { passive: true });
+    const onWheel = (e: WheelEvent) => {
+      const now = performance.now();
+      const since = now - last;
+      last = now;
+      // Only a push that begins on the floor counts, not the tail of the scroll that led there.
+      if (since > 200) atFloor = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      if (!atFloor || e.deltaY <= 0) return;
+      // However fast the wheel, it takes about a second: time to see the tiles go, and to stop.
+      push = Math.min(100, push + Math.min(26, e.deltaY * 0.22, since * 0.1));
+      setCharge(push);
+      if (push >= 100) onTrigger(holeRef.current!.getBoundingClientRect());
+      else if (!raf) raf = requestAnimationFrame(mend);
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: true });
     return () => {
-      window.removeEventListener('wheel', handleWheel);
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
+      window.removeEventListener('wheel', onWheel);
+      cancelAnimationFrame(raf);
     };
-  }, [disabled, onTrigger]);
-
-  const handleManualClick = () => {
-    if (disabled || triggeredRef.current) return;
-    triggeredRef.current = true;
-    onPreload?.();
-    onTrigger();
-  };
-
-  const displayedCharge = disabled ? 0 : charge;
+  }, [falling, onTrigger]);
 
   return (
-    <div
-      ref={containerRef}
-      className="border border-[#2A2A2A] bg-[#141414] p-4 flex flex-col gap-3 tech-font"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start sm:items-center gap-2.5 text-xs">
-          <AlertTriangle size={15} className="text-[#FFB000] shrink-0 mt-0.5 sm:mt-0" />
-          <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] tracking-widest text-[#FFB000] uppercase">
-              {BACKROOMS.anomalyTag}
-            </span>
-            <span className="text-[#8E8E8E]">{BACKROOMS.anomalyMsg}</span>
-          </div>
+    <div className="@container mx-auto w-full max-w-128">
+      <div ref={holeRef} className="hole below" aria-hidden="true">
+        <div>
+          {TILES.map((at, i) => (
+            <i
+              key={i}
+              data-gone={falling || charge >= at ? '' : undefined}
+              style={{ '--turn': `${((i * 37) % 50) - 25}deg`, transitionDelay: falling ? `${at * 2}ms` : undefined } as CSSProperties}
+            />
+          ))}
         </div>
-
-        <button
-          type="button"
-          onClick={handleManualClick}
-          onMouseEnter={() => onPreload?.()}
-          onFocus={() => onPreload?.()}
-          disabled={disabled}
-          className="btn-tactical border-[#FFB000] text-[#FFB000] hover:bg-[#FFB000] hover:text-[#0A0A0A] hover:border-[#FFB000] inline-flex items-center justify-center gap-2 shrink-0 text-xs py-2 px-4"
-        >
-          <CornerDownRight size={14} />
-          <span>[{BACKROOMS.noclipBtn}]</span>
-        </button>
       </div>
-
-      <div className="flex items-center gap-3 text-[10px] text-[#8E8E8E] tracking-widest uppercase">
-        <span className="shrink-0">{BACKROOMS.chargeLabel}</span>
-        <div className="flex-1 h-1.5 bg-[#0A0A0A] border border-[#2A2A2A] overflow-hidden">
-          <div
-            className="h-full bg-[#FFB000] transition-[width] duration-75"
-            style={{ width: `${displayedCharge}%` }}
-          />
+      <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t-7 border-line bg-wall px-7 py-6">
+        <div>
+          <h3>{t.floor}</h3>
+          <p className="mt-1">{t.below}</p>
         </div>
-        <span className="w-9 text-right text-[#FFB000]">{displayedCharge}%</span>
+        <button type="button" onClick={fall} onMouseEnter={onPreload} onFocus={onPreload} disabled={falling} className="primary">
+          {t.fall}
+        </button>
       </div>
     </div>
   );

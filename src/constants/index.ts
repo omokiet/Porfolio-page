@@ -1,410 +1,183 @@
-import { Settings, Palette, Database, Lock, Rocket, Mail } from 'lucide-react';
-import { GithubLogo, LinkedinLogo } from 'phosphor-react';
+// Every word and link of the page. What the 3D place says lives in src/backrooms/text.ts.
 
-const TECH_STACK_CORE = [
-  { name: 'JavaScript', slug: 'javascript' },
-  { name: 'TypeScript', slug: 'typescript' },
-  { name: 'Python', slug: 'python' },
-  { name: 'Go', slug: 'go' },
-  { name: 'Rust', slug: 'rust' },
-  { name: 'C++', slug: 'cplusplus' },
-  { name: 'C#', slug: 'dotnet' },
-  { name: 'React', slug: 'react' },
-  { name: 'Next.js', slug: 'nextdotjs' },
-  { name: 'Tauri', slug: 'tauri' },
-  { name: 'FastAPI', slug: 'fastapi' },
-  { name: 'PHP', slug: 'php' },
-  { name: 'Laravel', slug: 'laravel' },
-  { name: 'MongoDB', slug: 'mongodb' },
-  { name: 'PostgreSQL', slug: 'postgresql' },
-  { name: 'SQLite', slug: 'sqlite' },
-  { name: 'Redis', slug: 'redis' },
-  { name: 'Docker', slug: 'docker' },
-  { name: 'Kubernetes', slug: 'kubernetes' },
-  { name: 'Terraform', slug: 'terraform' },
-  { name: 'Jenkins', slug: 'jenkins' },
-  { name: 'GitHub Actions', slug: 'githubactions' },
-  { name: 'Prometheus', slug: 'prometheus' },
-  { name: 'Grafana', slug: 'grafana' },
-  { name: 'Loki', slug: 'grafanaloki' },
-  { name: 'Nginx', slug: 'nginx' },
-  { name: 'Caddy', slug: 'caddy' },
-  { name: 'Linux', slug: 'linux' },
-  { name: 'Git', slug: 'git' }
-];
+const file = (name: string) => import.meta.env.BASE_URL + name;
 
-const CERTIFICATES_SHARED = [
-  { id: 1, title: 'Basic of Cloud Compute', organization: 'Google', year: '2025' },
-  { id: 2, title: 'Cloud Computing Fundamental', organization: 'Google', year: '2025' },
-  { id: 3, title: 'Getting Started with DevOps on AWS', organization: 'AWS', year: '2025' },
-  { id: 4, title: 'AI Boost Bite: Your Personal AI Study Partner', organization: 'Google', year: '2025' },
-  { id: 5, title: 'AI Boost Bite: Presentation Script with Gemini', organization: 'Google', year: '2025' },
-  { id: 6, title: 'AI Boost Bite: Project Notebooks', organization: 'Google', year: '2025' },
-  { id: 7, title: 'Gemini Certified Student', organization: 'Google', year: '2025' },
-  { id: 8, title: 'Hackathon Consolation Prize - Open Source Track 2025', organization: 'National IT Club', year: '2025' },
-];
-
-export const CONTACT_DATA = {
+export const NAME = 'Cao Võ Tuấn Kiệt';
+export const LINKS = {
   email: 'kiettuanvocao2005@gmail.com',
-  links: [
-    { label: 'GitHub', url: 'https://github.com/omokiet', icon: GithubLogo },
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/võ-tuấn-kiệt-cao-a00160405/', icon: LinkedinLogo },
-    { label: 'Email', url: 'mailto:kiettuanvocao2005@gmail.com', icon: Mail },
-  ],
+  github: 'https://github.com/omokiet',
+  linkedin: 'https://www.linkedin.com/in/võ-tuấn-kiệt-cao-a00160405/',
+  cvDevops: file('cv-devops.pdf'),
+  cvBackend: file('cv-backend.pdf'),
 };
 
-export interface ProjectItem {
-  id: number;
+export interface Project {
+  /** Also its anchor on the page. */
+  id: string;
   title: string;
-  category: string;
-  subtitle: string;
-  description: string;
-  image: string;
-  tags: string[];
-  link: string;
-  github: string;
-  status: 'completed' | 'in-progress';
-  placeholderMeta?: {
-    label: string;
-    tone: 'steel' | 'amber';
-    lines: string[];
-  };
+  vi: string;
+  en: string;
+  tools: string;
+  ongoing?: true;
+  /** A screenshot, 16:10. A project without one becomes a line of text under the pictures. */
+  picture?: { src: string; vi: string; en: string };
+  source?: string;
+  download?: string;
 }
 
-export const getTranslations = (lang: 'vi' | 'en') => {
-  const isVi = lang === 'vi';
-  
-  return {
-    STATIC: {
-      systemOnline: isVi ? 'Hệ thống trực tuyến' : 'System Online',
-      building: isVi ? 'XÂY DỰNG' : 'BUILDING',
-      scalable: isVi ? 'HỆ THỐNG' : 'SCALABLE',
-      systems: isVi ? 'MỞ RỘNG.' : 'SYSTEMS.',
-      iam: isVi ? 'Tôi là' : 'I am',
-      deploymentsBtn: isVi ? 'Dự án' : 'Deployments',
-      contactBtn: isVi ? 'Liên hệ' : 'Initialize Contact',
-      downloadCvDevops: isVi ? 'CV DevOps' : 'DevOps CV',
-      downloadCvBackend: isVi ? 'CV Backend' : 'Backend CV',
-      loadingInfra: 'Profile loaded:',
-      protocolsOk: 'Stack: Go · Python · TypeScript',
-      dbOk: 'Focus: DevOps · Backend · Cloud',
-      securityOk: 'Status: Open to Intern / Fresher',
-      year: isVi ? 'Năm' : 'Year',
-      gpaPrefix: isVi ? 'Điểm trung bình' : 'GPA',
-      
-      aboutLabel: isVi ? '01 // GIỚI THIỆU' : '01 // ABOUT',
-      aboutTitle1: isVi ? 'Đôi nét' : 'A bit',
-      aboutTitle2: isVi ? 'tôi.' : 'me.',
-      aboutWith: isVi ? 'về' : 'about',
-      coreStrengths: isVi ? 'Điểm mạnh' : 'Strengths',
-      educationLbl: isVi ? 'Học vấn' : 'Education',
-      majorLbl: isVi ? 'Chuyên ngành' : 'Major',
-      
-      skillsLabel: isVi ? '02 // KỸ NĂNG' : '02 // SKILLS',
-      skillsTitle1: isVi ? 'Kỹ năng' : 'Technical',
-      skillsTitle2: isVi ? 'Chính.' : 'Skills.',
-      
-      techLabel: isVi ? '03 // CÔNG NGHỆ' : '03 // TECH STACK',
-      techTitle1: isVi ? 'Công nghệ' : 'Tech',
-      techTitle2: isVi ? 'Đã dùng.' : 'Stack.',
-      techDesc: isVi
-        ? 'Các ngôn ngữ, framework và công cụ tôi đã dùng trong dự án cá nhân và trường học.'
-        : 'Languages, frameworks, and tools used across personal and university projects.',
-      
-      projectsLabel: isVi ? '04 // DỰ ÁN' : '04 // PROJECTS',
-      projectsTitle1: isVi ? 'Dự án' : 'Selected',
-      projectsTitle2: isVi ? 'Thực tế.' : 'Projects.',
-      visitSite: isVi ? 'Truy cập Website' : 'Visit Site',
-      inProgress: isVi ? 'Đang phát triển' : 'In Progress',
-      completed: isVi ? 'Đã hoàn thành' : 'Completed',
-      filterAll: isVi ? 'Tất cả' : 'All',
-      filterInfraSec: isVi ? 'DevOps & Bảo mật' : 'DevOps & Security',
-      filterWebAi: isVi ? 'Web & Hệ thống' : 'Web & Systems',
-      
-      certLabel: isVi ? '05 // CHỨNG CHỈ' : '05 // CERTIFICATES',
-      certTitle1: isVi ? 'Chứng chỉ &' : 'Certificates &',
-      certTitle2: isVi ? 'Thành tựu.' : 'Awards.',
+/** Most important first: the first is hung largest, the next two smaller, the rest smaller still. */
+export const PROJECTS: Project[] = [
+  {
+    id: 'uptime-guardian',
+    title: 'Uptime Guardian',
+    vi: 'Canh các dịch vụ web từ nhiều vùng cùng lúc, có thứ gì sập thì nhắn qua Telegram và không nhắn trùng. Lịch kiểm tra nằm trong Redis thay vì quét bảng dữ liệu. Thử tải đạt 2.510 yêu cầu mỗi giây, kiểm thử phủ 99% mã.',
+    en: 'Watches web services from several regions at once and sends a Telegram message when one goes down, without repeating itself. Checks are scheduled in Redis instead of by scanning tables. Load-tested at 2,510 requests per second, with 99% test coverage.',
+    tools: 'Go, FastAPI, Redis, RabbitMQ, PostgreSQL, Prometheus, Docker',
+    picture: { src: file('projects/uptime-guardian.webp'), vi: 'Bảng theo dõi của Uptime Guardian: bốn dịch vụ đang chạy, một dịch vụ đang sập', en: 'The Uptime Guardian dashboard: four services up, one down' },
+    source: 'https://github.com/omokiet/Uptime-Guardian',
+  },
+  {
+    id: 'password-manager',
+    title: 'Zero-Knowledge Password Manager',
+    vi: 'Két mật khẩu chạy ngay trên máy, có bản cho Windows, macOS và Linux. Mật khẩu chủ không được lưu ở đâu cả. Lõi viết bằng Rust, khóa dẫn xuất bằng Argon2id, dữ liệu mã hóa từng trang.',
+    en: 'A password vault that runs on your own machine, on Windows, macOS and Linux. The master password is never stored anywhere. The core is written in Rust, with Argon2id key derivation and page-level encryption.',
+    tools: 'Rust, Tauri v2, SQLCipher, React, TypeScript',
+    picture: { src: file('projects/password-manager.webp'), vi: 'Màn hình mở khóa của trình quản lý mật khẩu', en: 'The unlock screen of the password manager' },
+    source: 'https://github.com/omokiet/password-manager',
+    download: 'https://github.com/omokiet/password-manager/releases',
+  },
+  {
+    id: 'vul-scanner',
+    title: 'Vul-Scanner',
+    vi: 'Rà một trang web tìm chỗ hở: cổng đang mở, chứng chỉ SSL, header bảo mật, thư mục ẩn và tên miền phụ.',
+    en: 'Looks a website over for weak spots: open ports, SSL certificates, security headers, hidden directories and subdomains.',
+    tools: 'Python, Streamlit, Docker, GitHub Actions',
+    picture: { src: file('projects/vul-scanner.webp'), vi: 'Vul-Scanner báo hai cổng đang mở trên scanme.nmap.org', en: 'Vul-Scanner reporting two open ports on scanme.nmap.org' },
+    source: 'https://github.com/omokiet/Vul-scanner',
+  },
+  {
+    id: 'youth-portal',
+    title: 'HCMUE Youth Portal',
+    vi: 'Cổng quản lý hoạt động Đoàn - Hội của Trường Đại học Sư phạm TP.HCM: ngày tình nguyện, mượn phòng, báo cáo và phân quyền.',
+    en: 'Runs the Youth Union and Student Association activities of HCMC University of Education: volunteer days, room bookings, reports and permissions.',
+    tools: 'FastAPI, React, PostgreSQL, Docker, Nginx',
+    picture: { src: file('projects/youth-portal.webp'), vi: 'Trang tin của HCMUE Youth Portal', en: 'The news page of the HCMUE Youth Portal' },
+  },
+  {
+    id: 'legal-chatbot',
+    title: 'Legal Chatbot (Nghị định 116)',
+    vi: 'Trả lời sinh viên sư phạm về quyền lợi và nghĩa vụ theo Nghị định 116.',
+    en: 'Answers student teachers about their rights and obligations under Decree 116.',
+    tools: 'React, FastAPI, MongoDB, Docker, Nginx',
+    picture: { src: file('projects/legal-chatbot.webp'), vi: 'Màn hình chào của chatbot với bốn câu hỏi gợi ý', en: 'The welcome screen of the chatbot with four suggested questions' },
+  },
+  {
+    id: 'hemis',
+    title: 'HEMIS HCMUE',
+    vi: 'Tham gia thiết kế cơ sở dữ liệu giáo dục đại học của trường, 13 phân hệ và 253 bảng. Độ trễ truy vấn báo cáo giảm 35%.',
+    en: 'Helping design the university\'s higher education database, 13 modules and 253 tables. Report query latency is down 35%.',
+    tools: 'PostgreSQL, FastAPI, React, ETL',
+    ongoing: true,
+  },
+  {
+    id: 'an-giang',
+    title: 'An Giang Youth Volunteer Management',
+    vi: 'Quản lý tình nguyện cho Tỉnh đoàn An Giang, 11 phân hệ. Tôi làm theo hợp đồng tự do.',
+    en: 'Volunteer management for the An Giang Provincial Youth Union, 11 modules. A freelance contract.',
+    tools: 'FastAPI, MongoDB, Celery, MinIO, Redis',
+    ongoing: true,
+  },
+  {
+    id: 'postgraduate-admission',
+    title: 'HCMUE Postgraduate Admission',
+    vi: 'Đăng ký tuyển sinh sau đại học: nộp hồ sơ, đóng lệ phí trực tuyến, theo dõi xét tuyển.',
+    en: 'Postgraduate admission: applications, online fee payment and the review that follows.',
+    tools: 'FastAPI, PostgreSQL, React, Docker',
+    ongoing: true,
+  },
+  {
+    id: 'coffee-manager',
+    title: 'Coffee Manager',
+    vi: 'Quản lý quán cà phê: nhân sự, kho, đơn hàng và doanh thu.',
+    en: 'Runs a coffee shop: staff, stock, orders and revenue.',
+    tools: 'FastAPI, React, PostgreSQL',
+    source: 'https://github.com/MrT223/Coffee-Manager',
+  },
+];
 
-      contactLabel: isVi ? '06 // LIÊN HỆ' : '06 // CONTACT',
-      contactTitle1: isVi ? 'Kết nối &' : 'Get In',
-      contactTitle2: isVi ? 'Hợp tác.' : 'Touch.',
-      contactDesc: isVi
-        ? 'Sẵn sàng trao đổi về cơ hội thực tập, fresher hoặc dự án liên quan đến DevOps, Cloud và Backend.'
-        : 'Open to internship, fresher roles, and collaborations in DevOps, Cloud, and Backend engineering.',
-    },
-    USER_INFO: {
-      name: 'Cao Võ Tuấn Kiệt',
-      nickname: 'kietcvt',
-      status: isVi ? 'Đang học hỏi...' : 'Learning...',
-      headline: isVi ? 'Xin chào, tôi là' : 'Hello, I am',
-      gpa: '3.17',
-      year: '4',
-      passions: 'DevOps | Backend | Cloud | Database',
-      full_name: 'Cao Võ Tuấn Kiệt',
-      role_desc: isVi
-        ? 'Sinh viên năm 4 CNTT | Định hướng DevOps & Backend'
-        : 'Final-year IT Student | DevOps & Backend Focus',
-      about_text: isVi
-        ? 'Sinh viên năm 4 ngành Công nghệ thông tin tại Trường Đại học Sư phạm TP.HCM (2023–2027). Đang học và thực hành xây dựng, triển khai hệ thống thực tế qua các dự án cá nhân và trường học, trọng tâm vào DevOps và Backend.'
-        : 'Final-year IT student at Ho Chi Minh City University of Education (2023–2027). Learning and practicing building and deploying real-world services through university and personal projects, focused on DevOps and Backend.',
-      about_strengths: isVi
-        ? 'Quen tự đọc tài liệu và dựng dịch vụ từ code đến deploy. Quan tâm đến tự động hóa CI/CD, vận hành ổn định và thiết kế cơ sở dữ liệu rõ ràng để giảm lỗi vặt.'
-        : 'Comfortable reading docs and taking services from code to deployment. Focused on CI/CD automation, reliable operations, and clean database design to minimize manual errors.',
-      education: isVi ? 'Đại học Sư phạm TP.HCM 2023-2027' : 'Ho Chi Minh City University of Education 2023-2027',
-      major: 'DevOps / Cloud & Backend Engineering',
-      languages: 'Python, Go, Rust, TypeScript, C/C++, SQL',
-      cvUrl: '/Porfolio-page/cv-devops.pdf',
-      cvBackendUrl: '/Porfolio-page/cv-backend.pdf',
-    },
-    NAV_LINKS: [
-      { label: isVi ? 'Giới thiệu' : 'About', href: '#about' },
-      { label: isVi ? 'Kỹ năng' : 'Skills', href: '#skills' },
-      { label: isVi ? 'Dự án' : 'Projects', href: '#projects' },
-      { label: isVi ? 'Chứng chỉ' : 'Certificates', href: '#certificates'},
-    ],
-    SKILLS_DATA: [
-      {
-        id: 1,
-        title: 'Backend Development',
-        description: isVi 
-          ? 'Xây dựng RESTful API với xác thực JWT, tích hợp thanh toán trực tuyến, dùng Redis để caching và tối ưu các truy vấn dữ liệu thường gặp.'
-          : 'Build RESTful APIs with JWT authentication, integrate online payments, use Redis for caching, and optimize common database queries.',
-        icon: Settings,
-        tags: ['FastAPI', 'Go', 'Python', 'PostgreSQL', 'Redis'],
-      },
-      {
-        id: 2,
-        title: 'Frontend Development',
-        description: isVi
-          ? 'Xây dựng giao diện responsive bằng React/Next.js và TypeScript, quản lý trạng thái cơ bản và giữ trải nghiệm tải trang gọn nhẹ.'
-          : 'Build responsive interfaces with React/Next.js and TypeScript, manage client state, and keep page loads lightweight.',
-        icon: Palette,
-        tags: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Material-UI'],
-      },
-      {
-        id: 3,
-        title: 'Database & ORM',
-        description: isVi
-          ? 'Thiết kế mô hình dữ liệu quan hệ và phi quan hệ, viết truy vấn SQL và quản lý schema/migration thông qua ORM.'
-          : 'Design relational and non-relational data models, write SQL queries, and manage schemas/migrations through ORMs.',
-        icon: Database,
-        tags: ['PostgreSQL', 'MongoDB', 'Redis', 'SQL Server', 'MySQL', 'Neo4J', 'SQLAlchemy'],
-      },
-      {
-        id: 4,
-        title: 'Auth & Security Basics',
-        description: isVi
-          ? 'Áp dụng xác thực JWT/OAuth2, phân quyền theo vai trò (RBAC), bảo vệ endpoint API và kiểm tra các lỗi bảo mật web cơ bản theo OWASP.'
-          : 'Apply JWT/OAuth2 authentication, role-based access control (RBAC), API route protection, and basic OWASP web security checks.',
-        icon: Lock,
-        tags: ['JWT', 'RBAC', 'OAuth2', 'Security'],
-      },
-      {
-        id: 5,
-        title: 'DevOps & Infrastructure',
-        description: isVi
-          ? 'Đóng gói ứng dụng bằng Docker, thiết lập CI/CD cơ bản trên GitHub Actions, cấu hình reverse proxy và theo dõi dịch vụ với Prometheus/Grafana.'
-          : 'Containerize apps with Docker, set up CI/CD workflows with GitHub Actions, configure reverse proxies, and monitor services with Prometheus/Grafana.',
-        icon: Rocket,
-        tags: ['Docker', 'Kubernetes', 'Terraform', 'Jenkins', 'Prometheus', 'Grafana', 'Loki', 'Nginx', 'Git', 'GitHub Actions', 'CI/CD'],
-      },
-    ],
-    TECH_STACK: TECH_STACK_CORE,
-    PROJECTS_DATA: [
-      {
-        id: 1,
-        title: 'Uptime Guardian',
-        category: 'DevOps / SRE',
-        subtitle: 'DISTRIBUTED SYNTHETIC MONITORING',
-        description: isVi
-          ? 'Nền tảng giám sát phân tán đa vùng với FastAPI, Go probes, Redis Sorted Sets + Lua, RabbitMQ, PostgreSQL phân vùng bảng & BRIN index, Caddy auto-TLS, Prometheus RED metrics và Grafana dashboards, đạt 2.510 RPS và độ phủ kiểm thử 99%.'
-          : 'Distributed multi-region synthetic monitoring platform built with FastAPI, Go probes, Redis Sorted Sets + Lua, RabbitMQ, PostgreSQL table partitioning & BRIN index, Caddy auto-TLS, Prometheus RED metrics, and Grafana dashboards, achieving 2,510 RPS and 99% test coverage.',
-        image: '/Porfolio-page/ug_dashboard.png',
-        tags: ['Go', 'FastAPI', 'Redis', 'PostgreSQL', 'Docker', 'Prometheus'],
-        link: '',
-        github: 'https://github.com/omokiet/Uptime-Guardian',
-        status: 'completed'
-      },
-      {
-        id: 2,
-        title: 'Zero-Knowledge Password Manager',
-        category: 'Security / Desktop',
-        subtitle: 'OFFLINE ENCRYPTED VAULT',
-        description: isVi
-          ? 'Két sắt mật khẩu ngoại tuyến đa nền tảng xây dựng bằng Tauri v2 và lõi Rust, dẫn xuất khóa Argon2id (64 MB RAM), mã hóa cấp trang SQLCipher AES-256-CBC, xóa bộ nhớ RAM tức thời với Zeroize, tích hợp CI/CD matrix trên GitHub Actions cho Windows/macOS/Linux và kiểm thử E2E WebdriverIO.'
-          : 'Offline cross-platform desktop vault built with Tauri v2 and a Rust core, featuring Argon2id key derivation (64 MB RAM), SQLCipher AES-256-CBC page-level encryption, Zeroize volatile RAM wiping, automated GitHub Actions CI/CD matrix for Windows/macOS/Linux, and WebdriverIO E2E tests.',
-        image: '/Porfolio-page/pm_main_unlocked.png',
-        tags: ['Rust', 'Tauri v2', 'React', 'TypeScript', 'SQLCipher'],
-        link: 'https://github.com/omokiet/password-manager/releases',
-        github: 'https://github.com/omokiet/password-manager',
-        status: 'completed'
-      },
-      {
-        id: 3,
-        title: 'Vul-Scanner',
-        category: 'Security',
-        subtitle: 'VULNERABILITY SCANNER',
-        description: isVi
-          ? 'Công cụ quét bảo mật web: rà soát cổng mạng (port scanning), kiểm tra chứng chỉ SSL/TLS, đánh giá cấu hình header bảo mật, quét thư mục ẩn và tự động tìm kiếm tên miền phụ (subdomain).'
-          : 'Web security scanning tool: port scanning, SSL/TLS certificate checking, security header checks, hidden directory scanning, and automated subdomain discovery.',
-        image: '/Porfolio-page/Vul-scanner.png',
-        tags: ['Python', 'Nmap', 'Docker', 'GitHub Actions'],
-        link: '',
-        github: 'https://github.com/omokiet/Vul-scanner.git',
-        status: 'completed'
-      },
-      {
-        id: 4,
-        title: 'HCMUE Youth Portal',
-        category: 'Web',
-        subtitle: 'HCMUE YOUTH PORTAL',
-        description: isVi
-          ? 'Hệ thống quản lý hoạt động Đoàn trường Đại học Sư phạm TP.HCM dành riêng cho văn phòng Đoàn/Hội. Hỗ trợ quản lý nghiệp vụ tình nguyện, mượn phòng, báo cáo tổng quan và phân quyền RBAC.'
-          : 'Youth Union activity management system for the HCMUE Youth Union/Association Office. Supports managing volunteer days, room borrowing, overview reporting, and RBAC.',
-        image: '/Porfolio-page/UI Web Portal.png',
-        tags: ['FastAPI', 'React', 'PostgreSQL', 'Docker', 'Nginx'],
-        link: 'https://youth.hcmue.edu.vn',
-        github: '',
-        status: 'completed'
-      },
-      {
-        id: 5,
-        title: 'HEMIS HCMUE',
-        category: 'Web System',
-        subtitle: 'UNIVERSITY HEMIS',
-        description: isVi
-          ? 'Tham gia thiết kế Hệ thống Cơ sở dữ liệu Giáo dục đại học (HEMIS) cho Đại học Sư phạm TP.HCM gồm 13 phân hệ và 253 bảng PostgreSQL với pipeline ETL mô-đun hóa, giúp giảm 35% độ trễ truy vấn báo cáo.'
-          : 'Contributed to designing the Higher Education Management Information System (HEMIS) for HCMUE spanning 13 modules and 253 PostgreSQL tables with a modular ETL pipeline, cutting report query latency by 35%.',
-        image: '',
-        placeholderMeta: {
-          label: 'INTERNAL // NO PREVIEW',
-          tone: 'steel',
-          lines: isVi
-            ? [
-                'modules       : 13 phân hệ',
-                'tables        : 253 bảng PostgreSQL',
-                'etl_pipeline  : mô-đun hóa',
-                'report_query  : -35% độ trễ',
-                'preview       : hệ thống nội bộ, không khả dụng để preview',
-              ]
-            : [
-                'modules       : 13 modules',
-                'tables        : 253 PostgreSQL tables',
-                'etl_pipeline  : modularized',
-                'report_query  : -35% latency',
-                'preview       : internal system, unavailable for preview',
-              ],
-        },
-        tags: ['PostgreSQL', 'FastAPI', 'React', 'ETL'],
-        link: '',
-        github: '',
-        status: 'in-progress'
-      },
-      {
-        id: 6,
-        title: 'An Giang Youth Volunteer Management',
-        category: 'Web System',
-        subtitle: 'VOLUNTEER PORTAL',
-        description: isVi
-          ? 'Hệ thống Quản lý tình nguyện cho Tỉnh đoàn An Giang gồm 11 phân hệ, phát triển bằng FastAPI, MongoDB (Motor), Celery xử lý tác vụ nền, MinIO (S3 API) lưu trữ media và Redis caching.'
-          : 'Volunteer Management System for An Giang Provincial Youth Union spanning 11 modules, built with FastAPI, MongoDB (Motor), Celery background workers, MinIO (S3 API) media storage, and Redis caching.',
-        image: '/Porfolio-page/angiang.jpg',
-        tags: ['FastAPI', 'MongoDB', 'Celery', 'MinIO', 'Redis'],
-        link: '',
-        github: '',
-        status: 'in-progress'
-      },
-      {
-        id: 7,
-        title: 'Legal Chatbot (Nghị định 116)',
-        category: 'AI / Chatbot',
-        subtitle: 'LEGAL ASSISTANT',
-        description: isVi
-          ? 'Chatbot hỗ trợ hỏi đáp tự động các thông tin về Nghị định 116 dành cho Sinh viên Sư phạm, giúp tra cứu quyền lợi và nghĩa vụ một cách nhanh chóng và chính xác.'
-          : 'Automated Q&A Chatbot providing information about Decree 116 for Education Students, helping to look up rights and obligations quickly and accurately.',
-        image: '/Porfolio-page/ChatbotPhapLuat.png',
-        tags: ['React', 'FastAPI', 'Nginx', 'Docker', 'MongoDB'],
-        link: '',
-        github: '',
-        status: 'completed'
-      },
-      {
-        id: 8,
-        title: 'HCMUE Postgraduate Admission',
-        category: 'Web System',
-        subtitle: 'ADMISSION REGISTRATION',
-        description: isVi
-          ? 'Website Đăng ký tuyển sinh Sau đại học cho Đại học Sư phạm Thành phố Hồ Chí Minh. Hệ thống xử lý hồ sơ đăng ký dự thi, thanh toán lệ phí trực tuyến và quản lý quy trình tuyển sinh.'
-          : 'Postgraduate Admission Registration Portal for Ho Chi Minh City University of Education. Processes applications, online fee payments, and manages the entire admission workflow.',
-        image: '',
-        placeholderMeta: {
-          label: 'INTERNAL // NO PREVIEW',
-          tone: 'steel',
-          lines: isVi
-            ? [
-                'stack         : FastAPI · PostgreSQL · React',
-                'workflow      : đăng ký hồ sơ & thanh toán online',
-                'preview       : hệ thống nội bộ, không khả dụng để preview',
-              ]
-            : [
-                'stack         : FastAPI · PostgreSQL · React',
-                'workflow      : registration & online fee payment',
-                'preview       : internal system, unavailable for preview',
-              ],
-        },
-        tags: ['FastAPI', 'PostgreSQL', 'React', 'Docker'],
-        link: '',
-        github: '',
-        status: 'in-progress'
-      },
-      {
-        id: 9,
-        title: 'Coffee Manager',
-        category: 'Web',
-        subtitle: 'COFFEE SHOP MANAGEMENT',
-        description: isVi
-          ? 'Ứng dụng quản lý quán cà phê: quản lý nhân sự, kho hàng và sản phẩm, xử lý đơn hàng, báo cáo doanh thu và chăm sóc khách hàng.'
-          : 'Coffee shop management app: staff management, inventory and product tracking, order processing, revenue reporting, and customer care.',
-        image: '',
-        placeholderMeta: {
-          label: 'SOURCE // GITHUB',
-          tone: 'steel',
-          lines: isVi
-            ? [
-                'stack         : FastAPI · React · PostgreSQL',
-                'scope         : nhân sự, kho hàng, đơn hàng, báo cáo',
-                'preview       : xem mã nguồn tại GitHub bên dưới',
-              ]
-            : [
-                'stack         : FastAPI · React · PostgreSQL',
-                'scope         : staff, inventory, orders, reporting',
-                'preview       : view source code on GitHub below',
-              ],
-        },
-        tags: ['FastAPI', 'React', 'PostgreSQL'],
-        link: '',
-        github: 'https://github.com/MrT223/Coffee-Manager.git',
-        status: 'completed'
-      }
-    ] as ProjectItem[],
-    CERTIFICATES_DATA: CERTIFICATES_SHARED,
-    // Only what the portfolio itself shows. Everything the 3D place says lives in src/backrooms/text.ts.
-    BACKROOMS: {
-      anomalyTag: 'COLLISION // BOUNDARY_WARN',
-      heroHint: isVi
-        ? 'Cuộn quá đáy trang để xem thử bí mật nhé'
-        : 'Scroll past the bottom floor for a surprise',
-      anomalyMsg: isVi
-        ? 'Phát hiện lỗi va chạm sàn — cuộn xuống thêm ở đáy trang hoặc bấm [NOCLIP]'
-        : 'Floor collision unstable — keep scrolling down at bottom or click [NOCLIP]',
-      noclipBtn: 'NOCLIP',
-      chargeLabel: isVi ? 'ĐỘ LỆCH THỰC TẠI' : 'REALITY DRIFT',
-      fallingText: isVi ? 'ĐANG NOCLIP KHỎI THỰC TẠI...' : 'NOCLIPPING OUT OF REALITY...',
-      failedTitle: isVi ? 'Mất tín hiệu' : 'Signal lost',
-      failed: isVi
-        ? 'Không tải được cảnh 3D, hoặc trình duyệt này không vẽ được WebGL.'
-        : 'The 3D place could not be loaded, or this browser cannot draw WebGL.',
-      leave: isVi ? 'Về portfolio' : 'Back to the portfolio',
-    },
-  };
+export const TOOLS = [
+  { vi: 'Ngôn ngữ', en: 'Languages', list: 'Python, Go, Rust, TypeScript, JavaScript, C/C++, C#, PHP, SQL' },
+  { vi: 'Backend', en: 'Backend', list: 'FastAPI, Node.js, Laravel, JWT, OAuth2, RBAC' },
+  { vi: 'Dữ liệu', en: 'Data', list: 'PostgreSQL, MongoDB, Redis, SQLite, MySQL, SQL Server, Neo4j' },
+  { vi: 'Giao diện', en: 'Interface', list: 'React, Next.js, Tauri, Tailwind CSS' },
+  { vi: 'Triển khai', en: 'Deployment', list: 'Docker, Kubernetes, Terraform, AWS, GitHub Actions, Jenkins, Nginx, Caddy, Linux' },
+  { vi: 'Giám sát', en: 'Monitoring', list: 'Prometheus, Grafana, Loki' },
+];
+
+const VI = {
+  nav: { label: 'Chính', projects: 'Dự án', about: 'Giới thiệu', contact: 'Liên hệ', other: 'English' },
+  intro: 'Sinh viên năm 4 Công nghệ thông tin ở TP.HCM. Tôi dựng dịch vụ từ dòng code đầu tiên tới lúc chạy thật, và đang tìm chỗ thực tập hoặc fresher về DevOps, Backend.',
+  see: 'Xem dự án',
+  cvDevops: 'CV DevOps',
+  cvBackend: 'CV Backend',
+  write: 'Viết email',
+  teaser: 'Trang này càng cuộn xuống càng lùi về trước. Dưới cùng là căn nhà đầu tiên của tôi.',
+  source: 'Mã nguồn',
+  download: 'Tải về',
+  ongoing: 'đang làm',
+  about: [
+    'Tôi học ở Trường Đại học Sư phạm TP.HCM từ năm 2023. Từ tháng 10/2024 tôi làm kỹ sư phần mềm cho mảng hệ thống thông tin và Văn phòng Đoàn của trường: viết và vận hành HCMUE Youth Portal, tham gia thiết kế HEMIS.',
+    'Tôi quen tự đọc tài liệu, thích tự động hóa phần triển khai và giữ cơ sở dữ liệu gọn để bớt lỗi vặt.',
+  ],
+  papers: [
+    ['Học vấn', 'Công nghệ thông tin, Đại học Sư phạm TP.HCM, 2023-2027. Điểm trung bình 3,17/4.'],
+    ['Giải thưởng', 'Giải khuyến khích bảng Mã nguồn mở, National IT Hackathon 2025.'],
+    ['Tiếng Anh', 'B2, có Cambridge B2 First và VSTEP.'],
+    ['Chứng chỉ', 'Getting Started with DevOps on AWS. Của Google: Cloud Computing Fundamental, Basic of Cloud Compute, Gemini Certified Student và ba khóa AI Boost Bite. Tất cả trong năm 2025.'],
+  ],
+  contact: 'Có chỗ thực tập, fresher hay dự án về DevOps, Cloud, Backend thì viết cho tôi.',
+  BACKROOMS: {
+    floor: 'Sàn nhà kết thúc ở đây',
+    below: 'Bên dưới còn một căn phòng.',
+    fall: 'Rơi xuống',
+    falling: 'Đang rơi…',
+    failedTitle: 'Mất tín hiệu',
+    failed: 'Không tải được cảnh 3D, hoặc trình duyệt này không vẽ được WebGL.',
+    leave: 'Về portfolio',
+  },
 };
+
+const EN: typeof VI = {
+  nav: { label: 'Main', projects: 'Projects', about: 'About', contact: 'Contact', other: 'Tiếng Việt' },
+  intro: 'Final-year IT student in Ho Chi Minh City. I take services from the first line of code to a real deployment, and I am looking for an internship or fresher role in DevOps or backend.',
+  see: 'See the projects',
+  cvDevops: 'DevOps CV',
+  cvBackend: 'Backend CV',
+  write: 'Email me',
+  teaser: 'The further down you scroll, the further back this page goes. At the bottom is my first ever home.',
+  source: 'Source code',
+  download: 'Download',
+  ongoing: 'in progress',
+  about: [
+    'I have studied IT at Ho Chi Minh City University of Education since 2023. Since October 2024 I have worked there as a software engineer, for its information systems and Youth Union office: building and running the HCMUE Youth Portal, and helping design HEMIS.',
+    'I am used to learning from documentation, I like automating deployments, and I keep databases tidy so fewer small mistakes get through.',
+  ],
+  papers: [
+    ['Education', 'Information Technology, Ho Chi Minh City University of Education, 2023-2027. GPA 3.17/4.'],
+    ['Award', 'Consolation prize, Open Source track, National IT Hackathon 2025.'],
+    ['English', 'B2, with Cambridge B2 First and VSTEP.'],
+    ['Certificates', 'Getting Started with DevOps on AWS. From Google: Cloud Computing Fundamental, Basic of Cloud Compute, Gemini Certified Student and three AI Boost Bites. All in 2025.'],
+  ],
+  contact: 'If you have an internship, a fresher role or a project in DevOps, cloud or backend, write to me.',
+  BACKROOMS: {
+    floor: 'The floor ends here',
+    below: 'There is one more room below.',
+    fall: 'Fall through',
+    falling: 'Falling…',
+    failedTitle: 'Signal lost',
+    failed: 'The 3D place could not be loaded, or this browser cannot draw WebGL.',
+    leave: 'Back to the portfolio',
+  },
+};
+
+export const getTranslations = (lang: 'vi' | 'en') => (lang === 'vi' ? VI : EN);

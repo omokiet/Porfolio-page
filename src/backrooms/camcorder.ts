@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as SH from './shaders';
-import { STAMP, drawStamp } from './surfaces';
+import { STAMP, drawStamp } from './stamp';
 
 type Uniforms = Record<string, THREE.IUniform>;
 type Name = 'scene' | 'small' | 'a1' | 'a2' | 'b0' | 'b1' | 'lens';
