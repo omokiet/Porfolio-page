@@ -107,10 +107,10 @@ export const PROJECTS: Project[] = [
 
 export const TOOLS = [
   { vi: 'Ngôn ngữ', en: 'Languages', list: 'Python, Go, Rust, TypeScript, JavaScript, C/C++, C#, PHP, SQL' },
-  { vi: 'Backend', en: 'Backend', list: 'FastAPI, Laravel, JWT, OAuth2, RBAC' },
+  { vi: 'Backend', en: 'Backend', list: 'FastAPI, Node.js, Laravel, JWT, OAuth2, RBAC' },
   { vi: 'Dữ liệu', en: 'Data', list: 'PostgreSQL, MongoDB, Redis, SQLite, MySQL, SQL Server, Neo4j' },
   { vi: 'Giao diện', en: 'Interface', list: 'React, Next.js, Tauri, Tailwind CSS' },
-  { vi: 'Triển khai', en: 'Deployment', list: 'Docker, Kubernetes, Terraform, GitHub Actions, Jenkins, Nginx, Caddy, Linux' },
+  { vi: 'Triển khai', en: 'Deployment', list: 'Docker, Kubernetes, Terraform, AWS, GitHub Actions, Jenkins, Nginx, Caddy, Linux' },
   { vi: 'Giám sát', en: 'Monitoring', list: 'Prometheus, Grafana, Loki' },
 ];
 
