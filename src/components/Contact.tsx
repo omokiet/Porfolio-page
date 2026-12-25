@@ -14,7 +14,7 @@ export default function Contact({ onNoclip, onPreloadBackrooms, falling }: Conta
 
   return (
     <footer id="contact" className="floor">
-      <div className="shell grid items-center gap-12 pt-15 lg:grid-cols-[1fr_auto] lg:pt-21">
+      <div className="shell grid items-center gap-12 pt-15 lg:grid-cols-[1fr_512px] lg:pt-21">
         <div className="border-t-7 border-line bg-wall p-7 sm:p-10">
           <h2>{t.nav.contact}</h2>
           <p className="mt-3 max-w-[30em]">{t.contact}</p>

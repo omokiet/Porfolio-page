@@ -67,7 +67,7 @@ export default function NoclipTrigger({ onTrigger, onPreload, falling }: NoclipT
   }, [falling, onTrigger]);
 
   return (
-    <div className="max-lg:mx-auto">
+    <div className="@container mx-auto w-full max-w-128">
       <div ref={holeRef} className="hole below" aria-hidden="true">
         <div>
           {TILES.map((at, i) => (
