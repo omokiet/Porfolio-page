@@ -174,62 +174,6 @@ export function flowerTile(): HTMLCanvasElement {
   return c;
 }
 
-/** Front of the karaoke amplifier. The knobs themselves are real geometry; bright yellow is a lamp. */
-function ampFace(): HTMLCanvasElement {
-  const W = 880;
-  const H = 260;
-  const [c, g] = sheet(W, H);
-  const px = (x: number) => (x / 0.44 + 0.5) * W;
-  const py = (y: number) => (1 - (y - 0.013) / 0.13) * H;
-  g.fillStyle = '#17161a';
-  g.fillRect(0, 0, W, H);
-  g.fillStyle = '#a98b45';
-  g.fillRect(0, 0, W, 8);
-  g.fillRect(0, H - 8, W, 8);
-  g.strokeStyle = '#6d5a2e';
-  g.lineWidth = 2;
-  g.strokeRect(14, 18, W - 28, H - 36);
-  for (const x of [-0.165, -0.095]) {
-    g.fillStyle = '#ffd98a';
-    g.fillRect(px(x) - 58, py(0.126), 116, 66);
-    g.strokeStyle = '#3a2c10';
-    g.lineWidth = 3;
-    g.strokeRect(px(x) - 58, py(0.126), 116, 66);
-    g.beginPath();
-    g.arc(px(x), py(0.126) + 74, 58, Math.PI * 1.2, Math.PI * 1.8);
-    g.stroke();
-    g.strokeStyle = '#a3271c';
-    g.beginPath();
-    g.moveTo(px(x), py(0.126) + 64);
-    g.lineTo(px(x) + (x < -0.13 ? 22 : 9), py(0.126) + 14);
-    g.stroke();
-  }
-  g.strokeStyle = '#a98b45';
-  g.lineWidth = 2;
-  const dial = (x: number, y: number, r: number) => {
-    for (let a = 0; a <= 10; a++) {
-      const q = Math.PI * (0.75 + (a / 10) * 1.5);
-      g.beginPath();
-      g.moveTo(px(x) + Math.cos(q) * r, py(y) + Math.sin(q) * r);
-      g.lineTo(px(x) + Math.cos(q) * (r + 6), py(y) + Math.sin(q) * (r + 6));
-      g.stroke();
-    }
-  };
-  dial(0.166, 0.082, 60);
-  for (let i = 0; i < 6; i++) dial(-0.128 + i * 0.042, 0.052, 26);
-  for (let i = 0; i < 4; i++) dial(-0.022 + i * 0.036, 0.104, 22);
-  g.fillStyle = '#c4a457';
-  for (let i = 0; i < 6; i++) g.fillRect(px(-0.128 + i * 0.042) - 14, py(0.03), 28, 4);
-  for (let i = 0; i < 4; i++) {
-    g.beginPath();
-    g.arc(px(-0.19 + i * 0.03), py(0.026), 9, 0, Math.PI * 2);
-    g.fill();
-  }
-  g.fillStyle = '#ff5a36';
-  g.fillRect(px(0.19), py(0.03), 14, 8);
-  return c;
-}
-
 /** Black cloth in a wooden rim, with the round shapes behind it just showing. */
 function speakerCloth(): HTMLCanvasElement {
   const W = 232;
@@ -254,24 +198,7 @@ function speakerCloth(): HTMLCanvasElement {
   return c;
 }
 
-/** Striped canvas of the folding bed. */
-function bedCanvas(): HTMLCanvasElement {
-  const W = 512;
-  const H = 256;
-  const [c, g] = sheet(W, H);
-  const rnd = random(12);
-  g.fillStyle = '#5f7f74';
-  g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 9; i++) {
-    const y = 10 + i * 28;
-    g.fillStyle = i % 3 === 1 ? '#b7473a' : '#e4dcc0';
-    g.fillRect(0, y, W, i % 3 === 1 ? 5 : 9);
-  }
-  speckle(g, W, H, rnd, 24);
-  return c;
-}
-
-export const DRAWN: Record<string, () => HTMLCanvasElement> = { '@amp': ampFace, '@speaker': speakerCloth, '@canvas': bedCanvas };
+export const DRAWN: Record<string, () => HTMLCanvasElement> = { '@speaker': speakerCloth };
 
 // The camcorder's own lettering, 5 x 7 dots per character, stored as columns.
 const FONT: Record<string, number[]> = {

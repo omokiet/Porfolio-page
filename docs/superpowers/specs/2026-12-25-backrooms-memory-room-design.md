@@ -1,6 +1,6 @@
 # Backrooms: nơi này đang cố nhớ
 
-Bản thiết kế, 25/12/2026. Nhánh `feat/backrooms-3d`. Trạng thái: đã duyệt, đã dựng xong trên nhánh, còn chờ các mục ở phần "Cần chủ dự án đưa".
+Bản thiết kế, 25/12/2026. Nhánh `feat/backrooms-3d`. Trạng thái: đã duyệt, đã dựng xong trên nhánh, còn chờ chủ dự án nghe và xem.
 Chuẩn về hình ảnh: bản nháp 1.
 
 ## Ý tưởng
@@ -15,7 +15,7 @@ Một đường liền, đi bộ khoảng 2 phút. Dữ liệu tải hết một
 
 | Khu | Thấy | Nghe | Năm ở góc màn hình |
 |---|---|---|---|
-| 1. Văn phòng vàng | Ảnh bạn bè đại học dán trên giấy dán tường. Người trong ảnh nguyên vẹn, chỉ cách treo là sai: sát trần, lặp mười lần dọc tường, to bằng cánh cửa. Viên bi đầu tiên trên thảm. | Đèn ù, bước chân, tiếng nhạc rất xa và méo | 2026, lùi dần tới 2023 |
+| 1. Văn phòng vàng | Khung ảnh treo sai cách: sát trần, lặp mười lần dọc tường, to bằng cánh cửa. Khung để trống; khi nào có ảnh bạn bè thì treo vào, người trong ảnh giữ nguyên vẹn. Viên bi đầu tiên trên thảm. | Đèn ù, bước chân, tiếng nhạc rất xa và méo | 2026, lùi dần tới 2023 |
 | 2. Hành lang và căn phòng nhớ sai | Khung ảnh trống, bên trong chỉ có giấy dán tường. Giường xếp dính vào tường, thang đâm vào trần kín, âm ly chồng kín một góc, tivi nằm dưới sàn, một viên bi cao 1,6 m. | Nhạc gần hơn, vẫn chậm và nhòe | Lùi nhanh |
 | 3. Đại sảnh tối | Trần cao 8 m, cột mờ trong bóng tối. Ở giữa là căn trọ sáng đèn, ánh sáng qua song cửa hắt ra thảm. | Nhạc bắt đầu nhận ra được | 2012 tới 2010 |
 | 4. Căn trọ | Mọi thứ nằm đúng chỗ, đúng cỡ, sạch sẽ. | Nhạc rõ, phát từ bộ âm ly | Đứng yên ở 2007, 5 giờ 30 sáng |
@@ -52,15 +52,15 @@ Trong lòng khoảng 3,6 × 4,6 m, trần 3,6 m, sàn gác ở 2,05 m. Không c�
 
 ## Nhạc
 
-- **Trên đường đi:** một đoạn bolero không lời khoảng 60–75 giây, giai điệu tự viết, tạo bằng script. Chỉ một file. Trang web tự làm nó chậm, đục, vang và lẫn tiếng xước theo độ sâu, vào căn trọ thì về nguyên bản.
+- **Trên đường đi:** một đoạn bolero không lời khoảng 60–75 giây, giai điệu tự viết, tạo bằng script. Chỉ một file. Trang web tự làm nó chậm, đục, vang và lẫn tiếng xước theo độ sâu, vào căn trọ thì về nguyên bản. Từ lúc ra khỏi văn phòng đã phải nghe được giai điệu.
 - **Tivi khu 2:** YouTube, 8 bài Kane Parsons và The Caretaker đang có.
-- **Tivi căn trọ:** YouTube, "Những đồi hoa sim" (Phương Dung, kênh chính thức của Asia) và "24 giờ phép" (Hương Lan, hãng Làng Văn).
+- **Tivi căn trọ:** YouTube, ba bài Đan Nguyên do chủ dự án chọn: "Chuyện hoa sim", "Túy ca", "Linh hồn tượng đá", đều từ kênh chính thức của Asia.
 
 Các bản thu này đều có bản quyền nên không đặt file nào lên repo. Trình phát YouTube chỉ tải sau khi khách bấm vào tivi, hiện ngay trên mặt tivi khi máy quay tiến lại gần, và dừng hẳn khi khách bấm E lần nữa, bấm Esc hoặc bước đi. Rộng ít nhất 480 × 270 trên máy tính; trên điện thoại thì hết chiều ngang màn hình, không dưới 200 × 200. Không bao giờ phát khi bị ẩn. Lúc tivi đang phát thì đoạn bolero im. Nếu YouTube bị chặn thì tivi giữ nguyên hình lúc chưa bật (nhiễu hạt ở khu 2, nền xanh ở căn trọ) và có một dòng báo.
 
 ## Ảnh bạn bè
 
-Chủ dự án chọn 5–8 tấm và bỏ vào `private/photos/`, thư mục này nằm trong `.gitignore`. Một script thu nhỏ còn tối đa 400 px, xóa mọi thông tin kèm theo (kể cả vị trí), phủ nhiễu máy quay, rồi mã hóa vào `public/backrooms/photos/`. Trang giải mã và vẽ thẳng lên tường 3D, không dùng thẻ ảnh.
+Không bắt buộc: chưa chọn tấm nào, và khu 1 phải đứng được khi khung trống. Khi có thì chọn 5–8 tấm bỏ vào `private/photos/`, thư mục này nằm trong `.gitignore`. Một script thu nhỏ còn tối đa 400 px, xóa mọi thông tin kèm theo (kể cả vị trí), phủ nhiễu máy quay, rồi mã hóa vào `public/backrooms/photos/`. Trang giải mã và vẽ thẳng lên tường 3D, không dùng thẻ ảnh.
 
 Giới hạn đã được nói rõ và chấp nhận: khóa giải mã nằm trong trang, nên cách này chặn người xem trên GitHub, bot và tìm kiếm hình ảnh, không chặn được người cố tình lấy hay chụp màn hình. Vì vậy thứ lấy được chỉ là tấm nhỏ và mờ. Không chỉnh sửa người trong ảnh dưới bất kỳ hình thức nào.
 
@@ -68,7 +68,7 @@ Chưa có ảnh thì khu 1 hiện khung trống, mọi thứ khác vẫn chạy.
 
 ## Model Sketchfab
 
-Chỉ cần ba món, còn lại (thang, gác, cửa, khung ảnh, loa thùng, hộp bi, bi) dựng bằng code.
+Chỉ cần tivi, âm ly và giường xếp, còn lại (thang, gác, cửa, khung ảnh, loa thùng, hộp bi, bi) dựng bằng code.
 
 | Món | Đề xuất | Phương án khác |
 |---|---|---|
@@ -76,7 +76,9 @@ Chỉ cần ba món, còn lại (thang, gác, cửa, khung ảnh, loa thùng, h�
 | Âm ly | [NIKKO 970](https://sketchfab.com/3d-models/japanese-integrated-stereo-amplifier-nikko-970-5e24266425084439ad7008ecfae69aef) | [TEAC A-450](https://sketchfab.com/3d-models/teac-a-450-e22fcce1606d4402b1e63cbadea3d685), đầu băng ốp gỗ, xếp chồng lên cũng đẹp |
 | Giường xếp | [Cot](https://sketchfab.com/3d-models/cot-ae40f7c3ef0c457daed7009e26ba5ec8) | [Camping bed](https://sketchfab.com/3d-models/camping-bed-comfort-not-guaranteed-6c9d6c64d2634ddeabd625d704862175) |
 
-Tất cả là CC-BY, phải ghi tên tác giả trong menu và trong `public/backrooms/ATTRIBUTION.md`. Khu 2 dùng lại đúng các model này ở dạng méo.
+Tất cả là CC-BY, phải ghi tên tác giả trong menu và trong `public/backrooms/ATTRIBUTION.md`.
+
+Chủ dự án đã tải năm món. Căn trọ: tivi đen có đầu băng, NIKKO nằm dưới TEAC, giường Cot. Khu 2: tivi gỗ (nhớ nhầm sang chiếc khác), NIKKO và TEAC to gấp đôi chồng tới trần, giường Cot dính vào tường.
 
 ## Cách làm
 
@@ -115,11 +117,12 @@ Hỏng, dù chạy đúng, nếu: nó giống phòng trưng bày có dán nhãn,
 
 Chưa có thì vẫn dựng được với đồ thế chỗ và phỏng đoán ở trên, nhưng chưa gộp vào `main`.
 
-1. Ba model tải về, bỏ vào `private/models/` (cũng nằm trong `.gitignore`; script nén rồi mới đưa vào `public/`).
-2. 5–8 tấm ảnh.
-3. Sửa phần "đang đoán" của căn trọ, nếu có chỗ sai.
+1. Sửa phần "đang đoán" của căn trọ, nếu có chỗ sai.
+2. Nghe phần tiếng.
 
-Đã có: căn trọ vào khoảng 2005–2010 (màn hình dừng ở 2007), hộp bi là hộp đựng bi bình thường, ca sĩ do người dựng chọn.
+Đã xong: model. Để sau, không bắt buộc: ảnh.
+
+Đã có: căn trọ vào khoảng 2005–2010 (màn hình dừng ở 2007), hộp bi là hộp đựng bi bình thường.
 
 ## Người dựng tự quyết
 

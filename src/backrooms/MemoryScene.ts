@@ -115,7 +115,7 @@ export class MemoryScene {
     return this.keep(new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, ...more }));
   }
 
-  private rectangle(o: Vec3, u: Vec3, v: Vec3, material: THREE.Material, bulge = 0): THREE.Mesh {
+  private rectangle(o: Vec3, u: Vec3, v: Vec3, material: THREE.Material, bulge?: [number, number]): THREE.Mesh {
     const N = bulge ? 10 : 1;
     const U = new THREE.Vector3(...u);
     const V = new THREE.Vector3(...v);
@@ -128,7 +128,7 @@ export class MemoryScene {
         const a = x / N;
         const b = y / N;
         const p = new THREE.Vector3(...o).addScaledVector(U, a).addScaledVector(V, b);
-        if (bulge) p.addScaledVector(n, 0.006 + bulge * (1 - ((a * 2 - 1) ** 2 + (b * 2 - 1) ** 2) / 2));
+        if (bulge) p.addScaledVector(n, 0.006 + bulge[0] * (1 - (a * 2 - 1) ** 2) + bulge[1] * (1 - (b * 2 - 1) ** 2));
         pos.push(p.x, p.y, p.z);
         uv.push(a, b);
         if (x < N && y < N) {
@@ -184,7 +184,7 @@ export class MemoryScene {
       const image = g.tex ? DRAWN[g.tex]?.() ?? images.get(g.tex) : undefined;
       const map = image ? this.texture(image, image instanceof HTMLCanvasElement) : null;
       const mesh = new THREE.Mesh(geo, this.material(SH.propVert, SH.propFrag, {
-        map: { value: map }, useMap: { value: map ? 1 : 0 }, tint: { value: new THREE.Vector3(...g.tint) }, lamps: { value: g.tex === '@amp' ? 1 : 0 }, emax,
+        map: { value: map }, useMap: { value: map ? 1 : 0 }, tint: { value: new THREE.Vector3(...g.tint) }, glow: { value: g.glow ? 0.4 : 0 }, emax,
       }, { side: THREE.DoubleSide }));
       mesh.frustumCulled = false;
       this.scene.add(mesh);
@@ -192,7 +192,7 @@ export class MemoryScene {
 
     this.buildLamps(data);
     for (const s of data.screens) {
-      this.rectangle(s.o, s.u, s.v, this.material(SH.plainVert, SH.screenFrag, { time: this.time, calm: { value: s.id === 'home' ? 1 : 0 } }), 0.034);
+      this.rectangle(s.o, s.u, s.v, this.material(SH.plainVert, SH.screenFrag, { time: this.time, calm: { value: s.id === 'home' ? 1 : 0 } }), s.bulge);
     }
     this.rectangle(data.sky.o, data.sky.u, data.sky.v, this.material(SH.plainVert, SH.skyFrag, {}, { side: THREE.DoubleSide }));
     this.buildMarbles(data.marbles);

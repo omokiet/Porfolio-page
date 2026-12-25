@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { statSync } from 'node:fs';
 import test from 'node:test';
-import { wear } from '../../src/backrooms/walk.ts';
+import { depthAt, wear } from '../../src/backrooms/walk.ts';
+import { route } from './place.mjs';
 
 const SONG = 'public/backrooms/bolero.mp3';
 
@@ -11,6 +12,14 @@ test('the song is worn at the surface and whole at home', () => {
   const top = wear(0);
   assert.ok(top.rate <= 0.8 && top.cutoff <= 500 && top.wet >= 0.7 && top.crackle > 0);
   assert.ok(wear(1).cutoff >= 6000);
+});
+
+test('the tune can be followed well before the end of the walk', () => {
+  const depth = (x, z) => depthAt(x, z, route);
+  const leavingOffices = wear(depth(24, 8.7)), wrongRoom = wear(depth(39.1, 12)), hall = wear(depth(39.1, 17));
+  assert.ok(leavingOffices.cutoff >= 1000 && leavingOffices.wet <= 0.6, `out of the offices: ${JSON.stringify(leavingOffices)}`);
+  assert.ok(wrongRoom.cutoff >= 2300 && wrongRoom.wet <= 0.4 && wrongRoom.level >= 0.65, `in the wrong room: ${JSON.stringify(wrongRoom)}`);
+  assert.ok(hall.rate >= 0.93, `at the hall it is no longer a slowed-down song: ${JSON.stringify(hall)}`);
 });
 
 test('the deeper, the clearer: nothing about the song goes back and forth', () => {

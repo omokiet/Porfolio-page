@@ -6,7 +6,7 @@ export interface Track {
   youtubeId: string;
 }
 
-// The lost television plays what the owner of this place listens to now. The one at home plays what was on back then.
+// The lost television plays what the owner of this place listens to now. The one at home plays the songs they picked for that room.
 export const TRACKS: Record<ScreenId, readonly Track[]> = {
   lost: [
     { title: 'Handprint', artist: 'Kane Parsons', youtubeId: 'SInQ2F3QEy8' },
@@ -19,7 +19,8 @@ export const TRACKS: Record<ScreenId, readonly Track[]> = {
     { title: 'Camaraderie at arms length', artist: 'The Caretaker', youtubeId: 'c8YNTtlOtC8' },
   ],
   home: [
-    { title: 'Những đồi hoa sim', artist: 'Phương Dung', youtubeId: 'wyWZow8Kj74' },
-    { title: '24 giờ phép', artist: 'Hương Lan', youtubeId: '5drKn1jLvEU' },
+    { title: 'Chuyện hoa sim', artist: 'Đan Nguyên', youtubeId: 'T7WjXf5k7Mg' },
+    { title: 'Túy ca', artist: 'Đan Nguyên', youtubeId: 'QAAcn777b1A' },
+    { title: 'Linh hồn tượng đá', artist: 'Đan Nguyên', youtubeId: '51RBrQBjIyo' },
   ],
 };

@@ -80,7 +80,7 @@ for (const [bar, beat, beats, midi] of TUNE) {
     const note = before + (midi - before) * slide * slide * (3 - 2 * slide);
     const shake = Math.sin(t * Math.PI * 2 * 5.3) * 0.24 * Math.min(1, Math.max(0, t - 0.3) / 0.5);
     phase += (hz(note + shake) / SR) * Math.PI * 2;
-    const env = Math.min(1, t / 0.03) * Math.exp(-t * 0.75) * Math.min(1, (total - i) / (0.07 * SR));
+    const env = Math.min(1, t / 0.03) * Math.exp(-t * 0.4) * Math.min(1, (total - i) / (0.07 * SR));
     lead[(start + i) % N] += (Math.sin(phase) + 0.34 * Math.sin(phase * 2 + 0.4) + 0.13 * Math.sin(phase * 3) + 0.05 * Math.sin(phase * 5)) * env * 0.22;
   }
   before = midi;
@@ -101,7 +101,7 @@ for (let bar = 0; bar < 16; bar++) {
 }
 
 // ---------------------------------------------------------------- a small room around it, run twice so the tail wraps
-const dry = Float64Array.from({ length: N }, (_, i) => guitar[i] * 1.0 + lead[i] * 0.8 + drums[i]);
+const dry = Float64Array.from({ length: N }, (_, i) => guitar[i] + lead[i] * 1.1 + drums[i]);
 const wet = new Float64Array(N);
 for (const [ms, g] of [[29.7, 0.77], [37.1, 0.75], [41.1, 0.73], [43.7, 0.71]]) {
   const d = Math.round((ms / 1000) * SR), line = new Float64Array(d);

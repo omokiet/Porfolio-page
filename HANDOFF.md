@@ -10,9 +10,13 @@ One walk, about two minutes: yellow offices, a corridor and a room that remember
 
 ## Still needed from the owner, before merging to `main`
 
-1. **5-8 photos of friends** in `private/photos/` (git ignores `private/`). Then `node scripts/backrooms/photos.mjs`. Name them `1.jpg`, `2.jpg`... to choose the order: 1 hangs at eye level, 3 is as big as a door, 4 repeats ten times. An iPhone `.heic` is skipped and named; export it as JPG.
-2. **Models from Sketchfab**, saved as `private/models/tv.glb`, `amp.glb`, `bed.glb`. Links are in the design. Until then the television is a free stand-in; the amplifier and the bed are built in code. After adding one: check `turn`, `width` and (for the TV) `screen` in `scripts/backrooms/models.mjs`, bake, add a line to `public/backrooms/ATTRIBUTION.md`. Heavy models are made light by the baker. The pile of amplifiers is spaced for one 15 cm high: if the new one is not, change `0.245` in `place.mjs`.
-3. **A listen and a look.** Nobody has heard the sound yet. Guesses about the room are listed in the design under "Đang đoán".
+**A listen and a look.** The sound has only been measured, never heard. Guesses about the room are listed in the design under "Đang đoán".
+
+Photos are optional: none are chosen yet, and the frames in the offices are meant to work empty. When there are some, put them in `private/photos/` (git ignores `private/`) and run `node scripts/backrooms/photos.mjs`. Name them `1.jpg`, `2.jpg`... to choose the order: 1 hangs at eye level, 3 is as big as a door, 4 repeats ten times. An iPhone `.heic` is skipped and named; export it as JPG.
+
+## Models
+
+The televisions, the amplifier, the cassette deck and the bed are Sketchfab downloads in `private/models/`, under the names they came with; `public/backrooms/ATTRIBUTION.md` has the links, and `bake.mjs` stops with the name of any file that is missing. How each one is turned, sized and trimmed is in `SLOTS` in `scripts/backrooms/models.mjs`. Heavy models are made light by the baker. Everything the page downloads must stay under 6 MB, and `npm test` checks that.
 
 ## Working on it
 

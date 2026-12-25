@@ -3,8 +3,6 @@
 import * as THREE from 'three';
 
 const WOOD = [0.2, 0.115, 0.055];
-const DARK = [0.035, 0.034, 0.036];
-const STEEL = [0.42, 0.44, 0.45];
 const IRON = [0.07, 0.17, 0.16];
 
 const V = (a) => new THREE.Vector3(...a);
@@ -30,17 +28,6 @@ function bar(a, b, w, t, tint, up = [0, 0, 1]) {
   return part(new THREE.BoxGeometry(w, dir.length(), t).applyMatrix4(m).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), tint);
 }
 
-function pipe(points, r, tint) {
-  const out = [];
-  for (let i = 1; i < points.length; i++) {
-    const a = V(points[i - 1]), b = V(points[i]), dir = b.clone().sub(a);
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-    const mid = a.add(b).multiplyScalar(0.5);
-    out.push(part(new THREE.CylinderGeometry(r, r, dir.length() + r, 8, 1).applyQuaternion(q).translate(mid.x, mid.y, mid.z), tint));
-  }
-  return out;
-}
-
 function ladder(height = 2.55, lean = 0.6) {
   const out = [];
   for (const x of [-0.2, 0.2]) out.push(bar([x, 0, 0], [x, height, lean], 0.032, 0.062, WOOD));
@@ -48,36 +35,11 @@ function ladder(height = 2.55, lean = 0.6) {
   return out;
 }
 
-// The canvas folding bed: steel pipe, three pairs of legs, a sheet that sags where someone always lies.
-function bed() {
-  const L = 0.91, W = 0.35, h = 0.36, out = [];
-  out.push(...pipe([[-L, h, -W], [L, h, -W], [L, h, W], [-L, h, W], [-L, h, -W]], 0.0125, STEEL));
-  for (const x of [-0.66, 0, 0.66]) out.push(...pipe([[x - 0.05, h, -W], [x + 0.05, 0.012, -W], [x + 0.05, 0.012, W], [x - 0.05, h, W]], 0.011, STEEL));
-  const g = new THREE.PlaneGeometry(L * 2, W * 2, 20, 8).rotateX(-Math.PI / 2);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i) / L, z = p.getZ(i) / W;
-    p.setY(i, h + 0.012 - 0.05 * (1 - z * z) * (1 - x ** 4) * (1 + 0.35 * Math.cos(x * 2.2)));
-  }
-  out.push(part(g, [1, 1, 1], '@canvas'));
-  const pillow = new THREE.SphereGeometry(1, 18, 12);
-  const q = pillow.attributes.position;
+function pillow() {
+  const g = new THREE.SphereGeometry(1, 18, 12), q = g.attributes.position;
   const round = (v, k) => Math.sign(v) * Math.abs(v) ** k;
-  for (let i = 0; i < q.count; i++) q.setXYZ(i, round(q.getX(i), 0.55) * 0.14, q.getY(i) * 0.052, round(q.getZ(i), 0.55) * 0.23);
-  out.push(part(pillow.translate(-L + 0.2, h + 0.035, 0), [0.52, 0.47, 0.36]));
-  return out;
-}
-
-// The karaoke amplifier every house on the street seemed to have.
-function amp() {
-  const out = [block(0.44, 0.13, 0.33, 0, 0.078, -0.008, DARK)];
-  out.push(part(new THREE.PlaneGeometry(0.44, 0.13).translate(0, 0.078, 0.158), [1, 1, 1], '@amp'));
-  for (const [x, z] of [[-0.18, -0.13], [0.18, -0.13], [-0.18, 0.12], [0.18, 0.12]]) out.push(block(0.03, 0.013, 0.03, x, 0.0065, z, DARK));
-  const knob = (x, y, r, d) => out.push(part(new THREE.CylinderGeometry(r * 0.9, r, d, 10).rotateX(Math.PI / 2).translate(x, y, 0.158 + d / 2), [0.5, 0.42, 0.22]));
-  knob(0.166, 0.082, 0.026, 0.022);
-  for (let i = 0; i < 6; i++) knob(-0.128 + i * 0.042, 0.052, 0.0105, 0.014);
-  for (let i = 0; i < 4; i++) knob(-0.022 + i * 0.036, 0.104, 0.0085, 0.013);
-  return out;
+  for (let i = 0; i < q.count; i++) q.setXYZ(i, round(q.getX(i), 0.55) * 0.14, q.getY(i) * 0.052 + 0.045, round(q.getZ(i), 0.55) * 0.22);
+  return [part(g, [0.52, 0.47, 0.36])];
 }
 
 function speaker() {
@@ -133,4 +95,4 @@ export function tubeParts({ a, b }) {
   return [bar(back(p), back(q), 0.036, 0.022, [0.55, 0.55, 0.5], [1, 0, 0])];
 }
 
-export const SHAPES = { ladder, bed, amp, speaker, marbleBox, ironDoor };
+export const SHAPES = { ladder, pillow, speaker, marbleBox, ironDoor };

@@ -1,5 +1,5 @@
 // Reads .gltf and .glb files without a browser and turns things into world-space triangles.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as THREE from 'three';
 import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
@@ -82,6 +82,20 @@ export function readModel(file) {
   return { parts, box, size: box.getSize(new THREE.Vector3()), credit: g.asset?.extras ?? null };
 }
 
+// The same part with only these triangles, and only the points they use.
+function pick(part, idx) {
+  const used = [...new Set(idx)], place = new Map(used.map((v, n) => [v, n]));
+  const take = (from, w) => Float32Array.from({ length: used.length * w }, (_, k) => from[used[Math.floor(k / w)] * w + (k % w)]);
+  return used.length ? [{ ...part, pos: take(part.pos, 3), nor: take(part.nor, 3), uv: take(part.uv, 2), idx: Uint32Array.from(idx, (v) => place.get(v)) }] : [];
+}
+
+/** Leaves out the triangles whose first corner `unwanted(x, y, z, part number)` recognises. */
+export function leaveOut(parts, unwanted) {
+  return parts.flatMap((p, n) => pick(p, p.idx.filter((_, i) => { const k = p.idx[i - (i % 3)] * 3; return !unwanted(p.pos[k], p.pos[k + 1], p.pos[k + 2], n); })));
+}
+
+const boxOf = (parts) => parts.reduce((box, p) => box.union(new THREE.Box3().setFromArray(p.pos)), new THREE.Box3());
+
 /**
  * At most `triangles` of them. Leaves out what is smaller than a tolerance, the same for the whole thing,
  * and widens that until enough is gone.
@@ -90,71 +104,56 @@ export function lighten(parts, triangles) {
   const count = (list) => list.reduce((n, idx) => n + idx.length / 3, 0);
   let kept = parts.map((p) => p.idx);
   if (count(kept) <= triangles) return parts;
-  const box = new THREE.Box3();
-  for (const p of parts) box.union(new THREE.Box3().setFromArray(p.pos));
-  for (let slack = box.getSize(new THREE.Vector3()).length() * 0.0003; count(kept) > triangles; slack *= 1.3) {
+  for (let slack = boxOf(parts).getSize(new THREE.Vector3()).length() * 0.0003; count(kept) > triangles; slack *= 1.3) {
     kept = parts.map((p) => MeshoptSimplifier.simplify(p.idx, p.pos, 3, 0, slack, ['ErrorAbsolute', 'Prune'])[0]);
   }
-  return parts.flatMap((p, i) => {
-    const used = [...new Set(kept[i])], place = new Map(used.map((v, n) => [v, n]));
-    const take = (from, w) => Float32Array.from({ length: used.length * w }, (_, k) => from[used[Math.floor(k / w)] * w + (k % w)]);
-    return used.length ? [{ ...p, pos: take(p.pos, 3), nor: take(p.nor, 3), uv: take(p.uv, 2), idx: kept[i].map((v) => place.get(v)) }] : [];
-  });
+  return parts.flatMap((p, i) => pick(p, kept[i]));
 }
 
-// Things the owner of the site chooses on Sketchfab. Drop `private/models/<slot>.glb` in and bake again.
-// `turn` spins a model that does not face +z; `screen` is where the glass is, as shares of width, height and depth.
+// What the owner of the site chose on Sketchfab, in private/models under the names it was downloaded with.
+// `turn` spins a model that does not face +z; `unwanted` finds what to leave out, in the model's own units.
 // `triangles` is what one copy may cost on the page; `rough` is the same for copies that stand in a pile.
+// `glows` finds what is lit from inside, and `lift` brings it level with the front: rough copies lose the hollow it sits in.
+// `screen` is where the glass is, as shares of width, height and depth, and how far it curves out, in metres.
 const SLOTS = {
-  tv: {
-    width: 0.54, turn: 0, triangles: 5000, screen: { x: 0.5, y: 0.603, w: 0.75, h: 0.547, inset: 0.034 },
-    standin: 'private/models/standin/television_02/television_02.gltf',
-    credit: { title: 'Television 02', author: 'Poly Haven (https://polyhaven.com)', license: 'CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)', source: 'https://polyhaven.com/a/television_02' },
+  tv: { file: 'retro_crt_tv_with_videoplayer', width: 1.07, triangles: 10000, screen: { x: 0.6006, y: 0.3108, w: 0.3735, h: 0.3643, inset: 0.134, bulge: [0.028, 0] } },
+  woodenTv: {
+    file: 'vintage_old_tv', width: 0.6, triangles: 8000, screen: { x: 0.393, y: 0.528, w: 0.616, h: 0.736, inset: 0.193, bulge: [0.018, 0.018] },
+    unwanted: (x, y, z, part) => part === 5 || part === 8, // the ribs on two tiny knobs cost more than the cabinet
   },
-  amp: { width: 0.44, turn: 0, triangles: 5000, rough: 1300, standin: null },
-  bed: { width: 1.82, turn: 0, triangles: 7000, standin: null },
+  amp: { file: 'japanese_integrated_stereo_amplifier_nikko_970', width: 0.43, triangles: 4000, rough: 1700 },
+  deck: {
+    file: 'teac_a-450', width: 0.445, triangles: 8000, rough: 3000,
+    unwanted: (x) => x > 25, // a label that hung on its see-through lid
+    glows: (x, y, z) => z > 10.2 && z < 10.35 && x > -17 && x < 1 && y > 4 && y < 9.3, lift: 1.33, // the two meters
+  },
+  bed: { file: 'cot', width: 1.95, turn: Math.PI / 2, triangles: 7000 },
 };
-
-/** Fetches the free stand-ins (CC0, Poly Haven) that are still needed and not here yet. */
-export async function borrowStandins() {
-  for (const [slot, { standin }] of Object.entries(SLOTS)) {
-    if (!standin || existsSync(standin) || existsSync(`private/models/${slot}.glb`)) continue;
-    const dir = dirname(standin), name = dir.split('/').at(-1);
-    const { gltf } = await fetch(`https://api.polyhaven.com/files/${name}`).then((r) => r.json());
-    const main = gltf['1k'].gltf;
-    const files = { [`${name}.gltf`]: main.url, ...Object.fromEntries(Object.entries(main.include).map(([f, { url }]) => [f, url])) };
-    for (const [f, url] of Object.entries(files)) {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`${res.status} for ${url}`);
-      mkdirSync(dirname(join(dir, f)), { recursive: true });
-      writeFileSync(join(dir, f), Buffer.from(await res.arrayBuffer()));
-    }
-  }
-}
 
 /** Parts in their own space (floor at 0, centred, front +z), who made them, what they may cost, and the screen if there is one. */
 export function loadThing({ slot, shape, args = [], rough = false }) {
-  if (shape) return { parts: SHAPES[shape](...args), credit: null };
-  const s = SLOTS[slot];
-  const own = `private/models/${slot}.glb`;
-  const file = existsSync(own) ? own : s.standin;
-  if (!file) return { parts: SHAPES[slot](), credit: null };
+  if (shape) return { parts: SHAPES[shape](...args), triangles: 3000, credit: null };
+  const s = SLOTS[slot], file = `private/models/${s.file}.glb`;
+  if (!existsSync(file)) throw new Error(`${file} is missing. public/backrooms/ATTRIBUTION.md says where to download it.`);
   const model = readModel(file);
+  const parts = s.unwanted ? leaveOut(model.parts, s.unwanted) : model.parts;
   const triangles = rough ? s.rough : s.triangles;
-  const m = new THREE.Matrix4().makeRotationY(s.turn);
-  const box = model.box.clone().applyMatrix4(m);
+  const m = new THREE.Matrix4().makeRotationY(s.turn ?? 0);
+  const box = boxOf(parts).applyMatrix4(m);
   const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = s.width / size.x;
   m.premultiply(new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z)).premultiply(new THREE.Matrix4().makeScale(k, k, k));
   const nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3();
-  const parts = lighten(model.parts, triangles / 2).map((p) => { // the other half is for splitting long edges
+  const lit = s.glows ? leaveOut(parts, (...at) => !s.glows(...at)).map((p) => ({ ...p, glow: true, tint: [1, 0.8, 0.5], pos: p.pos.map((a, i) => (i % 3 === 2 ? a + s.lift : a)) })) : [];
+  const dull = lighten(s.glows ? leaveOut(parts, s.glows) : parts, triangles / 2); // the other half is for splitting long edges
+  const placed = [...dull, ...lit].map((p) => {
     const pos = Float32Array.from(p.pos), nor = Float32Array.from(p.nor);
     for (let i = 0; i < pos.length; i += 3) { v.fromArray(pos, i).applyMatrix4(m).toArray(pos, i); v.fromArray(nor, i).applyMatrix3(nm).normalize().toArray(nor, i); }
     return { ...p, pos, nor };
   });
   size.multiplyScalar(k);
   const g = s.screen;
-  const screen = g && { x: (g.x - 0.5) * size.x, y: g.y * size.y, z: (0.5 - g.inset) * size.z, w: g.w * size.x, h: g.h * size.y };
-  return { parts, screen, triangles, credit: file === own ? model.credit : s.credit };
+  const screen = g && { x: (g.x - 0.5) * size.x, y: g.y * size.y, z: (0.5 - g.inset) * size.z, w: g.w * size.x, h: g.h * size.y, bulge: g.bulge };
+  return { parts: placed, screen, triangles, credit: model.credit };
 }
 
 export function placeMatrix({ pos, rot, scale = 1 }) {

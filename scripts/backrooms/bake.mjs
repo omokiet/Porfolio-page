@@ -9,7 +9,7 @@ import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
-import { borrowStandins, edgeFor, loadThing, placeMatrix, subdivide } from './models.mjs';
+import { edgeFor, loadThing, placeMatrix, subdivide } from './models.mjs';
 import * as P from './place.mjs';
 import { frameParts, tubeParts } from './shapes.mjs';
 
@@ -40,18 +40,17 @@ function addPart(part, matrix, maxEdge) {
     if (i < 0) i = images.push(part.image) - 1;
     tex = `tex-${i}.jpg`;
   }
-  const key = `${tex}|${part.tint.join()}`;
-  if (!groups.has(key)) groups.set(key, { tex, tint: part.tint, index: [] });
+  const key = `${tex}|${part.tint.join()}|${part.glow}`;
+  if (!groups.has(key)) groups.set(key, { tex, tint: part.tint, glow: part.glow, index: [] });
   const g = groups.get(key).index;
   for (const i of w.idx) { g.push(i + base); thingTris.push(i + base); }
 }
 
-await borrowStandins();
 const lamps = [];
 P.things.forEach((t, i) => {
   const { parts, screen, credit, triangles } = loadThing(t);
   const m = placeMatrix(t);
-  const edge = triangles ? edgeFor(parts, m, triangles) : 0.12;
+  const edge = edgeFor(parts, m, triangles);
   for (const p of parts) addPart(p, m, edge);
   if (credit) credits.set(credit.source, credit);
   const s = P.screens.find((x) => x.thing === i);
@@ -59,7 +58,7 @@ P.things.forEach((t, i) => {
   if (!screen) throw new Error(`the thing behind screen "${s.id}" has no screen`);
   const at = (a, b, c = 0) => new THREE.Vector3(screen.x + a * screen.w, screen.y + b * screen.h, screen.z + c).applyMatrix4(m);
   const o = at(-0.5, -0.5), u = at(0.5, -0.5).sub(o), v = at(-0.5, 0.5).sub(o);
-  screens.push({ id: s.id, o: o.toArray(), u: u.toArray(), v: v.toArray() });
+  screens.push({ id: s.id, o: o.toArray(), u: u.toArray(), v: v.toArray(), bulge: screen.bulge });
   lamps.push({ o: at(-0.5, -0.5, 0.04).toArray(), u: u.toArray(), v: v.toArray(), L: s.id === 'home' ? [2.2, 2.6, 3.4] : [4, 4.8, 6.4] });
 });
 for (const f of P.frames) if (!f.bare) for (const p of frameParts(f)) addPart(p, identity, 0.12);
@@ -220,7 +219,7 @@ for (const f of readdirSync(OUT)) if (/^tex-\d+\.jpg$/.test(f)) rmSync(join(OUT,
 images.forEach((b, i) => {
   const src = join(tmpdir(), `backrooms-tex-${process.pid}-${i}`);
   writeFileSync(src, b);
-  python('import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGB")\nim.thumbnail((512,512),Image.LANCZOS)\nim.save(sys.argv[2],quality=84,optimize=True)', src, join(OUT, `tex-${i}.jpg`));
+  python('import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGB")\nim.thumbnail((768,768),Image.LANCZOS)\nim.save(sys.argv[2],quality=84,optimize=True)', src, join(OUT, `tex-${i}.jpg`));
   rmSync(src);
 });
 
@@ -248,7 +247,7 @@ const props = {
   position: push(Float32Array.from(V.pos.slice(0, nDrawn * 3))),
   uv: push(Float32Array.from(V.uv.slice(0, nDrawn * 2))),
   irr: push(Uint8Array.from({ length: nDrawn * 4 }, (_, k) => (k % 4 === 3 ? 0 : Math.round(encode(directV[(k >> 2) * 3 + (k % 4)] + vtxOut[(k >> 2) * 3 + (k % 4)]))))),
-  groups: [...groups.values()].map((g) => ({ tex: g.tex, tint: g.tint, index: push(Uint32Array.from(g.index)) })),
+  groups: [...groups.values()].map((g) => ({ tex: g.tex, tint: g.tint, glow: g.glow, index: push(Uint32Array.from(g.index)) })),
 };
 const short = (v) => (Array.isArray(v) ? v.map(short) : typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v);
 const tidy = (list) => list.map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, short(v)])));

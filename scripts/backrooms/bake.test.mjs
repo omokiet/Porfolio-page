@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import * as THREE from 'three';
-import { edgeFor, lighten, readModel, subdivide } from './models.mjs';
+import { edgeFor, leaveOut, lighten, readModel, subdivide } from './models.mjs';
 
 const OUT = 'public/backrooms';
 const load = () => JSON.parse(readFileSync(join(OUT, 'scene.json'), 'utf8'));
@@ -101,4 +101,33 @@ test('splitting long edges for the light never costs more than the thing can aff
   const n = cost(edgeFor(slats, at, 1300));
   assert.ok(n <= 1300 && n >= 480, `${n} triangles`);
   assert.equal(edgeFor(slats, at, 1e6), 0.12, 'as fine as the rest when there is room');
+});
+
+test('what a model only has for show can be left out, and leaves nothing behind', () => {
+  const cube = (x) => new THREE.BoxGeometry(1, 1, 1).translate(x, 0, 0);
+  const pos = [0, 9].flatMap((x) => [...cube(x).attributes.position.array]), n = 24;
+  const both = { pos: Float32Array.from(pos), nor: new Float32Array(pos.length), uv: new Float32Array(n * 4), idx: Uint32Array.from([0, n].flatMap((k) => Array.from(cube(0).index.array, (i) => i + k))), tint: [1, 1, 1] };
+  const sticker = { ...both, pos: Float32Array.from(both.pos, (v, i) => (i % 3 === 0 ? v + 20 : v)) };
+  const left = leaveOut([both, sticker], (x) => x > 5);
+  assert.equal(left.length, 1, 'a part with nothing left is gone');
+  assert.equal(left[0].idx.length / 3, 12);
+  assert.equal(left[0].pos.length / 3, n);
+  assert.ok(left[0].pos.filter((_, i) => i % 3 === 0).every((x) => x < 1));
+  assert.equal(leaveOut([both, sticker], (x, y, z, part) => part === 1).length, 1, 'a whole part can go by its number');
+});
+
+test('the meters of the cassette deck are lit from inside', () => {
+  const lit = load().props.groups.filter((g) => g.glow);
+  assert.ok(lit.length > 0);
+  assert.ok(lit.every((g) => g.tex && g.tint[0] > g.tint[2]), 'warm, and still showing their scale');
+});
+
+test('each television knows where its glass is and how it curves', () => {
+  const { screens } = load();
+  assert.deepEqual(screens.map((s) => s.id).sort(), ['home', 'lost']);
+  for (const s of screens) {
+    assert.ok(s.bulge.length === 2 && s.bulge.every((k) => k >= 0 && k < 0.05), `${s.id} ${s.bulge}`);
+    const [w, h] = [Math.hypot(...s.u), Math.hypot(...s.v)];
+    assert.ok(w > 0.3 && w < 0.5 && w / h > 1.2 && w / h < 1.4, `${s.id}: ${w.toFixed(2)} x ${h.toFixed(2)} m`);
+  }
 });

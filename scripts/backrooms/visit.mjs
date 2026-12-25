@@ -118,6 +118,12 @@ const gone = async (p) => {
   assert.equal(await p.run('!!window.backrooms'), false, 'the scene is gone');
 };
 const place = JSON.parse(readFileSync('public/backrooms/scene.json', 'utf8'));
+// In front of something that can be used, looking at it.
+const standBy = (p, id) => {
+  const [x, z] = { home: [42.4, 29.2], lost: [37.6, 10.4], bed: [42.6, 28.95] }[id];
+  const use = place.uses.find((u) => u.id === id);
+  return p.place(x, z, use.x, use.y, use.z);
+};
 
 const checks = {
   async walk() {
@@ -271,7 +277,7 @@ const checks = {
     const player = () => p.run(`(() => { const f = document.querySelector('iframe'); if (!f) return null; const r = f.getBoundingClientRect(); return { src: f.src, w: r.width, h: r.height, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, bar: document.querySelector('[data-act="leave-tv"]').getBoundingClientRect().top >= r.bottom - 1 }; })()`);
     const fits = (f, what) => { assert.ok(f.w >= 480 && f.h >= 270, `${what}: ${f.w} x ${f.h}`); assert.ok(f.inside, `${what}: inside the window`); assert.ok(f.bar, `${what}: nothing lies over the player`); };
 
-    await p.place(42.5, 29.2, 42.24, 0.75, 30.66);
+    await standBy(p, 'home');
     await until('the hint', async () => /tivi/i.test(await p.text('[data-hint]')));
     const playing = await song(p);
     assert.equal(asked(), false, 'YouTube hears nothing until a television is used');
@@ -280,14 +286,16 @@ const checks = {
     await p.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyE', key: 'e' });
     assert.equal(await p.has('[data-tv]'), true, 'the television stays on while E is held down');
     const first = await until('the player', player);
-    assert.match(first.src, /wyWZow8Kj74/);
+    assert.match(first.src, /T7WjXf5k7Mg/, 'the television at home begins with Chuyện hoa sim');
     fits(first, 'at 1280 x 800');
     assert.equal(await p.run('!!document.pointerLockElement'), false, 'the mouse is free for the player');
     await sleep(5000);
     await p.shot('50-home-tv');
     assert.ok((await p.run('hear(500, 5000, 1500)')) < playing * 0.1, 'the bolero waits');
     await p.click('[data-act="next"]');
-    await until('the other song', async () => /5drKn1jLvEU/.test((await player())?.src ?? ''));
+    await until('Túy ca', async () => /QAAcn777b1A/.test((await player())?.src ?? ''));
+    await p.click('[data-act="next"]');
+    await until('Linh hồn tượng đá', async () => /51RBrQBjIyo/.test((await player())?.src ?? ''));
     for (const [w, h] of [[700, 520], [1500, 700], [1000, 900]]) { await p.size(w, h); await sleep(500); fits(await player(), `at ${w} x ${h}`); }
     await p.size(1280, 800);
     await p.key('KeyE', 'e');
@@ -297,7 +305,7 @@ const checks = {
     await p.key('KeyS', 's', 500);
     assert.ok(Math.abs((await p.run('backrooms.me.z')) - z) > 0.3, 'free to walk again');
 
-    await p.place(37.6, 10.4, 36.3, 0.25, 12.1);
+    await standBy(p, 'lost');
     await until('the hint', async () => /tivi/i.test(await p.text('[data-hint]')));
     await p.key('KeyE', 'e');
     assert.match((await until('the player', player)).src, /SInQ2F3QEy8/, 'the lost television plays Handprint first');
@@ -311,7 +319,7 @@ const checks = {
     const p = await open({ block: ['*youtube*', '*ytimg*', '*googlevideo*'] });
     await enter(p);
     await sleep(1200);
-    await p.place(42.5, 29.2, 42.24, 0.75, 30.66);
+    await standBy(p, 'home');
     await until('the hint', () => p.has('[data-hint]'));
     await p.key('KeyE', 'e');
     await until('the bad news', () => p.has('[data-tv="none"]'));
@@ -326,7 +334,7 @@ const checks = {
     const p = await open({ width: 390, height: 844, mobile: true });
     await enter(p);
     await sleep(1200);
-    await p.place(42.5, 29.2, 42.24, 0.75, 30.66);
+    await standBy(p, 'home');
     await p.click('[data-act="use"]');
     const f = await until('the player', () => p.run(`(() => { const r = document.querySelector('iframe')?.getBoundingClientRect(); return r && [r.width, r.height, r.left, r.right]; })()`));
     assert.ok(f[0] >= 370 && f[1] >= 200 && f[2] >= 0 && f[3] <= 390, `the player fills the phone's width: ${f}`);
@@ -360,7 +368,7 @@ const checks = {
       await until('the scene', () => p.run('!!window.backrooms'));
       await p.click('[data-act="go"]');
       await sleep(1200);
-      await p.place(42.6, 28.95, 41.2, 0.4, 28.1);
+      await standBy(p, 'bed');
       await until('the hint', async () => /Nằm xuống/.test(await p.text('[data-hint]')));
       const t = Date.now();
       await p.key('KeyE', 'e');

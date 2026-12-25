@@ -233,25 +233,32 @@ emitters.push({ o: [42.55, 2.02, 29.2], u: [0.045, 0, 0], v: [0, 0.045, 0], L: [
 const put = (what, pos, rot = [0, 0, 0], more = {}) => things.push({ ...what, pos, rot, ...more }) - 1;
 // the rented room
 put({ shape: 'ladder' }, [40.54, R.y, 29.12], [0, 0, 0], { args: [2.55, 0.62] });
-put({ slot: 'bed' }, [41.19, R.y, 28.1], [0, 0, 0]);
-put({ slot: 'amp' }, [41.4, 0.5, 30.68], [0, 180 * deg, 0]);
-screens.push({ id: 'home', thing: put({ slot: 'tv' }, [42.24, 0.5, 30.66], [0, 180 * deg, 0]) });
+put({ slot: 'bed' }, [41.2, R.y, 28.1], [0, 0, 0]);
+put({ shape: 'pillow' }, [40.45, R.y + 0.27, 28.1], [0, 4 * deg, 0]);
+put({ slot: 'amp' }, [41.4, 0.5, 30.66], [0, 180 * deg, 0]);
+put({ slot: 'deck' }, [41.4, 0.6, 30.62], [0, 180 * deg, 0]);
+screens.push({ id: 'home', thing: put({ slot: 'tv' }, [42.1, 0.5, 30.66], [0, 180 * deg, 0]) });
 put({ shape: 'speaker' }, [41.14, 1.3, 30.79], [0, 180 * deg, 0]);
 put({ shape: 'speaker' }, [42.6, 1.3, 30.79], [0, 180 * deg, 0]);
 put({ shape: 'marbleBox' }, [41.62, R.y, 28.86], [0, 14 * deg, 0]);
-solid(40.28, 42.1, 27.74, 28.46);
+solid(40.2, 42.18, 27.76, 28.44);
 solid(40.3, 40.76, 29.1, 29.75);
 // the same things, remembered wrong
 put({ slot: 'bed' }, [37.5, 0.34, 2.06], [0, 17 * deg, 0]);
 put({ shape: 'ladder' }, [34.7, 0, 4.7], [0, 0, 0], { args: [3.3, 0.8] });
-for (let i = 0; i < 3; i++) for (let j = 0; j < 11; j++) {
-  put({ slot: 'amp', rough: true }, [43.36 + i * 0.72, j * 0.245, 2.42 + ((i * 7 + j * 5) % 4) * 0.05], [0, (((i * 5 + j * 3) % 5) - 2) * 2.2 * deg, 0], { scale: 1.62 });
-}
-screens.push({ id: 'lost', thing: put({ slot: 'tv' }, [36.3, -0.02, 12.1], [0, 146 * deg, 0]) });
+['aadaaadaadaa', 'daaadaadaaaa'].forEach((pile, i) => {
+  let y = 0;
+  [...pile].forEach((kind, j) => {
+    const [slot, high] = { a: ['amp', 0.101], d: ['deck', 0.155] }[kind];
+    put({ slot, rough: true }, [43.58 + i * 0.93, y, 2.45 + ((i * 7 + j * 5) % 4) * 0.04], [0, (((i * 5 + j * 3) % 5) - 2) * 1.8 * deg, 0], { scale: 2 });
+    y += high * 2;
+  });
+});
+screens.push({ id: 'lost', thing: put({ slot: 'woodenTv' }, [36.3, -0.02, 12.1], [0, 146 * deg, 0]) });
 put({ shape: 'speaker' }, [33.9, 2.42, 13.8], [0, 160 * deg, 0], { scale: 1.9 });
 solid(36.55, 38.5, 2, 2.75);
 solid(34.45, 34.95, 4.65, 5.55);
-solid(42.9, 45, 2, 2.85);
+solid(43.05, 45, 2, 2.95);
 solid(36.05, 36.55, 11.85, 12.35);
 
 // ================================================================ marbles
@@ -305,9 +312,9 @@ export const route = [
 ];
 export const years = [[0, 2026], [0.36, 2023], [0.68, 2012], [0.93, 2010], [1, 2007]];
 export const uses = [
-  { id: 'lost', x: 36.3, y: 0.22, z: 12.1, reach: 2.3 },
-  { id: 'home', x: 42.24, y: 0.72, z: 30.66, reach: 2.1 },
-  { id: 'bed', x: 41.19, y: 0.36, z: 28.1, reach: 2 },
+  { id: 'lost', x: 36.4, y: 0.2, z: 12, reach: 2.3 },
+  { id: 'home', x: 41.99, y: 0.77, z: 30.55, reach: 2.1 },
+  { id: 'bed', x: 41.2, y: 0.3, z: 28.1, reach: 2 },
 ];
-export const bed = { x: 40.72, y: 0.6, z: 28.1, yaw: -2.34, pitch: 0.3 }; // head on the pillow, looking past the television up to the loft
+export const bed = { x: 40.72, y: 0.52, z: 28.1, yaw: -2.34, pitch: 0.3 }; // head on the pillow, looking past the television up to the loft
 export const home = R;

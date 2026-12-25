@@ -87,13 +87,12 @@ varying vec2 vUv; varying vec3 vLight; varying vec3 vPos;
 void main() { vUv = uv; vLight = pow(irr, vec3(4.0)) * emax; vPos = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }
 `;
 export const propFrag = /* glsl */ `
-uniform sampler2D map; uniform vec3 tint; uniform float useMap, lamps;
+uniform sampler2D map; uniform vec3 tint; uniform float useMap, glow;
 varying vec2 vUv; varying vec3 vLight; varying vec3 vPos;
 ${haze}
 void main() {
   vec3 c = useMap > 0.5 ? texture2D(map, vUv).rgb * tint : tint;
-  vec3 glow = c * lamps * smoothstep(0.75, 0.95, c.r) * 0.8;
-  gl_FragColor = vec4(applyHaze(c * vLight / 3.14159 + glow, vPos), 1.0);
+  gl_FragColor = vec4(applyHaze(c * (vLight / 3.14159 + glow), vPos), 1.0);
 }
 `;
 

@@ -9,7 +9,8 @@ type Slice = [offset: number, length: number];
 
 export interface Marble { x: number; y: number; z: number; r: number; hue: number; light: Vec3 }
 export interface Frame { o: Vec3; u: Vec3; v: Vec3; photo: number; bare?: boolean; light: Vec3 }
-export interface Screen { id: ScreenId; o: Vec3; u: Vec3; v: Vec3 }
+/** `bulge`: how far the glass curves out along u and along v, in metres. */
+export interface Screen { id: ScreenId; o: Vec3; u: Vec3; v: Vec3; bulge: [number, number] }
 export interface Use { id: UseId; x: number; y: number; z: number; reach: number }
 export interface Credit { title: string; author: string; license: string; source: string }
 
@@ -18,7 +19,7 @@ export interface PlaceData {
   files: Record<string, number>;
   emax: number;
   world: { position: Slice; info: Slice; normal: Slice; index: Slice };
-  props: { position: Slice; uv: Slice; irr: Slice; groups: { tex: string | null; tint: Vec3; index: Slice }[] };
+  props: { position: Slice; uv: Slice; irr: Slice; groups: { tex: string | null; tint: Vec3; glow?: boolean; index: Slice }[] };
   screens: Screen[];
   marbles: Marble[];
   frames: Frame[];
