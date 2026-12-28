@@ -30,9 +30,9 @@ export const PROJECTS: Project[] = [
   {
     id: 'uptime-guardian',
     title: 'Uptime Guardian',
-    vi: 'Canh các dịch vụ web từ nhiều vùng cùng lúc, có thứ gì sập thì nhắn qua Telegram và không nhắn trùng. Lịch kiểm tra nằm trong Redis thay vì quét bảng dữ liệu. Thử tải đạt 2.510 yêu cầu mỗi giây, kiểm thử phủ 99% mã.',
-    en: 'Watches web services from several regions at once and sends a Telegram message when one goes down, without repeating itself. Checks are scheduled in Redis instead of by scanning tables. Load-tested at 2,510 requests per second, with 99% test coverage.',
-    tools: 'Go, FastAPI, Redis, RabbitMQ, PostgreSQL, Prometheus, Docker',
+    vi: 'Canh các dịch vụ web từ nhiều vùng cùng lúc, có thứ gì sập thì nhắn qua Telegram và không nhắn trùng. Lịch kiểm tra nằm trong Redis thay vì quét bảng dữ liệu. Có 171 bài kiểm thử, phủ 90% mã.',
+    en: 'Watches web services from several regions at once and sends a Telegram message when one goes down, without repeating itself. Checks are scheduled in Redis instead of by scanning tables. It has 171 tests that cover 90% of the code.',
+    tools: 'FastAPI, Redis, RabbitMQ, PostgreSQL, Prometheus, Docker',
     picture: { src: file('projects/uptime-guardian.webp'), vi: 'Bảng theo dõi của Uptime Guardian: bốn dịch vụ đang chạy, một dịch vụ đang sập', en: 'The Uptime Guardian dashboard: four services up, one down' },
     source: 'https://github.com/omokiet/Uptime-Guardian',
   },
@@ -51,16 +51,16 @@ export const PROJECTS: Project[] = [
     title: 'Vul-Scanner',
     vi: 'Rà một trang web tìm chỗ hở: cổng đang mở, chứng chỉ SSL, header bảo mật, thư mục ẩn và tên miền phụ.',
     en: 'Looks a website over for weak spots: open ports, SSL certificates, security headers, hidden directories and subdomains.',
-    tools: 'Python, Streamlit, Docker, GitHub Actions',
+    tools: 'FastAPI, React, Docker, GitHub Actions',
     picture: { src: file('projects/vul-scanner.webp'), vi: 'Vul-Scanner báo hai cổng đang mở trên scanme.nmap.org', en: 'Vul-Scanner reporting two open ports on scanme.nmap.org' },
     source: 'https://github.com/omokiet/Vul-scanner',
   },
   {
     id: 'youth-portal',
     title: 'HCMUE Youth Portal',
-    vi: 'Cổng quản lý hoạt động Đoàn - Hội của Trường Đại học Sư phạm TP.HCM: ngày tình nguyện, mượn phòng, báo cáo và phân quyền.',
-    en: 'Runs the Youth Union and Student Association activities of HCMC University of Education: volunteer days, room bookings, reports and permissions.',
-    tools: 'FastAPI, React, PostgreSQL, Docker, Nginx',
+    vi: 'Cổng quản lý hoạt động Đoàn - Hội của Trường Đại học Sư phạm TP.HCM: ngày tình nguyện, mượn phòng, báo cáo và phân quyền. Tôi làm cùng một nhóm sinh viên.',
+    en: 'A portal for the Youth Union and Student Association of HCMC University of Education: volunteer days, room bookings, reports and permissions. I built it with a student team.',
+    tools: 'Next.js, Express, PostgreSQL, Docker',
     picture: { src: file('projects/youth-portal.webp'), vi: 'Trang tin của HCMUE Youth Portal', en: 'The news page of the HCMUE Youth Portal' },
   },
   {
@@ -74,10 +74,9 @@ export const PROJECTS: Project[] = [
   {
     id: 'hemis',
     title: 'HEMIS HCMUE',
-    vi: 'Tham gia thiết kế cơ sở dữ liệu giáo dục đại học của trường, 13 phân hệ và 253 bảng. Độ trễ truy vấn báo cáo giảm 35%.',
-    en: 'Helping design the university\'s higher education database, 13 modules and 253 tables. Report query latency is down 35%.',
-    tools: 'PostgreSQL, FastAPI, React, ETL',
-    ongoing: true,
+    vi: 'Cùng xây kho dữ liệu giáo dục đại học của trường, 13 phân hệ và 253 bảng. Tôi viết và sửa 148 hàm PL/pgSQL để nhập, cập nhật và xóa dữ liệu.',
+    en: 'Part of the team that built the university\'s higher education data warehouse, 13 modules and 253 tables. I wrote and revised 148 PL/pgSQL functions that import, update and delete records.',
+    tools: 'PostgreSQL, PL/pgSQL, FastAPI, React',
   },
   {
     id: 'an-giang',
@@ -85,7 +84,6 @@ export const PROJECTS: Project[] = [
     vi: 'Quản lý tình nguyện cho Tỉnh đoàn An Giang, 11 phân hệ. Tôi làm theo hợp đồng tự do.',
     en: 'Volunteer management for the An Giang Provincial Youth Union, 11 modules. A freelance contract.',
     tools: 'FastAPI, MongoDB, Celery, MinIO, Redis',
-    ongoing: true,
   },
   {
     id: 'postgraduate-admission',
@@ -100,17 +98,18 @@ export const PROJECTS: Project[] = [
     title: 'Coffee Manager',
     vi: 'Quản lý quán cà phê: nhân sự, kho, đơn hàng và doanh thu.',
     en: 'Runs a coffee shop: staff, stock, orders and revenue.',
-    tools: 'FastAPI, React, PostgreSQL',
+    tools: 'FastAPI, React, PostgreSQL, Docker, AWS EC2',
     source: 'https://github.com/MrT223/Coffee-Manager',
   },
 ];
 
 export const TOOLS = [
-  { vi: 'Ngôn ngữ', en: 'Languages', list: 'Python, Go, Rust, TypeScript, JavaScript, C/C++, C#, PHP, SQL' },
-  { vi: 'Backend', en: 'Backend', list: 'FastAPI, Node.js, Laravel, JWT, OAuth2, RBAC' },
+  { vi: 'Ngôn ngữ', en: 'Languages', list: 'Python, TypeScript, JavaScript, SQL, Rust' },
+  { vi: 'Đã học cơ bản', en: 'Basics only', list: 'C++, C#, PHP (Laravel)' },
+  { vi: 'Backend', en: 'Backend', list: 'FastAPI, Node.js, Express, JWT, OAuth2, RBAC' },
   { vi: 'Dữ liệu', en: 'Data', list: 'PostgreSQL, MongoDB, Redis, SQLite, MySQL, SQL Server, Neo4j' },
   { vi: 'Giao diện', en: 'Interface', list: 'React, Next.js, Tauri, Tailwind CSS' },
-  { vi: 'Triển khai', en: 'Deployment', list: 'Docker, Kubernetes, Terraform, AWS, GitHub Actions, Jenkins, Nginx, Caddy, Linux' },
+  { vi: 'Triển khai', en: 'Deployment', list: 'Docker, Terraform, AWS, GitHub Actions, Nginx, Caddy, Linux' },
   { vi: 'Giám sát', en: 'Monitoring', list: 'Prometheus, Grafana, Loki' },
 ];
 
@@ -126,7 +125,7 @@ const VI = {
   download: 'Tải về',
   ongoing: 'đang làm',
   about: [
-    'Tôi học ở Trường Đại học Sư phạm TP.HCM từ năm 2023. Từ tháng 10/2024 tôi làm kỹ sư phần mềm cho mảng hệ thống thông tin và Văn phòng Đoàn của trường: viết và vận hành HCMUE Youth Portal, tham gia thiết kế HEMIS.',
+    'Tôi học ở Trường Đại học Sư phạm TP.HCM từ năm 2023. Cuối năm 2025 tôi bắt đầu làm trong các nhóm sinh viên của trường, viết tính năng cho HCMUE Youth Portal và hàm PL/pgSQL cho kho dữ liệu HEMIS. Giữa năm 2026 tôi làm backend tự do cho hệ thống tình nguyện của Tỉnh đoàn An Giang.',
     'Tôi quen tự đọc tài liệu, thích tự động hóa phần triển khai và giữ cơ sở dữ liệu gọn để bớt lỗi vặt.',
   ],
   papers: [
@@ -159,7 +158,7 @@ const EN: typeof VI = {
   download: 'Download',
   ongoing: 'in progress',
   about: [
-    'I have studied IT at Ho Chi Minh City University of Education since 2023. Since October 2024 I have worked there as a software engineer, for its information systems and Youth Union office: building and running the HCMUE Youth Portal, and helping design HEMIS.',
+    'I have studied IT at Ho Chi Minh City University of Education since 2023. In late 2025 I joined student teams there, writing features for the HCMUE Youth Portal and PL/pgSQL functions for the HEMIS data warehouse. In mid-2026 I did freelance backend work on a volunteer management system for the An Giang Provincial Youth Union.',
     'I am used to learning from documentation, I like automating deployments, and I keep databases tidy so fewer small mistakes get through.',
   ],
   papers: [
