@@ -74,8 +74,8 @@ export const PROJECTS: Project[] = [
   {
     id: 'hemis',
     title: 'HEMIS HCMUE',
-    vi: 'Cùng xây kho dữ liệu giáo dục đại học của trường, 13 phân hệ và 253 bảng. Tôi viết và sửa 148 hàm PL/pgSQL để nhập, cập nhật và xóa dữ liệu.',
-    en: 'Part of the team that built the university\'s higher education data warehouse, 13 modules and 253 tables. I wrote and revised 148 PL/pgSQL functions that import, update and delete records.',
+    vi: 'Kho dữ liệu giáo dục đại học của trường, 13 phân hệ và 253 bảng, làm trong kỳ thực tập ở Phòng Công nghệ Thông tin. Tôi tạo 55 bảng, viết và sửa 148 hàm PL/pgSQL.',
+    en: 'The university\'s higher education data warehouse, 13 modules and 253 tables, from my internship at its IT office. I created 55 tables and wrote or revised 148 PL/pgSQL functions.',
     tools: 'PostgreSQL, PL/pgSQL, FastAPI, React',
   },
   {
@@ -125,7 +125,7 @@ const VI = {
   download: 'Tải về',
   ongoing: 'đang làm',
   about: [
-    'Tôi học ở Trường Đại học Sư phạm TP.HCM từ năm 2023. Cuối năm 2025 tôi bắt đầu làm trong các nhóm sinh viên của trường, viết tính năng cho HCMUE Youth Portal và hàm PL/pgSQL cho kho dữ liệu HEMIS. Giữa năm 2026 tôi làm backend tự do cho hệ thống tình nguyện của Tỉnh đoàn An Giang.',
+    'Tôi học ở Trường Đại học Sư phạm TP.HCM từ năm 2023. Cuối năm 2025 tôi thực tập 12 tuần ở Phòng Công nghệ Thông tin của trường, làm kho dữ liệu HEMIS, và viết tính năng cho HCMUE Youth Portal cùng một nhóm sinh viên. Giữa năm 2026 tôi làm backend tự do cho hệ thống tình nguyện của Tỉnh đoàn An Giang.',
     'Tôi quen tự đọc tài liệu, thích tự động hóa phần triển khai và giữ cơ sở dữ liệu gọn để bớt lỗi vặt.',
   ],
   papers: [
@@ -158,7 +158,7 @@ const EN: typeof VI = {
   download: 'Download',
   ongoing: 'in progress',
   about: [
-    'I have studied IT at Ho Chi Minh City University of Education since 2023. In late 2025 I joined student teams there, writing features for the HCMUE Youth Portal and PL/pgSQL functions for the HEMIS data warehouse. In mid-2026 I did freelance backend work on a volunteer management system for the An Giang Provincial Youth Union.',
+    'I have studied IT at Ho Chi Minh City University of Education since 2023. In late 2025 I did a 12-week internship at its IT office, working on the HEMIS data warehouse, and wrote features for the HCMUE Youth Portal with a student team. In mid-2026 I did freelance backend work on a volunteer management system for the An Giang Provincial Youth Union.',
     'I am used to learning from documentation, I like automating deployments, and I keep databases tidy so fewer small mistakes get through.',
   ],
   papers: [

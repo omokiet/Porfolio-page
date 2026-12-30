@@ -16,7 +16,7 @@ Tôi là sinh viên năm 4 ngành Công nghệ thông tin, Trường Đại họ
 | [Zero-Knowledge Password Manager](https://github.com/omokiet/password-manager) | Két mật khẩu chạy ngoại tuyến trên Windows, macOS và Linux. Khóa dẫn xuất bằng Argon2id, dữ liệu mã hóa bằng SQLCipher. | Rust, Tauri v2, React |
 | [Vul-Scanner](https://github.com/omokiet/Vul-scanner) | Quét cổng mạng, chứng chỉ SSL/TLS, header bảo mật, thư mục ẩn và tên miền phụ. | FastAPI, React, Docker |
 | HCMUE Youth Portal | Quản lý hoạt động Đoàn - Hội của trường: ngày tình nguyện, mượn phòng, báo cáo, phân quyền. Làm cùng một nhóm sinh viên. | Next.js, Express, PostgreSQL |
-| HEMIS HCMUE | Cùng xây kho dữ liệu giáo dục đại học gồm 13 phân hệ, 253 bảng. Viết và sửa 148 hàm PL/pgSQL. | PostgreSQL, PL/pgSQL, FastAPI |
+| HEMIS HCMUE | Kho dữ liệu giáo dục đại học 13 phân hệ, 253 bảng, làm trong kỳ thực tập. Tạo 55 bảng, viết và sửa 148 hàm PL/pgSQL. | PostgreSQL, PL/pgSQL, FastAPI |
 
 Các dự án còn lại nằm [trên trang](https://omokiet.github.io/Porfolio-page/#projects).
 
