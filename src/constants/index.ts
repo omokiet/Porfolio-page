@@ -25,6 +25,12 @@ export interface Project {
   download?: string;
 }
 
+export interface Paper {
+  label: string;
+  text: string;
+  picture?: { src: string; alt: string; width: number; height: number };
+}
+
 /** Most important first: the first is hung largest, the next two smaller, the rest smaller still. */
 export const PROJECTS: Project[] = [
   {
@@ -129,11 +135,20 @@ const VI = {
     'Tôi quen tự đọc tài liệu, thích tự động hóa phần triển khai và giữ cơ sở dữ liệu gọn để bớt lỗi vặt.',
   ],
   papers: [
-    ['Học vấn', 'Công nghệ thông tin, Đại học Sư phạm TP.HCM, 2023-2027. Điểm trung bình 3,17/4.'],
-    ['Giải thưởng', 'Giải khuyến khích bảng Mã nguồn mở, National IT Hackathon 2025.'],
-    ['Tiếng Anh', 'B2, có Cambridge B2 First và VSTEP.'],
-    ['Chứng chỉ', 'Getting Started with DevOps on AWS. Của Google: Cloud Computing Fundamental, Basic of Cloud Compute, Gemini Certified Student và ba khóa AI Boost Bite. Tất cả trong năm 2025.'],
-  ],
+    { label: 'Học vấn', text: 'Công nghệ thông tin, Đại học Sư phạm TP.HCM, 2023-2027. Điểm trung bình 3,17/4.' },
+    {
+      label: 'Giải thưởng',
+      text: 'Giải khuyến khích khối Phần mềm nguồn mở, Olympic Tin học Sinh viên Việt Nam 2025.',
+      picture: {
+        src: file('certs/olp-open-source-2025.webp'),
+        alt: 'Chứng nhận Giải khuyến khích khối Phần mềm nguồn mở, Olympic Tin học Sinh viên Việt Nam 2025',
+        width: 1600,
+        height: 1132,
+      },
+    },
+    { label: 'Tiếng Anh', text: 'B2, có Cambridge B2 First và VSTEP.' },
+    { label: 'Chứng chỉ', text: 'Getting Started with DevOps on AWS. Của Google: Cloud Computing Fundamental, Basic of Cloud Compute, Gemini Certified Student và ba khóa AI Boost Bite. Tất cả trong năm 2025.' },
+  ] as Paper[],
   contact: 'Có chỗ thực tập, fresher hay dự án về DevOps, Cloud, Backend thì viết cho tôi.',
   BACKROOMS: {
     floor: 'Sàn nhà kết thúc ở đây',
@@ -153,7 +168,7 @@ const EN: typeof VI = {
   cvDevops: 'DevOps CV',
   cvBackend: 'Backend CV',
   write: 'Email me',
-  teaser: 'The further down you scroll, the further back this page goes. At the bottom is my first ever home.',
+  teaser: 'The further down you scroll, the further back this page goes. At the bottom is my very first home.',
   source: 'Source code',
   download: 'Download',
   ongoing: 'in progress',
@@ -162,10 +177,19 @@ const EN: typeof VI = {
     'I am used to learning from documentation, I like automating deployments, and I keep databases tidy so fewer small mistakes get through.',
   ],
   papers: [
-    ['Education', 'Information Technology, Ho Chi Minh City University of Education, 2023-2027. GPA 3.17/4.'],
-    ['Award', 'Consolation prize, Open Source track, National IT Hackathon 2025.'],
-    ['English', 'B2, with Cambridge B2 First and VSTEP.'],
-    ['Certificates', 'Getting Started with DevOps on AWS. From Google: Cloud Computing Fundamental, Basic of Cloud Compute, Gemini Certified Student and three AI Boost Bites. All in 2025.'],
+    { label: 'Education', text: 'Information Technology, Ho Chi Minh City University of Education, 2023-2027. GPA 3.17/4.' },
+    {
+      label: 'Award',
+      text: 'Consolation prize, Open Source track, Vietnam Collegiate Informatics Olympiad 2025.',
+      picture: {
+        src: file('certs/olp-open-source-2025.webp'),
+        alt: 'Certificate of Consolation Prize, Open Source track, Vietnam Collegiate Informatics Olympiad 2025',
+        width: 1600,
+        height: 1132,
+      },
+    },
+    { label: 'English', text: 'B2, with Cambridge B2 First and VSTEP.' },
+    { label: 'Certificates', text: 'Getting Started with DevOps on AWS. From Google: Cloud Computing Fundamental, Basic of Cloud Compute, Gemini Certified Student and three AI Boost Bites. All in 2025.' },
   ],
   contact: 'If you have an internship, a fresher role or a project in DevOps, cloud or backend, write to me.',
   BACKROOMS: {

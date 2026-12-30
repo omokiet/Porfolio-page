@@ -203,9 +203,23 @@ export class Sound {
     if (this.parts) this.set(this.parts.master.gain, volume, 0.04);
   }
 
-  /** While a television plays, the song waits. */
-  duck(on: boolean): void {
-    if (this.parts) this.set(this.parts.song.duck.gain, on ? 0 : 1, on ? 0.15 : 0.8);
+  tune(): void {
+    const { ctx, parts } = this;
+    if (!ctx || !parts) return;
+    const t = ctx.currentTime;
+    const s = ctx.createBufferSource();
+    s.buffer = parts.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 1800;
+    f.Q.value = 0.8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.18, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    s.connect(f).connect(g).connect(parts.master);
+    s.start(t, Math.random());
+    s.stop(t + 0.08);
   }
 
   step(): void {

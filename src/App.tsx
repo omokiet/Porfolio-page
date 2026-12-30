@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
 import About from './components/About';
@@ -22,6 +22,7 @@ function App() {
   const [mode, setMode] = useState<AppMode>(() => (isBackroomsHash() ? 'backrooms' : 'portfolio'));
   const [hole, setHole] = useState<DOMRect | null>(null);
   const savedScrollYRef = useRef(0);
+  const restoreScrollRef = useRef(false);
 
   const preloadBackrooms = useCallback(() => {
     void loadBackrooms();
@@ -43,11 +44,15 @@ function App() {
 
   // Back to where the visitor fell from
   const climbOut = useCallback(() => {
+    restoreScrollRef.current = true;
     setMode('portfolio');
-    requestAnimationFrame(() => {
-      window.scrollTo({ top: savedScrollYRef.current, behavior: 'instant' });
-    });
   }, []);
+
+  useLayoutEffect(() => {
+    if (mode !== 'portfolio' || !restoreScrollRef.current) return;
+    restoreScrollRef.current = false;
+    window.scrollTo({ top: savedScrollYRef.current, behavior: 'instant' });
+  }, [mode]);
 
   const exitBackrooms = useCallback(() => {
     if (window.location.hash === '#backrooms') {

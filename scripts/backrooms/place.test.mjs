@@ -70,14 +70,15 @@ test('marbles start wrong and end true to size', () => {
   assert.ok(marbles.at(-1).r <= 0.011);
 });
 
-test('photos hang only in the offices, one of them ten times; deeper frames are empty', () => {
+test('photos hang across office and wrong frames; Mona Lisa, Creation of Adam and the ten marble frames stay untouched', () => {
   const photos = frames.filter((f) => f.photo >= 0);
-  assert.equal(new Set(photos.map((f) => f.photo)).size, 8);
-  assert.equal(Math.max(...[...Array(8).keys()].map((n) => photos.filter((f) => f.photo === n).length)), 10);
-  for (const f of photos) assert.equal(zoneAt(f.o[0], f.o[2], zones), 'office');
-  const empty = frames.filter((f) => f.photo < 0);
-  assert.ok(empty.length >= 8);
-  for (const f of empty) assert.equal(zoneAt(f.o[0], f.o[2], zones), 'wrong');
+  assert.deepEqual([...new Set(photos.map((f) => f.photo))].sort((a, b) => a - b), [...Array(10).keys()]);
+  assert.equal(photos.filter((f) => zoneAt(f.o[0], f.o[2], zones) === 'office').length, 6);
+  assert.equal(photos.filter((f) => zoneAt(f.o[0], f.o[2], zones) === 'wrong').length, 9);
+  for (const f of frames.filter((f) => f.art === 'art-creation-of-adam.jpg' || f.art === 'art-mona-lisa.jpg')) assert.equal(f.photo, -1);
+  const row = frames.filter((f) => f.view && Math.abs(f.o[2] - 12.4) < 0.05);
+  assert.equal(row.length, 10);
+  for (const f of row) assert.equal(f.photo, -1);
 });
 
 test('every usable thing can be reached', () => {
@@ -104,18 +105,18 @@ test('a wall may cut a lamp in two, but leaves no sliver of it', () => {
 
 test('every frame in the offices holds something, and pictures of the room look at the room', () => {
   for (const f of frames) {
-    if (f.photo >= 0) assert.ok(f.view || f.art, `the frame at ${f.o} is empty`);
+    if (zoneAt(f.o[0], f.o[2], zones) === 'office') assert.ok(f.view || f.art, `the frame at ${f.o} is empty`);
     if (!f.view && !f.art) continue;
     assert.ok(f.wrong >= 0 && f.wrong <= 1);
     if (f.art) assert.ok(existsSync(`public/backrooms/${f.art}`), f.art);
     else assert.ok(f.view.to[0] > home.x0 && f.view.to[0] < home.x1 && f.view.to[2] >= home.z0 && f.view.to[2] <= home.z1, `looks at ${f.view.to}`);
   }
   assert.equal(frames.filter((f) => f.art).length, 5);
-  assert.ok(frames.some((f) => !f.view && !f.art), 'some frames past the offices stay empty');
+  assert.ok(frames.some((f) => zoneAt(f.o[0], f.o[2], zones) === 'wrong' && !f.view && !f.art && f.photo >= 0), 'empty frames past the offices hold photos');
 });
 
 test('the ten in a row get clearer on the way in', () => {
-  const row = frames.filter((f) => f.photo === 3).sort((a, b) => a.o[0] - b.o[0]).map((f) => f.wrong);
+  const row = frames.filter((f) => f.view && Math.abs(f.o[2] - 12.4) < 0.05).sort((a, b) => a.o[0] - b.o[0]).map((f) => f.wrong);
   assert.deepEqual([row.length, row[0], row[9]], [10, 1, 0]);
   for (let i = 1; i < 10; i++) assert.ok(row[i] < row[i - 1]);
 });
