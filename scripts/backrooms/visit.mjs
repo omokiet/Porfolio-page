@@ -359,32 +359,32 @@ const checks = {
     await enter(p);
     await sleep(1500);
     const asked = () => p.requests.some((u) => /youtube|ytimg|googlevideo/.test(u));
-    const player = () => p.run(`(() => { const f = document.querySelector('iframe'); if (!f) return null; const r = f.getBoundingClientRect(); return { src: f.src, w: r.width, h: r.height, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, bar: document.querySelector('[data-act="leave-tv"]').getBoundingClientRect().top >= r.bottom - 1 }; })()`);
+    const screen = () => p.run(`(() => { const f = document.querySelector('[data-tv-screen]'); if (!f) return null; const r = f.getBoundingClientRect(); return { kind: document.querySelector('[data-tv]')?.dataset.tv, w: r.width, h: r.height, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, bar: document.querySelector('[data-act="leave-tv"]').getBoundingClientRect().top >= r.bottom - 1 }; })()`);
     const fits = (f, what) => { assert.ok(f.w >= 480 && f.h >= 270, `${what}: ${f.w} x ${f.h}`); assert.ok(f.inside, `${what}: inside the window`); assert.ok(f.bar, `${what}: nothing lies over the player`); };
 
     await standBy(p, 'home');
     await until('the hint', async () => /tivi/i.test(await p.text('[data-hint]')));
-    const playing = await song(p);
-    assert.equal(asked(), false, 'YouTube hears nothing until a television is used');
+    assert.equal(asked(), false, 'no YouTube requests');
     await p.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyE', key: 'e' });
     for (let i = 0; i < 50; i++) { await sleep(33); await p.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyE', key: 'e', autoRepeat: true }); }
     await p.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyE', key: 'e' });
     assert.equal(await p.has('[data-tv]'), true, 'the television stays on while E is held down');
-    const first = await until('the player', player);
-    assert.match(first.src, /T7WjXf5k7Mg/, 'the television at home begins with Chuyện hoa sim');
+    const first = await until('the screen', screen);
+    assert.equal(first.kind, 'standby', 'home television starts on standby');
     fits(first, 'at 1280 x 800');
-    assert.equal(await p.run('!!document.pointerLockElement'), false, 'the mouse is free for the player');
-    await sleep(5000);
+    assert.equal(await p.run('!!document.pointerLockElement'), false, 'the mouse is free for the controls');
     await p.shot('50-home-tv');
-    assert.ok((await p.run('hear(500, 5000, 1500)')) < playing * 0.1, 'the piano waits');
     await p.click('[data-act="next"]');
-    await until('Túy ca', async () => /QAAcn777b1A/.test((await player())?.src ?? ''));
-    await p.click('[data-act="next"]');
-    await until('Linh hồn tượng đá', async () => /51RBrQBjIyo/.test((await player())?.src ?? ''));
-    for (const [w, h] of [[700, 520], [1500, 700], [1000, 900]]) { await p.size(w, h); await sleep(500); fits(await player(), `at ${w} x ${h}`); }
+    await until('note channel', async () => (await screen())?.kind === 'note');
+    for (const label of ['1/3', '2/3', '3/3']) {
+      await p.click('[data-act="next"]');
+      await until(`tv photo ${label}`, async () => (await p.text('[data-tv-screen]')).includes(label));
+      assert.equal(await p.run(`!!document.querySelector('[data-tv-screen] canvas')`), true, `home TV canvas renders ${label}`);
+    }
+    for (const [w, h] of [[700, 520], [1500, 700], [1000, 900]]) { await p.size(w, h); await sleep(500); fits(await screen(), `at ${w} x ${h}`); }
     await p.size(1280, 800);
     await p.key('KeyE', 'e');
-    await until('the player to go', async () => !(await p.has('iframe')));
+    await until('the tv to close', async () => !(await p.has('[data-tv]')));
     await sleep(900);
     const z = await p.run('backrooms.me.z');
     await p.key('KeyS', 's', 500);
@@ -393,26 +393,17 @@ const checks = {
     await standBy(p, 'lost');
     await until('the hint', async () => /tivi/i.test(await p.text('[data-hint]')));
     await p.key('KeyE', 'e');
-    assert.match((await until('the player', player)).src, /SInQ2F3QEy8/, 'the lost television plays Handprint first');
+    assert.equal((await until('the screen', screen)).kind, 'snow', 'lost television starts on snow');
+    await p.click('[data-act="next"]');
+    await until('bars channel', async () => (await screen())?.kind === 'bars');
+    await p.click('[data-act="next"]');
+    await until('note channel', async () => (await screen())?.kind === 'note');
+    assert.equal(asked(), false, 'still zero YouTube requests');
     await p.shot('51-lost-tv');
     await p.run('history.back()');
     await gone(p);
     assert.equal(await p.run('ears.ctx.state'), 'closed');
-    await p.close();
-  },
-  async tvWithoutYouTube() {
-    const p = await open({ block: ['*youtube*', '*ytimg*', '*googlevideo*'] });
-    await enter(p);
-    await sleep(1200);
-    await standBy(p, 'home');
-    await until('the hint', () => p.has('[data-hint]'));
-    await p.key('KeyE', 'e');
-    await until('the bad news', () => p.has('[data-tv="none"]'));
-    assert.match(await p.text('[data-tv]'), /YouTube/);
-    assert.doesNotMatch(await p.text('[data-tv]'), /nhiễu/, 'this one shows a blue picture, not snow');
-    assert.equal(await p.has('iframe'), false);
-    await p.click('[data-act="leave-tv"]');
-    await until('the room again', async () => !(await p.has('[data-tv]')));
+    assert.deepEqual(p.problems, []);
     await p.close();
   },
   async tvOnPhone() {
@@ -431,15 +422,15 @@ const checks = {
       assert.ok(use.bottom <= title, `at ${w} x ${h} the button hides the title, which begins at ${title.toFixed(0)}: ${JSON.stringify(use)}`);
     }
     await p.click('[data-act="use"]');
-    const f = await until('the player', () => p.run(`(() => { const r = document.querySelector('iframe')?.getBoundingClientRect(); return r && [r.width, r.height, r.left, r.right]; })()`));
-    assert.ok(f[0] >= 370 && f[1] >= 200 && f[2] >= 0 && f[3] <= 390, `the player fills the phone's width: ${f}`);
-    await sleep(2500);
+    const f = await until('the screen', () => p.run(`(() => { const r = document.querySelector('[data-tv-screen]')?.getBoundingClientRect(); return r && [r.width, r.height, r.left, r.right]; })()`));
+    assert.ok(f[0] >= 370 && f[1] >= 200 && f[2] >= 0 && f[3] <= 390, `the screen fills the phone's width: ${f}`);
+    await sleep(1000);
     await p.shot('52-phone-tv');
     await p.size(844, 390);
     await sleep(600);
-    const [side, words, bar] = await p.run(`['iframe', '[data-tv] [role="status"]', '[data-act="leave-tv"]'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, w: r.width, h: r.height }; })`);
+    const [side, words, bar] = await p.run(`['[data-tv-screen]', '[data-tv] [role="status"]', '[data-act="leave-tv"]'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, w: r.width, h: r.height }; })`);
     await p.shot('53-phone-tv-sideways');
-    assert.ok(side.top >= 0 && side.w >= 200 && side.h >= 200, `the player is whole when the phone lies on its side: ${JSON.stringify(side)}`);
+    assert.ok(side.top >= 0 && side.w >= 200 && side.h >= 200, `the screen is whole when the phone lies on its side: ${JSON.stringify(side)}`);
     assert.ok(words.top >= side.bottom - 1 && bar.top >= side.bottom - 1 && bar.bottom <= 390, `nothing lies over it: ${JSON.stringify([side, words, bar])}`);
     await p.size(390, 844);
     await p.click('[data-act="leave-tv"]');
@@ -472,7 +463,9 @@ const checks = {
       const took = Date.now() - t;
       assert.ok(reduced ? took < 2500 : took > 3500, `took ${took} ms with reduced motion ${reduced}`);
       await gone(p);
-      assert.ok(Math.abs((await p.run('scrollY')) - y) < 8, 'awake where the fall began');
+      const after = await p.run('scrollY');
+      const maxY = await p.run('document.documentElement.scrollHeight - innerHeight');
+      assert.ok(Math.abs(after - y) < 8, `awake where the fall began (reduced=${reduced}, y=${y}, after=${after}, maxY=${maxY})`);
       assert.equal(await p.run('ears.ctx.state'), 'closed');
       assert.deepEqual(p.problems, []);
       await p.close();
@@ -540,18 +533,18 @@ const checks = {
     const written = async () => (await p.run('backrooms.film.stampText')).split('\n')[0];
     assert.equal(await written(), '', 'no title in the offices');
     await standBy(p, 'home');
-    await until('the title', async () => (await written()) === 'My first ever home', 6000);
-    assert.equal(await p.text('[data-title]'), 'My first ever home', 'and for those who cannot see it');
+    await until('the title', async () => (await written()) === 'My very first home', 6000);
+    assert.equal(await p.text('[data-title]'), 'My very first home', 'and for those who cannot see it');
     await sleep(400);
     await p.shot('82-title');
     await p.key('KeyE', 'e');
     await until('the player', () => p.has('[data-tv]'));
     assert.equal(await written(), '', 'not half hidden by a player');
     await p.key('KeyE', 'e');
-    await until('the title again', async () => (await written()) === 'My first ever home', 6000);
+    await until('the title again', async () => (await written()) === 'My very first home', 6000);
     await p.run('backrooms.setTape(false)');
     await sleep(400);
-    assert.equal((await p.run('backrooms.film.stampText')).trim(), 'My first ever home', 'it stays when the camcorder look is off, the date does not');
+    assert.equal((await p.run('backrooms.film.stampText')).trim(), 'My very first home', 'it stays when the camcorder look is off, the date does not');
     await p.shot('83-title-without-tape');
     await p.close();
   },
@@ -560,7 +553,6 @@ const checks = {
     await enter(p);
     await sleep(1500);
     await p.run('backrooms.setTape(false)');
-    // what a visitor right in front of a frame sees
     const look = async (f) => {
       const [x, y, z] = f.o.map((o, i) => o + (f.u[i] + f.v[i]) / 2);
       const n = [f.u[1] * f.v[2] - f.u[2] * f.v[1], 0, f.u[0] * f.v[1] - f.u[1] * f.v[0]], k = (Math.hypot(...f.u) * 1.1) / Math.hypot(...n);
@@ -569,13 +561,24 @@ const checks = {
       await sleep(500);
       return p.look();
     };
-    const row = place.frames.filter((f) => f.photo === 3).sort((a, b) => b.wrong - a.wrong);
+    const row = place.frames.filter((f) => f.view && Math.abs(f.o[2] - 12.4) < 0.05).sort((a, b) => b.wrong - a.wrong);
     const first = await look(row[0]), last = await look(row[9]), mona = await look(place.frames.find((f) => f.art?.includes('mona')));
     await p.shot('70-mona-lisa');
     assert.ok(last.contrast > first.contrast * 1.5, `the marbles come clear: ${first.contrast.toFixed(1)} to ${last.contrast.toFixed(1)}`);
     assert.ok(mona.contrast > 12, `a painting hangs there: ${mona.contrast.toFixed(1)}`);
+    const sealed = JSON.parse(readFileSync('public/backrooms/photos/list.json', 'utf8'));
+    if (sealed.length > 0) {
+      await until('sealed photos', () => sealed.every(({ file }) => p.requests.some((u) => u.endsWith(`/photos/${file}`))));
+      await sleep(500);
+      const office = await look(place.frames.find((f) => f.photo === 0));
+      const wrong = await look(place.frames.find((f) => f.photo === 6));
+      const family = await look(place.frames.find((f) => f.photo === 7));
+      assert.ok(office.contrast > 12, `a sealed photo hangs in office: ${office.contrast.toFixed(1)}`);
+      assert.ok(wrong.contrast > 12, `a sealed photo hangs in wrong: ${wrong.contrast.toFixed(1)}`);
+      assert.ok(family.contrast > 12, `a sealed family photo hangs in wrong: ${family.contrast.toFixed(1)}`);
+    }
     await p.run(`(async () => { const c = new OffscreenCanvas(60, 40), g = c.getContext('2d'); g.fillStyle = '#f00'; g.fillRect(0, 0, 60, 40); backrooms.hang([await createImageBitmap(c)]); })()`);
-    const red = await look(row[9]);
+    const red = await look(place.frames.find((f) => f.photo === 0));
     assert.ok(red.r > red.g * 2.5, `a real photo takes the place of the remembered one: ${JSON.stringify(red)}`);
     assert.deepEqual(p.problems, []);
     await p.close();

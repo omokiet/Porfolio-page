@@ -28,17 +28,23 @@ export async function unseal(bytes: Bytes): Promise<Bytes> {
   return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, IV) }, await key(), bytes.slice(IV)));
 }
 
-/** The photos that could be opened, in order. None at all is fine: the frames then hang empty. */
-export async function loadPhotos(signal: AbortSignal): Promise<ImageBitmap[]> {
+export interface LoadedPhotos {
+  all: ImageBitmap[];
+  tv: ImageBitmap[];
+}
+
+export async function loadPhotos(signal: AbortSignal): Promise<LoadedPhotos> {
   const res = await fetch(placeUrl('photos/list.json'), { signal, cache: 'no-cache' });
-  if (!res.ok) return [];
-  const list = (await res.json()) as { file: string }[];
+  if (!res.ok) return { all: [], tv: [] };
+  const list = (await res.json()) as { file: string; tv?: boolean }[];
   const opened = await Promise.allSettled(
-    list.map(async ({ file }) => {
+    list.map(async ({ file, tv }) => {
       const sealed = await fetch(placeUrl(`photos/${file}`), { signal });
       const plain = await unseal(new Uint8Array(await sealed.arrayBuffer()));
-      return createImageBitmap(new Blob([plain], { type: 'image/jpeg' }), { colorSpaceConversion: 'none' });
+      const bitmap = await createImageBitmap(new Blob([plain], { type: 'image/jpeg' }), { colorSpaceConversion: 'none' });
+      return { bitmap, tv: Boolean(tv) };
     })
   );
-  return opened.flatMap((p) => (p.status === 'fulfilled' ? [p.value] : []));
+  const ok = opened.flatMap((p) => (p.status === 'fulfilled' ? [p.value] : []));
+  return { all: ok.map((p) => p.bitmap), tv: ok.filter((p) => p.tv).map((p) => p.bitmap) };
 }

@@ -7,7 +7,6 @@ import { loadPlace } from './place-data';
 import type { Credit, ScreenId, UseId } from './place-data';
 import { Sound } from './sound';
 import { HOME_TITLE, backroomsText } from './text';
-import { TRACKS } from './tracks';
 import TvPlayer from './TvPlayer';
 
 interface BackroomsExperienceProps {
@@ -42,6 +41,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
   const [aim, setAim] = useState<UseId | null>(null);
   const [tv, setTv] = useState<ScreenId | null>(null);
   const [screen, setScreen] = useState<DOMRect | null>(null);
+  const [photos, setPhotos] = useState<readonly ImageBitmap[]>([]);
   const [tape, setTape] = useState(true);
   const [home, setHome] = useState(false);
   const [volume, setVolume] = useState(readVolume);
@@ -57,7 +57,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
     setTv(null);
     sceneRef.current?.leaveTv();
   }, []);
-  const onAir = useCallback((on: boolean) => soundRef.current?.duck(on), []);
+  const onTune = useCallback(() => soundRef.current?.tune(), []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -106,7 +106,13 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         setCredits(place.data.credits);
         setState('ready');
         // They may arrive late, or not at all; nobody waits for them
-        loadPhotos(abort.signal).then((photos) => !abort.signal.aborted && scene?.hang(photos)).catch(() => {});
+        loadPhotos(abort.signal)
+          .then(({ all, tv }) => {
+            if (abort.signal.aborted) return;
+            setPhotos(tv);
+            scene?.hang(all);
+          })
+          .catch(() => {});
       })
       .catch((error: unknown) => {
         if (abort.signal.aborted) return;
@@ -170,7 +176,7 @@ export default function BackroomsExperience({ onExit }: BackroomsExperienceProps
         </div>
       )}
 
-      {tv && screen && <TvPlayer key={tv} tracks={TRACKS[tv]} rect={screen} text={t} onAir={onAir} onLeave={leaveTv} />}
+      {tv && screen && <TvPlayer key={tv} screenId={tv} rect={screen} text={t} photos={photos} onTune={onTune} onLeave={leaveTv} />}
 
       {state === 'ready' && !menu && !tv && coarse && (
         <button

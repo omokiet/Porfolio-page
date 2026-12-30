@@ -10,7 +10,7 @@ These scripts run on the author's machine and write into `public/backrooms`. The
 | Things built in code | `shapes.mjs` | the same |
 | How a model is turned, sized and trimmed | `SLOTS` in `models.mjs` | the same |
 | The recordings: the piano, the tap | `sounds.mjs` | itself |
-| Songs on the televisions | `src/backrooms/tracks.ts` | nothing |
+| Channels on the televisions | `src/backrooms/text.ts` | nothing |
 | When lamps go out behind the visitor | `src/backrooms/walk.ts` | nothing |
 | The title over the rented room | `src/backrooms/text.ts`; new letters go into `FONT` in `stamp.ts` | nothing |
 | Surfaces, camera look | `src/backrooms/surfaces.ts`, `shaders.ts` | nothing |

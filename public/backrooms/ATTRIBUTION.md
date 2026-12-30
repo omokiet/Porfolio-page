@@ -31,6 +31,6 @@ The tap behind the door: *faucet water into sink* by stephan, 2007, in the publi
 
 All in the public domain, from Wikimedia Commons, cropped and made small; the page blurs and yellows them: Michelangelo, *The Creation of Adam*; Leonardo da Vinci, *Mona Lisa* and *The Last Supper*; Raphael, *The School of Athens*; Pieter Bruegel the Elder, *The Hunters in the Snow*.
 
-## Songs on the televisions
+## Televisions
 
-None of them is stored here. The two televisions show YouTube's own player, which streams from the channels of the rights holders and other uploaders.
+The two televisions run offline CRT channels rendered by the page itself; no external video service is contacted.
